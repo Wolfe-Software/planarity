@@ -1,5 +1,11 @@
 {
   "@@locale": "vi",
+  "themes": "giao diện",
+  "themeDynamic": "tự động",
+  "themeLight": "sáng",
+  "themeDark": "tối",
+  "selectedTheme": "giao diện đã chọn",
+  "currentTheme": "giao diện hiện tại: {themeName}",
   "account": "tài khoản",
   "accountSettings": "cài đặt tài khoản",
   "accountDeleted": "tài khoản đã bị xóa",

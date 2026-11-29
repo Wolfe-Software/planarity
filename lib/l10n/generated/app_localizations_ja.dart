@@ -9,6 +9,26 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get themes => 'テーマ';
+
+  @override
+  String get themeDynamic => '自動';
+
+  @override
+  String get themeLight => 'ライト';
+
+  @override
+  String get themeDark => 'ダーク';
+
+  @override
+  String get selectedTheme => '選択中のテーマ';
+
+  @override
+  String currentTheme(String themeName) {
+    return '現在のテーマ：$themeName';
+  }
+
+  @override
   String get account => 'アカウント';
 
   @override

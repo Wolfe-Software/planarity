@@ -1,5 +1,11 @@
 {
   "@@locale": "ar",
+  "themes": "السمات",
+  "themeDynamic": "تلقائي",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "selectedTheme": "السمة المحددة",
+  "currentTheme": "السمة الحالية: {themeName}",
   "account": "الحساب",
   "accountSettings": "إعدادات الحساب",
   "accountDeleted": "تم حذف الحساب",

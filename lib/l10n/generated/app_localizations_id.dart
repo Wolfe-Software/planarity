@@ -9,6 +9,26 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get themes => 'tema';
+
+  @override
+  String get themeDynamic => 'dinamis';
+
+  @override
+  String get themeLight => 'terang';
+
+  @override
+  String get themeDark => 'gelap';
+
+  @override
+  String get selectedTheme => 'tema dipilih';
+
+  @override
+  String currentTheme(String themeName) {
+    return 'tema saat ini: $themeName';
+  }
+
+  @override
   String get account => 'akun';
 
   @override

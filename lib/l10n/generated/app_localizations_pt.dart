@@ -9,6 +9,26 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get themes => 'temas';
+
+  @override
+  String get themeDynamic => 'dinâmico';
+
+  @override
+  String get themeLight => 'claro';
+
+  @override
+  String get themeDark => 'escuro';
+
+  @override
+  String get selectedTheme => 'tema selecionado';
+
+  @override
+  String currentTheme(String themeName) {
+    return 'tema atual: $themeName';
+  }
+
+  @override
   String get account => 'conta';
 
   @override

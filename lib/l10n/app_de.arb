@@ -1,5 +1,11 @@
 {
   "@@locale": "de",
+  "themes": "Designs",
+  "themeDynamic": "dynamisch",
+  "themeLight": "hell",
+  "themeDark": "dunkel",
+  "selectedTheme": "ausgewähltes Design",
+  "currentTheme": "aktuelles Design: {themeName}",
   "account": "konto",
   "accountSettings": "kontoeinstellungen",
   "accountDeleted": "konto gelöscht",

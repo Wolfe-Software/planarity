@@ -9,6 +9,26 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get themes => 'السمات';
+
+  @override
+  String get themeDynamic => 'تلقائي';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get selectedTheme => 'السمة المحددة';
+
+  @override
+  String currentTheme(String themeName) {
+    return 'السمة الحالية: $themeName';
+  }
+
+  @override
   String get account => 'الحساب';
 
   @override

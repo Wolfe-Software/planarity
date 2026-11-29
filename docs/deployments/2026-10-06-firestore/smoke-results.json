@@ -1,0 +1,51 @@
+{
+  "projectId": "planarity-xyz",
+  "database": "(default)",
+  "startedAt": "2026-10-06T18:53:32.199Z",
+  "checks": [
+    {
+      "name": "legacy profile creation without app_version",
+      "passed": true
+    },
+    {
+      "name": "sign-out/sign-in and authenticated profile loading",
+      "passed": true
+    },
+    {
+      "name": "legacy progress and display-name writes",
+      "passed": true
+    },
+    {
+      "name": "new version metadata and downgrade recording",
+      "passed": true
+    },
+    {
+      "name": "legacy writes on a profile containing app_version",
+      "passed": true
+    },
+    {
+      "name": "reciprocal friend add/remove preserves metadata",
+      "passed": true
+    },
+    {
+      "name": "invalid and non-owner version writes are denied",
+      "passed": true
+    }
+  ],
+  "cleanup": [
+    {
+      "uid": "[redacted]",
+      "documentDeleted": true,
+      "authUserDeleted": true,
+      "error": null
+    },
+    {
+      "uid": "[redacted]",
+      "documentDeleted": true,
+      "authUserDeleted": true,
+      "error": null
+    }
+  ],
+  "finishedAt": "2026-10-06T18:53:37.271Z",
+  "passed": true
+}

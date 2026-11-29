@@ -1,5 +1,11 @@
 {
   "@@locale": "ru",
+  "themes": "темы",
+  "themeDynamic": "автоматическая",
+  "themeLight": "светлая",
+  "themeDark": "тёмная",
+  "selectedTheme": "выбранная тема",
+  "currentTheme": "текущая тема: {themeName}",
   "account": "аккаунт",
   "accountSettings": "настройки аккаунта",
   "accountDeleted": "аккаунт удален",

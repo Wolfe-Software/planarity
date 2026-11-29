@@ -1,5 +1,11 @@
 {
   "@@locale": "zh",
+  "themes": "主题",
+  "themeDynamic": "自动",
+  "themeLight": "浅色",
+  "themeDark": "深色",
+  "selectedTheme": "已选主题",
+  "currentTheme": "当前主题：{themeName}",
   "account": "账户",
   "accountSettings": "账户设置",
   "accountDeleted": "账户已删除",

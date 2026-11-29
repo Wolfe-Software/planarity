@@ -23,7 +23,11 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'firebase_options.dart';
+import 'app_version.dart';
 import 'l10n/app_localizations.dart';
+import 'theme/app_theme_controller.dart';
+import 'theme/app_theme_tokens.dart';
+import 'theme/themes_dialog.dart';
 
 bool _firebaseReady = false;
 bool _googleSignInReady = false;
@@ -324,23 +328,55 @@ Future<bool> _initializeGoogleSignIn() async {
   }
 }
 
-class PlanarityApp extends StatelessWidget {
-  const PlanarityApp({super.key});
+class PlanarityApp extends StatefulWidget {
+  const PlanarityApp({super.key, this.themeController});
+  final AppThemeController? themeController;
+
+  @override
+  State<PlanarityApp> createState() => _PlanarityAppState();
+}
+
+class _PlanarityAppState extends State<PlanarityApp> {
+  late final AppThemeController _themes =
+      widget.themeController ?? AppThemeController();
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_themes.initialize());
+  }
+
+  @override
+  void dispose() {
+    if (widget.themeController == null) _themes.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => context.l10n.planarity,
-      debugShowCheckedModeBanner: false,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      themeMode: ThemeMode.system,
-      theme: _buildTheme(Brightness.light),
-      darkTheme: _buildTheme(Brightness.dark),
-      navigatorObservers: _analyticsObserver == null
-          ? const <NavigatorObserver>[]
-          : <NavigatorObserver>[_analyticsObserver!],
-      home: const PlanarityHomePage(),
+    return AppThemeScope(
+      controller: _themes,
+      child: ListenableBuilder(
+        listenable: _themes,
+        builder: (context, _) {
+          return Offstage(
+            offstage: !_themes.ready,
+            child: MaterialApp(
+              onGenerateTitle: (context) => context.l10n.planarity,
+              debugShowCheckedModeBanner: false,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              themeMode: _themes.selected.mode,
+              theme: _themes.selected.buildPalette(Brightness.light),
+              darkTheme: _themes.selected.buildPalette(Brightness.dark),
+              navigatorObservers: _analyticsObserver == null
+                  ? const <NavigatorObserver>[]
+                  : <NavigatorObserver>[_analyticsObserver!],
+              home: const PlanarityHomePage(),
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -432,57 +468,6 @@ Future<void> _logSignUpEvent(String method) {
   );
 }
 
-ThemeData _buildTheme(Brightness brightness) {
-  final isDark = brightness == Brightness.dark;
-  const black = Colors.black;
-  const white = Colors.white;
-  final base = ColorScheme.fromSeed(
-    seedColor: isDark ? white : black,
-    brightness: brightness,
-  );
-
-  return ThemeData(
-    brightness: brightness,
-    colorScheme: base.copyWith(
-      primary: isDark ? white : black,
-      onPrimary: isDark ? black : white,
-      secondary: isDark ? white : black,
-      onSecondary: isDark ? black : white,
-      error: isDark ? white : black,
-      onError: isDark ? black : white,
-      surface: isDark ? black : white,
-      onSurface: isDark ? white : black,
-    ),
-    scaffoldBackgroundColor: isDark ? black : white,
-    fontFamily: 'GeistMono',
-    textTheme: ThemeData(brightness: brightness).textTheme.apply(
-      bodyColor: isDark ? white : black,
-      displayColor: isDark ? white : black,
-    ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: isDark ? black : white,
-      foregroundColor: isDark ? white : black,
-      elevation: 0,
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: isDark ? white : black,
-        foregroundColor: isDark ? black : white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
-      ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: isDark ? white : black,
-        side: BorderSide(color: isDark ? white : black),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
-      ),
-    ),
-    dividerColor: isDark ? Colors.white24 : Colors.black26,
-    useMaterial3: true,
-  );
-}
-
 class PlanarityHomePage extends StatefulWidget {
   const PlanarityHomePage({super.key});
 
@@ -539,6 +524,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
   final Set<String> _previousDayGlobalWinnerIds = <String>{};
   final Set<String> _previousDayFriendWinnerIds = <String>{};
   StreamSubscription<Uri>? _appLinkSubscription;
+  final _appVersion = AppVersionRecorder();
 
   AppLocalizations get _l10n => context.l10n;
 
@@ -634,6 +620,9 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
       return;
     }
     _activeUserId = nextUserId;
+    if (user != null) {
+      unawaited(_recordAppVersion(user.uid));
+    }
     await _analytics?.setUserId(id: nextUserId);
 
     Map<String, dynamic>? profileData;
@@ -831,6 +820,20 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
       'signUpPromptShownAt': '',
       'signUpPromptEligibleDay': '',
     };
+  }
+
+  Future<void> _recordAppVersion(String uid) async {
+    await _appVersion.record(
+      userId: uid,
+      isCurrentUser: () =>
+          mounted &&
+          _activeUserId == uid &&
+          FirebaseAuth.instance.currentUser?.uid == uid,
+      write: (uid, fields) => FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .update(fields),
+    );
   }
 
   Future<Map<String, dynamic>> _loadLocalGuestUserDocument() async {
@@ -1587,7 +1590,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
       if (!mounted) {
         return;
       }
-      await showDialog<void>(
+      await showThemedDialog<void>(
         context: context,
         builder: (dialogContext) => _RankingSummaryDialog(
           dayKey: summaryDay,
@@ -1939,14 +1942,12 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     User user, {
     Map<String, dynamic>? document,
   }) async {
-    return FirebaseFirestore.instance
-        .collection('users')
-        .doc(user.uid)
-        .set(
-          document ??
-              _defaultUserDocument(displayName: _defaultDisplayName(user)),
-          SetOptions(merge: true),
-        );
+    final metadata = await _appVersion.metadata();
+    return FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+      ...(document ??
+          _defaultUserDocument(displayName: _defaultDisplayName(user))),
+      ...metadata,
+    }, SetOptions(merge: true));
   }
 
   Future<void> _createUserDocumentWithGuestProgress(
@@ -2070,7 +2071,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     var nextMode = isSignIn;
 
     while (mounted) {
-      final result = await showDialog<_AuthDialogResult>(
+      final result = await showThemedDialog<_AuthDialogResult>(
         context: context,
         builder: (dialogContext) {
           return _AuthDialog(
@@ -2107,7 +2108,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
       return;
     }
     final displayName = _profileDisplayName(profileData, user);
-    final destination = await showDialog<_ProfileDestination>(
+    final destination = await showThemedDialog<_ProfileDestination>(
       context: context,
       builder: (dialogContext) {
         return ProfileDialog(
@@ -2120,6 +2121,8 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
           onAccountSettings: () => Navigator.of(
             dialogContext,
           ).pop(_ProfileDestination.accountSettings),
+          onThemes: () =>
+              Navigator.of(dialogContext).pop(_ProfileDestination.themes),
         );
       },
     );
@@ -2131,7 +2134,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
 
     switch (destination) {
       case _ProfileDestination.achievements:
-        await showDialog<void>(
+        await showThemedDialog<void>(
           context: context,
           builder: (dialogContext) => _AchievementsDialog(
             unlockedAchievementIds: _profileStringSet(
@@ -2141,7 +2144,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
           ),
         );
       case _ProfileDestination.friends:
-        await showDialog<void>(
+        await showThemedDialog<void>(
           context: context,
           builder: (dialogContext) => _FriendsDialog(
             initialFriendIds: _profileFriendIds(profileData),
@@ -2174,6 +2177,14 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
           profileData: profileData,
           initialDisplayName: displayName,
         );
+      case _ProfileDestination.themes:
+        final controller = AppThemeScope.maybeOf(context);
+        if (controller != null) {
+          await showThemedDialog<void>(
+            context: context,
+            builder: (_) => ThemesDialog(controller: controller),
+          );
+        }
     }
     _refreshLeaderboard();
   }
@@ -2183,7 +2194,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     required Map<String, dynamic>? profileData,
     required String initialDisplayName,
   }) async {
-    final result = await showDialog<_AccountSettingsDialogResult>(
+    final result = await showThemedDialog<_AccountSettingsDialogResult>(
       context: context,
       builder: (dialogContext) =>
           _AccountSettingsDialog(initialDisplayName: initialDisplayName),
@@ -2601,7 +2612,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
       ).showSnackBar(SnackBar(content: Text(_l10n.youAlreadyReportedPlayer)));
       return false;
     }
-    final submitted = await showDialog<bool>(
+    final submitted = await showThemedDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return _ReportUserDialog(
@@ -2845,11 +2856,11 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         return;
       }
 
-      final shouldAdd = await showDialog<bool>(
+      final shouldAdd = await showThemedDialog<bool>(
         context: context,
         builder: (dialogContext) {
           final theme = Theme.of(dialogContext);
-          return Dialog(
+          return AppThemeDialog(
             backgroundColor: theme.colorScheme.surface,
             surfaceTintColor: Colors.transparent,
             shape: RoundedRectangleBorder(
@@ -2994,8 +3005,9 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
 
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder, const Rect.fromLTWH(0, 0, width, height));
-    final bgColor = isDark ? Colors.black : Colors.white;
-    final fgColor = isDark ? Colors.white : Colors.black;
+    final shareTheme = Theme.of(context);
+    final bgColor = shareTheme.colorScheme.surface;
+    final fgColor = shareTheme.colorScheme.onSurface;
 
     canvas.drawRect(
       const Rect.fromLTWH(0, 0, width, height),
@@ -3018,7 +3030,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     final headingWidth = iconSize + iconGap + title.width;
     final headingStartX = (width - headingWidth) / 2;
     final iconRect = Rect.fromLTWH(headingStartX, 62, iconSize, iconSize);
-    _drawShareBrandIcon(canvas, iconRect);
+    _drawShareBrandIcon(canvas, iconRect, shareTheme);
     title.paint(
       canvas,
       Offset(
@@ -3072,12 +3084,12 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
   }
 
   Future<void> _showAboutModal() async {
-    await showDialog<void>(
+    await showThemedDialog<void>(
       context: context,
       builder: (context) {
         final theme = Theme.of(context);
 
-        return Dialog(
+        return AppThemeDialog(
           backgroundColor: theme.colorScheme.surface,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
@@ -3157,7 +3169,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
   }
 
   Future<void> _confirmReplay(DailyLevelResult result) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showThemedDialog<bool>(
       context: context,
       builder: (dialogContext) {
         final theme = Theme.of(dialogContext);
@@ -3303,113 +3315,119 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
 
     return Scaffold(
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final pageBody = Stack(
-              children: [
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1180),
-                    child: isWide
-                        ? Row(
-                            children: [
-                              Expanded(flex: 11, child: homeContent),
-                              const SizedBox(width: 40),
-                              Expanded(
-                                flex: 9,
-                                child: _LeaderboardCard(
-                                  key: leaderboardKey,
-                                  user: user,
-                                  guestScore: _score,
-                                  guestLocked: _blockedLevel > 0,
-                                  refreshToken: _leaderboardRefreshTick,
-                                  onSignUpTap: () =>
-                                      _showAuthModal(isSignIn: false),
-                                  onReportUser: _showReportUserDialog,
-                                  reportedUserIds: _reportedUserIdsThisSession,
-                                  hiddenDisplayNameUserIds:
-                                      _hiddenDisplayNameUserIds,
-                                  onToggleHiddenDisplayName:
-                                      _toggleHiddenDisplayName,
-                                  previousDayFriendWinnerIds:
-                                      _previousDayFriendWinnerIds,
-                                  previousDayGlobalWinnerIds:
-                                      _previousDayGlobalWinnerIds,
-                                  selectedTab: selectedLeaderboardTab,
-                                  onTabSelected: (_LeaderboardTab tab) {
-                                    setState(() {
-                                      _selectedLeaderboardTab = tab;
-                                    });
-                                  },
+        child: AppThemeSurface(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final pageBody = Stack(
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1180),
+                      child: isWide
+                          ? Row(
+                              children: [
+                                Expanded(flex: 11, child: homeContent),
+                                const SizedBox(width: 40),
+                                Expanded(
+                                  flex: 9,
+                                  child: _LeaderboardCard(
+                                    key: leaderboardKey,
+                                    user: user,
+                                    guestScore: _score,
+                                    guestLocked: _blockedLevel > 0,
+                                    refreshToken: _leaderboardRefreshTick,
+                                    onSignUpTap: () =>
+                                        _showAuthModal(isSignIn: false),
+                                    onReportUser: _showReportUserDialog,
+                                    reportedUserIds:
+                                        _reportedUserIdsThisSession,
+                                    hiddenDisplayNameUserIds:
+                                        _hiddenDisplayNameUserIds,
+                                    onToggleHiddenDisplayName:
+                                        _toggleHiddenDisplayName,
+                                    previousDayFriendWinnerIds:
+                                        _previousDayFriendWinnerIds,
+                                    previousDayGlobalWinnerIds:
+                                        _previousDayGlobalWinnerIds,
+                                    selectedTab: selectedLeaderboardTab,
+                                    onTabSelected: (_LeaderboardTab tab) {
+                                      setState(() {
+                                        _selectedLeaderboardTab = tab;
+                                      });
+                                    },
+                                  ),
                                 ),
-                              ),
-                            ],
-                          )
-                        : homeContent,
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: IconButton(
-                    onPressed: _showAboutModal,
-                    icon: const FaIcon(
-                      FontAwesomeIcons.circleQuestion,
-                      size: 22,
+                              ],
+                            )
+                          : homeContent,
                     ),
-                    tooltip: _l10n.about,
                   ),
-                ),
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_privacyOptionsRequirementStatus ==
-                              PrivacyOptionsRequirementStatus.required ||
-                          debugShowPrivacyOptionsButton)
-                        IconButton(
-                          onPressed: _showPrivacyOptions,
-                          icon: const Icon(
-                            Icons.privacy_tip_outlined,
-                            size: 24,
-                          ),
-                          tooltip: _l10n.privacyOptions,
-                        ),
-                      IconButton(
-                        onPressed: () {
-                          if (user == null) {
-                            _showAuthModal(isSignIn: false);
-                            return;
-                          }
-                          _showProfileModal(user: user);
-                        },
-                        icon: const FaIcon(
-                          FontAwesomeIcons.circleUser,
-                          size: 22,
-                        ),
-                        tooltip: _l10n.account,
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: IconButton(
+                      onPressed: _showAboutModal,
+                      icon: const FaIcon(
+                        FontAwesomeIcons.circleQuestion,
+                        size: 22,
                       ),
-                    ],
+                      tooltip: _l10n.about,
+                    ),
                   ),
-                ),
-              ],
-            );
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_privacyOptionsRequirementStatus ==
+                                PrivacyOptionsRequirementStatus.required ||
+                            debugShowPrivacyOptionsButton)
+                          IconButton(
+                            onPressed: _showPrivacyOptions,
+                            icon: const Icon(
+                              Icons.privacy_tip_outlined,
+                              size: 24,
+                            ),
+                            tooltip: _l10n.privacyOptions,
+                          ),
+                        IconButton(
+                          onPressed: () {
+                            if (user == null) {
+                              _showAuthModal(isSignIn: false);
+                              return;
+                            }
+                            _showProfileModal(user: user);
+                          },
+                          icon: const FaIcon(
+                            FontAwesomeIcons.circleUser,
+                            size: 22,
+                          ),
+                          tooltip: _l10n.account,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
 
-            if (isWide) {
-              return Padding(
+              if (isWide) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 28,
+                  ),
+                  child: SizedBox.expand(child: pageBody),
+                );
+              }
+
+              return SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 28,
                 ),
-                child: SizedBox.expand(child: pageBody),
+                child: SizedBox(width: double.infinity, child: pageBody),
               );
-            }
-
-            return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-              child: SizedBox(width: double.infinity, child: pageBody),
-            );
-          },
+            },
+          ),
         ),
       ),
     );
@@ -4023,7 +4041,7 @@ class _AuthDialogState extends State<_AuthDialog> {
     final switchPrompt = widget.isSignIn ? l10n.newHere : l10n.alreadySignedUp;
     final switchAction = widget.isSignIn ? l10n.signUp : l10n.signIn;
 
-    return Dialog(
+    return AppThemeDialog(
       backgroundColor: theme.colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -4180,7 +4198,7 @@ class _AuthDialogState extends State<_AuthDialog> {
   }
 }
 
-enum _ProfileDestination { achievements, friends, accountSettings }
+enum _ProfileDestination { achievements, friends, accountSettings, themes }
 
 class ProfileDialog extends StatelessWidget {
   const ProfileDialog({
@@ -4190,6 +4208,7 @@ class ProfileDialog extends StatelessWidget {
     required this.onAchievements,
     required this.onFriends,
     required this.onAccountSettings,
+    required this.onThemes,
   });
 
   final String displayName;
@@ -4197,12 +4216,13 @@ class ProfileDialog extends StatelessWidget {
   final VoidCallback onAchievements;
   final VoidCallback onFriends;
   final VoidCallback onAccountSettings;
+  final VoidCallback onThemes;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return Dialog(
+    return AppThemeDialog(
       backgroundColor: theme.colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -4212,7 +4232,7 @@ class ProfileDialog extends StatelessWidget {
         ),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
+        constraints: const BoxConstraints(maxWidth: 640),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(18),
           child: Column(
@@ -4238,32 +4258,68 @@ class ProfileDialog extends StatelessWidget {
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: _ProfileActionTile(
-                      icon: const Icon(Icons.workspace_premium_outlined),
-                      label: l10n.achievements,
-                      onPressed: onAchievements,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _ProfileActionTile(
-                      icon: const FaIcon(FontAwesomeIcons.userGroup, size: 17),
-                      label: l10n.friends,
-                      onPressed: onFriends,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _ProfileActionTile(
-                      icon: const Icon(Icons.settings_outlined),
-                      label: l10n.accountSettings,
-                      onPressed: onAccountSettings,
-                    ),
-                  ),
-                ],
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final labels = [
+                    l10n.achievements,
+                    l10n.friends,
+                    l10n.accountSettings,
+                    l10n.themes,
+                  ];
+                  final style = theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  );
+                  final scaler = MediaQuery.textScalerOf(context);
+                  final textDirection = Directionality.of(context);
+                  // Measure words, not a locale-independent screen breakpoint.
+                  var longestWord = 0.0;
+                  for (final label in labels) {
+                    for (final word in label.split(RegExp(r'\s+'))) {
+                      final painter = TextPainter(
+                        text: TextSpan(text: word, style: style),
+                        textDirection: textDirection,
+                        textScaler: scaler,
+                      )..layout();
+                      longestWord = max(longestWord, painter.width);
+                      painter.dispose();
+                    }
+                  }
+                  final fourWidth = (constraints.maxWidth - 24) / 4;
+                  final columns =
+                      fourWidth - 20 >= longestWord &&
+                          fourWidth >= scaler.scale(64)
+                      ? 4
+                      : 2;
+                  final tileWidth =
+                      (constraints.maxWidth - (columns - 1) * 8) / columns;
+                  final icons = <Widget>[
+                    const Icon(Icons.workspace_premium_outlined),
+                    const FaIcon(FontAwesomeIcons.userGroup, size: 17),
+                    const Icon(Icons.settings_outlined),
+                    const Icon(Icons.palette_outlined),
+                  ];
+                  final actions = [
+                    onAchievements,
+                    onFriends,
+                    onAccountSettings,
+                    onThemes,
+                  ];
+                  return Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (var i = 0; i < labels.length; i++)
+                        SizedBox(
+                          width: tileWidth,
+                          child: _ProfileActionTile(
+                            icon: icons[i],
+                            label: labels[i],
+                            onPressed: actions[i],
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
             ],
           ),
@@ -4327,7 +4383,7 @@ class _AchievementsDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return Dialog(
+    return AppThemeDialog(
       backgroundColor: theme.colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -4432,12 +4488,12 @@ class _FriendsDialogState extends State<_FriendsDialog> {
       displayName: friend.displayName,
       hiddenUserIds: widget.hiddenDisplayNameUserIds,
     );
-    final shouldRemove = await showDialog<bool>(
+    final shouldRemove = await showThemedDialog<bool>(
       context: context,
       builder: (dialogContext) {
         final theme = Theme.of(dialogContext);
         final l10n = dialogContext.l10n;
-        return Dialog(
+        return AppThemeDialog(
           backgroundColor: theme.colorScheme.surface,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
@@ -4512,7 +4568,7 @@ class _FriendsDialogState extends State<_FriendsDialog> {
 
   Future<void> _showInviteDialog() async {
     final inviteLink = widget.buildInviteLink();
-    await showDialog<void>(
+    await showThemedDialog<void>(
       context: context,
       builder: (dialogContext) {
         return _FriendInviteDialog(
@@ -4527,7 +4583,7 @@ class _FriendsDialogState extends State<_FriendsDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return Dialog(
+    return AppThemeDialog(
       backgroundColor: theme.colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -4788,7 +4844,7 @@ class _AccountSettingsDialogState extends State<_AccountSettingsDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return Dialog(
+    return AppThemeDialog(
       backgroundColor: theme.colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -4959,7 +5015,7 @@ class _ReportUserDialogState extends State<_ReportUserDialog> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
-    return Dialog(
+    return AppThemeDialog(
       backgroundColor: theme.colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -5185,7 +5241,7 @@ class _FriendInviteDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
-    return Dialog(
+    return AppThemeDialog(
       backgroundColor: theme.colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -6723,7 +6779,7 @@ class _RankingSummaryDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return Dialog(
+    return AppThemeDialog(
       backgroundColor: theme.colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -6974,25 +7030,12 @@ class _LeaderboardTable extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (entry.isLocked) ...[
-                      FaIcon(
-                        FontAwesomeIcons.lock,
-                        size: 12,
-                        color: rowForeground,
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    Text(
-                      '${entry.score}',
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: rowForeground,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
+                Text(
+                  '${entry.score}',
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: rowForeground,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 if (canReport) ...[
                   const SizedBox(width: 6),
@@ -7495,175 +7538,181 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-          child: Column(
-            children: [
-              SizedBox(
-                height: 48,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        onPressed: _exitToHome,
-                        icon: const FaIcon(
-                          FontAwesomeIcons.arrowLeft,
-                          size: 18,
+        child: AppThemeSurface(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 48,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          onPressed: _exitToHome,
+                          icon: const FaIcon(
+                            FontAwesomeIcons.arrowLeft,
+                            size: 18,
+                          ),
+                          tooltip: _l10n.back,
                         ),
-                        tooltip: _l10n.back,
                       ),
-                    ),
-                    Text(
-                      _l10n.planarity,
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.6,
-                          ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            onPressed: _restartCurrentGraph,
-                            icon: const Icon(Icons.restart_alt, size: 22),
-                            tooltip: _l10n.restart,
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: Text(
-                              '$_totalScore',
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600),
+                      Text(
+                        _l10n.planarity,
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.6,
                             ),
-                          ),
-                        ],
                       ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              onPressed: _restartCurrentGraph,
+                              icon: const Icon(Icons.restart_alt, size: 22),
+                              tooltip: _l10n.restart,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: Text(
+                                '$_totalScore',
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _l10n.levelSubtitle(score: _totalScore, moveCount: _level),
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withOpacity(0.75),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _MoveDots(
+                      totalMoves: _level,
+                      movesUsed: _movesUsed,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _l10n.levelSubtitle(score: _totalScore, moveCount: _level),
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withOpacity(0.75),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _MoveDots(
-                    totalMoves: _level,
-                    movesUsed: _movesUsed,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Divider(height: 1, color: Theme.of(context).dividerColor),
-              const SizedBox(height: 12),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final boardSize = Size(
-                      constraints.maxWidth,
-                      constraints.maxHeight,
-                    );
-                    _maybeRecenterForBoard(boardSize);
+                const SizedBox(height: 12),
+                Divider(height: 1, color: Theme.of(context).dividerColor),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final boardSize = Size(
+                        constraints.maxWidth,
+                        constraints.maxHeight,
+                      );
+                      _maybeRecenterForBoard(boardSize);
 
-                    return Stack(
-                      children: [
-                        CustomPaint(
-                          size: boardSize,
-                          painter: GraphPainter(
-                            nodes: _current.nodes,
-                            edges: _current.edges,
-                            intersectingEdges: crossingEdges,
-                            isDark:
-                                Theme.of(context).brightness == Brightness.dark,
-                          ),
-                        ),
-                        ...List.generate(_current.nodes.length, (index) {
-                          final position = _current.nodes[index];
-                          return Positioned(
-                            left: position.dx - 10,
-                            top: position.dy - 10,
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onPanStart: (details) =>
-                                  _onPanStart(index, details),
-                              onPanUpdate: (details) =>
-                                  _onPanUpdate(index, details, boardSize),
-                              onPanEnd: (_) {
-                                _onPanEnd(index);
-                              },
-                              child: Container(
-                                width: 20,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                ),
+                      return AppThemeSurface(
+                        board: true,
+                        child: Stack(
+                          children: [
+                            CustomPaint(
+                              size: boardSize,
+                              painter: GraphPainter(
+                                nodes: _current.nodes,
+                                edges: _current.edges,
+                                intersectingEdges: crossingEdges,
+                                appearance: AppThemeTokens.of(context),
                               ),
                             ),
-                          );
-                        }),
-                        if (_isTutorialLevel && tutorialText != null)
-                          Positioned(
-                            top: 16,
-                            left: 16,
-                            right: 16,
-                            child: IgnorePointer(
-                              child: Center(
-                                child: Container(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: 520,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 12,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context).colorScheme.surface
-                                        .withValues(alpha: 0.92),
-                                    border: Border.all(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: 0.28),
+                            ...List.generate(_current.nodes.length, (index) {
+                              final position = _current.nodes[index];
+                              return Positioned(
+                                left: position.dx - 10,
+                                top: position.dy - 10,
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onPanStart: (details) =>
+                                      _onPanStart(index, details),
+                                  onPanUpdate: (details) =>
+                                      _onPanUpdate(index, details, boardSize),
+                                  onPanEnd: (_) {
+                                    _onPanEnd(index);
+                                  },
+                                  child: Container(
+                                    width: 20,
+                                    height: 20,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppThemeTokens.of(context).node,
                                     ),
                                   ),
-                                  child: Text(
-                                    tutorialText,
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context).textTheme.bodyLarge
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
+                                ),
+                              );
+                            }),
+                            if (_isTutorialLevel && tutorialText != null)
+                              Positioned(
+                                top: 16,
+                                left: 16,
+                                right: 16,
+                                child: IgnorePointer(
+                                  child: Center(
+                                    child: Container(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 520,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .surface
+                                            .withValues(alpha: 0.92),
+                                        border: Border.all(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface
+                                              .withValues(alpha: 0.28),
                                         ),
+                                      ),
+                                      child: Text(
+                                        tutorialText,
+                                        textAlign: TextAlign.center,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyLarge
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.onSurface,
+                                            ),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                      ],
-                    );
-                  },
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -7714,11 +7763,11 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
     required List<Edge> edges,
     required bool showSignUpPrompt,
   }) async {
-    final action = await showDialog<_CompletionAction>(
+    final action = await showThemedDialog<_CompletionAction>(
       context: context,
       barrierDismissible: false,
       builder: (context) {
-        return Dialog(
+        return AppThemeDialog(
           backgroundColor: Theme.of(context).colorScheme.surface,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
@@ -7804,8 +7853,7 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
                             nodes: fittedNodes,
                             edges: edges,
                             intersectingEdges: fittedCrossings,
-                            isDark:
-                                Theme.of(context).brightness == Brightness.dark,
+                            appearance: AppThemeTokens.of(context),
                             drawNodes: true,
                           ),
                         );
@@ -7942,8 +7990,10 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
 
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder, const Rect.fromLTWH(0, 0, width, height));
-    final bgColor = isDark ? Colors.black : Colors.white;
-    final fgColor = isDark ? Colors.white : Colors.black;
+    final shareTheme = Theme.of(context);
+    final appearance = AppThemeTokens.fromTheme(shareTheme);
+    final bgColor = shareTheme.colorScheme.surface;
+    final fgColor = shareTheme.colorScheme.onSurface;
 
     canvas.drawRect(
       const Rect.fromLTWH(0, 0, width, height),
@@ -7966,7 +8016,7 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
     final headingWidth = iconSize + iconGap + title.width;
     final headingStartX = (width - headingWidth) / 2;
     final iconRect = Rect.fromLTWH(headingStartX, 62, iconSize, iconSize);
-    _drawShareBrandIcon(canvas, iconRect);
+    _drawShareBrandIcon(canvas, iconRect, shareTheme);
     title.paint(
       canvas,
       Offset(
@@ -8028,11 +8078,11 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
       final edgePaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4
-        ..color = fgColor.withOpacity(0.88);
+        ..color = appearance.edge;
       final crossingEdgePaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4
-        ..color = fgColor.withOpacity(0.28);
+        ..color = appearance.crossingEdge;
       for (final edge in edges) {
         if (crossingEdges.contains(edge)) {
           _drawDottedLine(
@@ -8047,7 +8097,7 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
           canvas.drawLine(normalized[edge.a], normalized[edge.b], edgePaint);
         }
       }
-      final nodePaint = Paint()..color = fgColor;
+      final nodePaint = Paint()..color = appearance.node;
       for (final node in normalized) {
         canvas.drawCircle(node, 12, nodePaint);
       }
@@ -8092,14 +8142,14 @@ class GraphPainter extends CustomPainter {
     required this.nodes,
     required this.edges,
     required this.intersectingEdges,
-    required this.isDark,
+    required this.appearance,
     this.drawNodes = false,
   });
 
   final List<Offset> nodes;
   final List<Edge> edges;
   final Set<Edge> intersectingEdges;
-  final bool isDark;
+  final AppThemeTokens appearance;
   final bool drawNodes;
 
   @override
@@ -8107,11 +8157,11 @@ class GraphPainter extends CustomPainter {
     final edgePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
-      ..color = isDark ? Colors.white70 : Colors.black87;
+      ..color = appearance.edge;
     final intersectingEdgePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
-      ..color = isDark ? Colors.white24 : Colors.black26;
+      ..color = appearance.crossingEdge;
 
     for (final edge in edges) {
       final p1 = nodes[edge.a];
@@ -8124,7 +8174,7 @@ class GraphPainter extends CustomPainter {
     }
 
     if (drawNodes) {
-      final nodePaint = Paint()..color = isDark ? Colors.white : Colors.black;
+      final nodePaint = Paint()..color = appearance.node;
       for (final node in nodes) {
         canvas.drawCircle(node, 5.2, nodePaint);
       }
@@ -8136,7 +8186,7 @@ class GraphPainter extends CustomPainter {
     return oldDelegate.nodes != nodes ||
         oldDelegate.edges != edges ||
         oldDelegate.intersectingEdges != intersectingEdges ||
-        oldDelegate.isDark != isDark ||
+        oldDelegate.appearance != appearance ||
         oldDelegate.drawNodes != drawNodes;
   }
 }
@@ -8369,16 +8419,10 @@ class _AnimatedHomeIconState extends State<_AnimatedHomeIcon>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final edgeColor = isDark
-        ? const Color(0xFFF4F4F5).withOpacity(0.26)
-        : Colors.black.withOpacity(0.28);
-    final nodeColor = isDark
-        ? const Color(0xFFF4F4F5).withOpacity(0.94)
-        : Colors.black.withOpacity(0.92);
-    final glowColor = isDark
-        ? const Color(0xFFF4F4F5).withOpacity(0.08)
-        : Colors.black.withOpacity(0.08);
+    final appearance = AppThemeTokens.of(context);
+    final edgeColor = appearance.heroEdge;
+    final nodeColor = appearance.heroNode;
+    final glowColor = appearance.glow;
 
     return GestureDetector(
       onTap: _scramble,
@@ -9118,15 +9162,16 @@ Rect? _sharePositionOriginForContext(BuildContext context) {
   return origin & size;
 }
 
-void _drawShareBrandIcon(Canvas canvas, Rect rect) {
-  final bgPaint = Paint()..color = const Color(0xFF0F1319);
+void _drawShareBrandIcon(Canvas canvas, Rect rect, ThemeData theme) {
+  final appearance = AppThemeTokens.fromTheme(theme);
+  final bgPaint = Paint()..color = theme.colorScheme.surface;
   final edgePaint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round
     ..strokeWidth = rect.width * 0.018
-    ..color = const Color(0xFFF4F4F5).withOpacity(0.26);
-  final glowPaint = Paint()..color = const Color(0xFFF4F4F5).withOpacity(0.08);
-  final nodePaint = Paint()..color = const Color(0xFFF4F4F5).withOpacity(0.94);
+    ..color = appearance.heroEdge;
+  final glowPaint = Paint()..color = appearance.glow;
+  final nodePaint = Paint()..color = appearance.heroNode;
 
   canvas.drawRRect(
     RRect.fromRectAndRadius(rect, Radius.circular(rect.width * 0.215)),

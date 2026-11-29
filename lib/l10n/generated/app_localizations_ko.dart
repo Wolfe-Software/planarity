@@ -9,6 +9,26 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get themes => '테마';
+
+  @override
+  String get themeDynamic => '자동';
+
+  @override
+  String get themeLight => '라이트';
+
+  @override
+  String get themeDark => '다크';
+
+  @override
+  String get selectedTheme => '선택된 테마';
+
+  @override
+  String currentTheme(String themeName) {
+    return '현재 테마: $themeName';
+  }
+
+  @override
   String get account => '계정';
 
   @override

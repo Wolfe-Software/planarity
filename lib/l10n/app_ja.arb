@@ -1,5 +1,11 @@
 {
   "@@locale": "ja",
+  "themes": "テーマ",
+  "themeDynamic": "自動",
+  "themeLight": "ライト",
+  "themeDark": "ダーク",
+  "selectedTheme": "選択中のテーマ",
+  "currentTheme": "現在のテーマ：{themeName}",
   "account": "アカウント",
   "accountSettings": "アカウント設定",
   "accountDeleted": "アカウントを削除しました",

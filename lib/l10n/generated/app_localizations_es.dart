@@ -9,6 +9,26 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get themes => 'temas';
+
+  @override
+  String get themeDynamic => 'dinámico';
+
+  @override
+  String get themeLight => 'claro';
+
+  @override
+  String get themeDark => 'oscuro';
+
+  @override
+  String get selectedTheme => 'tema seleccionado';
+
+  @override
+  String currentTheme(String themeName) {
+    return 'tema actual: $themeName';
+  }
+
+  @override
   String get account => 'cuenta';
 
   @override

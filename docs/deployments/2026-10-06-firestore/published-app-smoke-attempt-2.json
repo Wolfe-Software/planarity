@@ -1,0 +1,38 @@
+{
+  "projectId": "planarity-xyz",
+  "startedAt": "2026-10-06T19:02:39.281Z",
+  "cleanup": [
+    {
+      "uid": "[redacted]",
+      "documentDeleted": true,
+      "authUserDeleted": true,
+      "error": null
+    },
+    {
+      "uid": "[redacted]",
+      "documentDeleted": true,
+      "authUserDeleted": true,
+      "error": null
+    }
+  ],
+  "browser": {
+    "url": "https://play.planarity.xyz/",
+    "checks": [],
+    "permissionErrors": [],
+    "version": {
+      "app_name": "planarity",
+      "version": "1.3.0",
+      "build_number": "3",
+      "package_name": "planarity"
+    },
+    "passed": false,
+    "failure": "Locator expected to have count '0'\nActual value: 1 \nCall log:\n  - Expect \"to_have_count\" with timeout 30000ms\n  - waiting for locator(\"input[aria-label=\\\"password\\\"]\")\n    64 × locator resolved to 1 element\n       - unexpected value \"1\"\n",
+    "visibleText": "reset password\nsign in\ncontinue with Google\ncontinue with Apple\nsign up\nDismiss"
+  },
+  "failure": {
+    "code": null,
+    "message": "Published-app check failed"
+  },
+  "finishedAt": "2026-10-06T19:03:29.303Z",
+  "passed": false
+}

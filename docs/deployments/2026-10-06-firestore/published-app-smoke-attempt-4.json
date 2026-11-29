@@ -1,0 +1,38 @@
+{
+  "projectId": "planarity-xyz",
+  "startedAt": "2026-10-06T19:06:25.177Z",
+  "cleanup": [
+    {
+      "uid": "[redacted]",
+      "documentDeleted": true,
+      "authUserDeleted": true,
+      "error": null
+    },
+    {
+      "uid": "[redacted]",
+      "documentDeleted": true,
+      "authUserDeleted": true,
+      "error": null
+    }
+  ],
+  "browser": {
+    "url": "https://play.planarity.xyz/",
+    "checks": [
+      "published 1.3.0 sign-in and profile loading",
+      "published 1.3.0 display-name save and reload",
+      "published 1.3.0 reciprocal friend addition",
+      "published 1.3.0 reciprocal friend removal"
+    ],
+    "permissionErrors": [],
+    "version": {
+      "app_name": "planarity",
+      "version": "1.3.0",
+      "build_number": "3",
+      "package_name": "planarity"
+    },
+    "passed": true
+  },
+  "liveDataVerified": true,
+  "finishedAt": "2026-10-06T19:07:14.113Z",
+  "passed": true
+}

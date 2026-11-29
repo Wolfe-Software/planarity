@@ -12,6 +12,8 @@ service cloud.firestore {
 
     function userFields() {
       return [
+        // Optional last-seen runtime marketing version; legacy clients omit it.
+        'app_version',
         'currentLevel',
         'appStoreReviewPromptedAt',
         'displayName',
@@ -80,6 +82,13 @@ service cloud.firestore {
         data.tutorialCompleted is bool;
     }
 
+    function validOptionalAppVersion(data) {
+      return !('app_version' in data.keys()) ||
+        (data.app_version is string &&
+          data.app_version.size() > 0 &&
+          data.app_version.size() <= 64);
+    }
+
     function validOptionalAppStoreReviewPromptedAt(data) {
       return !('appStoreReviewPromptedAt' in data.keys()) ||
         validLastPlayed(data.appStoreReviewPromptedAt);
@@ -125,6 +134,7 @@ service cloud.firestore {
         validFriends(data.friends) &&
         validHiddenDisplayNameUserIds(data) &&
         validOptionalTutorialCompleted(data) &&
+        validOptionalAppVersion(data) &&
         validOptionalAppStoreReviewPromptedAt(data) &&
         validOptionalLastRankingSummaryShownFor(data) &&
         validOptionalDailyProgress(data) &&

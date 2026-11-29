@@ -9,6 +9,26 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get themes => 'थीम';
+
+  @override
+  String get themeDynamic => 'स्वचालित';
+
+  @override
+  String get themeLight => 'हल्की';
+
+  @override
+  String get themeDark => 'गहरी';
+
+  @override
+  String get selectedTheme => 'चुनी गई थीम';
+
+  @override
+  String currentTheme(String themeName) {
+    return 'वर्तमान थीम: $themeName';
+  }
+
+  @override
   String get account => 'खाता';
 
   @override

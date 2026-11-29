@@ -9,6 +9,26 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
+  String get themes => 'تھیمز';
+
+  @override
+  String get themeDynamic => 'خودکار';
+
+  @override
+  String get themeLight => 'روشن';
+
+  @override
+  String get themeDark => 'تاریک';
+
+  @override
+  String get selectedTheme => 'منتخب تھیم';
+
+  @override
+  String currentTheme(String themeName) {
+    return 'موجودہ تھیم: $themeName';
+  }
+
+  @override
   String get account => 'اکاؤنٹ';
 
   @override

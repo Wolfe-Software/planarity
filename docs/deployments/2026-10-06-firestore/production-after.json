@@ -1,0 +1,13 @@
+{
+  "projectId": "planarity-xyz",
+  "database": "(default)",
+  "capturedAt": "2026-10-06T18:51:42.688Z",
+  "release": {
+    "name": "projects/planarity-xyz/releases/cloud.firestore",
+    "rulesetName": "projects/planarity-xyz/rulesets/b4d8263a-7a4d-431e-8f6d-96fea74c8a53",
+    "createTime": "2026-03-10T23:39:34.992186Z",
+    "updateTime": "2026-10-06T18:51:41.807716Z"
+  },
+  "sourceFilename": "firestore.rules",
+  "sha256": "6f0a1054c59442fc6b72954de2f0857817bc4a3a61adebae2ed4385745a15e82"
+}

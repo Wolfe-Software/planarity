@@ -9,6 +9,26 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get themes => 'temalar';
+
+  @override
+  String get themeDynamic => 'dinamik';
+
+  @override
+  String get themeLight => 'açık';
+
+  @override
+  String get themeDark => 'koyu';
+
+  @override
+  String get selectedTheme => 'seçili tema';
+
+  @override
+  String currentTheme(String themeName) {
+    return 'geçerli tema: $themeName';
+  }
+
+  @override
   String get account => 'hesap';
 
   @override

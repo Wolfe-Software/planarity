@@ -13,3 +13,7 @@ is a graph that can be drawn on a flat surface so that no edges cross, except
 where they meet at shared vertices.
 
 [wikipedia: planar graph](https://en.wikipedia.org/wiki/Planar_graph)
+
+## development
+
+[Milestone 1.4 implementation, theme extension, and release checks](docs/milestone-1.4.md)

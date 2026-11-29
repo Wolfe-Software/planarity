@@ -128,6 +128,42 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @themes.
+  ///
+  /// In en, this message translates to:
+  /// **'themes'**
+  String get themes;
+
+  /// No description provided for @themeDynamic.
+  ///
+  /// In en, this message translates to:
+  /// **'dynamic'**
+  String get themeDynamic;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'dark'**
+  String get themeDark;
+
+  /// No description provided for @selectedTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'selected theme'**
+  String get selectedTheme;
+
+  /// No description provided for @currentTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'current theme: {themeName}'**
+  String currentTheme(String themeName);
+
   /// No description provided for @account.
   ///
   /// In en, this message translates to:

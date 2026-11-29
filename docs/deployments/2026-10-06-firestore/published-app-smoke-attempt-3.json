@@ -1,0 +1,38 @@
+{
+  "projectId": "planarity-xyz",
+  "startedAt": "2026-10-06T19:04:59.567Z",
+  "cleanup": [
+    {
+      "uid": "[redacted]",
+      "documentDeleted": true,
+      "authUserDeleted": true,
+      "error": null
+    },
+    {
+      "uid": "[redacted]",
+      "documentDeleted": true,
+      "authUserDeleted": true,
+      "error": null
+    }
+  ],
+  "browser": {
+    "url": "https://play.planarity.xyz/",
+    "checks": [],
+    "permissionErrors": [],
+    "version": {
+      "app_name": "planarity",
+      "version": "1.3.0",
+      "build_number": "3",
+      "package_name": "planarity"
+    },
+    "passed": false,
+    "failure": "Locator expected to be visible\nActual value: - dialog:\n  - textbox \"email\"\n  - textbox \"password\"\n  - button \"sign up\"\n  - button \"continue with Google\"\n  - button \"continue with Apple\"\n  - button \"sign in\"\n- button \"Dismiss\"\nError: element(s) not found \nCall log:\n  - Expect \"to_be_visible\" with timeout 5000ms\n  - waiting for get_by_role(\"button\", name=\"account settings\", exact=True)\n",
+    "visibleText": "sign up\ncontinue with Google\ncontinue with Apple\nsign in\nDismiss"
+  },
+  "failure": {
+    "code": null,
+    "message": "Published-app check failed"
+  },
+  "finishedAt": "2026-10-06T19:05:19.869Z",
+  "passed": false
+}

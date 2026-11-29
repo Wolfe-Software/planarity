@@ -1,5 +1,11 @@
 {
   "@@locale": "ur",
+  "themes": "تھیمز",
+  "themeDynamic": "خودکار",
+  "themeLight": "روشن",
+  "themeDark": "تاریک",
+  "selectedTheme": "منتخب تھیم",
+  "currentTheme": "موجودہ تھیم: {themeName}",
   "account": "اکاؤنٹ",
   "accountSettings": "اکاؤنٹ کی ترتیبات",
   "accountDeleted": "اکاؤنٹ حذف کر دیا گیا",

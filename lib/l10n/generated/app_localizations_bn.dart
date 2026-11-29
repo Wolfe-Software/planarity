@@ -9,6 +9,26 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get themes => 'থিম';
+
+  @override
+  String get themeDynamic => 'স্বয়ংক্রিয়';
+
+  @override
+  String get themeLight => 'হালকা';
+
+  @override
+  String get themeDark => 'গাঢ়';
+
+  @override
+  String get selectedTheme => 'নির্বাচিত থিম';
+
+  @override
+  String currentTheme(String themeName) {
+    return 'বর্তমান থিম: $themeName';
+  }
+
+  @override
   String get account => 'অ্যাকাউন্ট';
 
   @override

@@ -404,7 +404,7 @@ void main() {
     expect(lockedTitle.style?.color?.a, lessThan(1));
   });
 
-  testWidgets('profile shows read-only identity and three square actions', (
+  testWidgets('profile shows read-only identity and four square actions', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -418,6 +418,7 @@ void main() {
             onAchievements: () {},
             onFriends: () {},
             onAccountSettings: () {},
+            onThemes: () {},
           ),
         ),
       ),
@@ -429,9 +430,10 @@ void main() {
     expect(find.text('achievements'), findsOneWidget);
     expect(find.text('friends'), findsOneWidget);
     expect(find.text('account settings'), findsOneWidget);
+    expect(find.text('themes'), findsOneWidget);
 
     final actionTiles = find.byKey(const ValueKey('profile-action-tile'));
-    expect(actionTiles, findsNWidgets(3));
+    expect(actionTiles, findsNWidgets(4));
     for (final element in actionTiles.evaluate()) {
       final size = tester.getSize(find.byWidget(element.widget));
       expect(size.width, closeTo(size.height, 0.01));
@@ -453,6 +455,7 @@ void main() {
             onAchievements: () => destination = 'achievements',
             onFriends: () => destination = 'friends',
             onAccountSettings: () => destination = 'account settings',
+            onThemes: () => destination = 'themes',
           ),
         ),
       ),
@@ -462,8 +465,14 @@ void main() {
     expect(destination, 'achievements');
     await tester.tap(find.text('friends'));
     expect(destination, 'friends');
+    await tester.ensureVisible(find.text('account settings'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('account settings'));
     expect(destination, 'account settings');
+    await tester.ensureVisible(find.text('themes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('themes'));
+    expect(destination, 'themes');
   });
 
   test('daily score snapshot writes are best effort', () async {
@@ -1255,7 +1264,7 @@ void main() {
     );
     expect(
       find.descendant(of: guestRow, matching: find.byType(FaIcon)),
-      findsOneWidget,
+      findsNothing,
     );
     expect(find.text('your global position'), findsOneWidget);
   });

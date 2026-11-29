@@ -9,6 +9,26 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
+  String get themes => 'giao diện';
+
+  @override
+  String get themeDynamic => 'tự động';
+
+  @override
+  String get themeLight => 'sáng';
+
+  @override
+  String get themeDark => 'tối';
+
+  @override
+  String get selectedTheme => 'giao diện đã chọn';
+
+  @override
+  String currentTheme(String themeName) {
+    return 'giao diện hiện tại: $themeName';
+  }
+
+  @override
   String get account => 'tài khoản';
 
   @override

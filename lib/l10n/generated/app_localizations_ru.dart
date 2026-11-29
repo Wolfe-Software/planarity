@@ -9,6 +9,26 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get themes => 'темы';
+
+  @override
+  String get themeDynamic => 'автоматическая';
+
+  @override
+  String get themeLight => 'светлая';
+
+  @override
+  String get themeDark => 'тёмная';
+
+  @override
+  String get selectedTheme => 'выбранная тема';
+
+  @override
+  String currentTheme(String themeName) {
+    return 'текущая тема: $themeName';
+  }
+
+  @override
   String get account => 'аккаунт';
 
   @override

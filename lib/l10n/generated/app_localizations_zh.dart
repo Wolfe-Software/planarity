@@ -9,6 +9,26 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get themes => '主题';
+
+  @override
+  String get themeDynamic => '自动';
+
+  @override
+  String get themeLight => '浅色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
+  String get selectedTheme => '已选主题';
+
+  @override
+  String currentTheme(String themeName) {
+    return '当前主题：$themeName';
+  }
+
+  @override
   String get account => '账户';
 
   @override

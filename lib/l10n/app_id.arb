@@ -1,5 +1,11 @@
 {
   "@@locale": "id",
+  "themes": "tema",
+  "themeDynamic": "dinamis",
+  "themeLight": "terang",
+  "themeDark": "gelap",
+  "selectedTheme": "tema dipilih",
+  "currentTheme": "tema saat ini: {themeName}",
   "account": "akun",
   "accountSettings": "pengaturan akun",
   "accountDeleted": "akun dihapus",

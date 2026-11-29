@@ -1,5 +1,11 @@
 {
   "@@locale": "hi",
+  "themes": "थीम",
+  "themeDynamic": "स्वचालित",
+  "themeLight": "हल्की",
+  "themeDark": "गहरी",
+  "selectedTheme": "चुनी गई थीम",
+  "currentTheme": "वर्तमान थीम: {themeName}",
   "account": "खाता",
   "accountSettings": "खाता सेटिंग",
   "accountDeleted": "खाता हटा दिया गया",

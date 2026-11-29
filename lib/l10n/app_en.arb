@@ -1,5 +1,12 @@
 {
   "@@locale": "en",
+  "themes": "themes",
+  "themeDynamic": "dynamic",
+  "themeLight": "light",
+  "themeDark": "dark",
+  "selectedTheme": "selected theme",
+  "currentTheme": "current theme: {themeName}",
+  "@currentTheme": {"placeholders": {"themeName": {"type": "String"}}},
   "account": "account",
   "accountSettings": "account settings",
   "accountDeleted": "account deleted",

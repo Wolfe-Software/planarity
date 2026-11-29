@@ -1,5 +1,11 @@
 {
   "@@locale": "tr",
+  "themes": "temalar",
+  "themeDynamic": "dinamik",
+  "themeLight": "açık",
+  "themeDark": "koyu",
+  "selectedTheme": "seçili tema",
+  "currentTheme": "geçerli tema: {themeName}",
   "account": "hesap",
   "accountSettings": "hesap ayarları",
   "accountDeleted": "Hesap Silindi",
