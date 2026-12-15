@@ -25,9 +25,11 @@ jobs:
       - name: Build Flutter web
         run: flutter build web
 
-      - name: Prepare Vercel routing files
+      - name: Prepare Vercel routing files and entitlement API
         run: |
           cp vercel.json build/web/vercel.json
+          mkdir -p build/web/api
+          cp api/entitlements.mjs build/web/api/entitlements.mjs
           mkdir -p build/web/.well-known
           cp web/.well-known/apple-app-site-association build/web/.well-known/apple-app-site-association
           cp web/.well-known/assetlinks.json build/web/.well-known/assetlinks.json
