@@ -17,6 +17,14 @@ import UIKit
       name: "dev.wxlfe.planarity/app_icon",
       binaryMessenger: registrar.messenger()
     )
+    let alternateIcons = [
+      "light": "AppIconLight",
+      "dark": "AppIconDark",
+      "blueprint": "AppIconBlueprint",
+      "christmas-tree": "AppIconChristmasTree",
+      "constellation": "AppIconConstellation",
+      "knot": "AppIconKnot",
+    ]
     channel.setMethodCallHandler { call, result in
       guard call.method == "setIcon" else {
         result(FlutterMethodNotImplemented)
@@ -24,7 +32,7 @@ import UIKit
       }
       guard let arguments = call.arguments as? [String: Any],
             let id = arguments["id"] as? String,
-            ["dynamic", "light", "dark"].contains(id) else {
+            id == "dynamic" || alternateIcons[id] != nil else {
         result(FlutterError(code: "invalid_icon", message: "Unknown icon", details: nil))
         return
       }
@@ -34,7 +42,7 @@ import UIKit
           result(nil)
           return
         }
-        let iconName: String? = id == "dynamic" ? nil : (id == "light" ? "AppIconLight" : "AppIconDark")
+        let iconName = alternateIcons[id]
         guard application.alternateIconName != iconName else {
           result(nil)
           return

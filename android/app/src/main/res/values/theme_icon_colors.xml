@@ -1,1 +1,1 @@
-<resources><color name="theme_icon_background">#f0ece6</color><color name="theme_icon_light_background">#f0ece6</color><color name="theme_icon_dark_background">#0f1319</color></resources>
+<resources><color name="theme_icon_background">#f0ece6</color><color name="theme_icon_light_background">#f0ece6</color><color name="theme_icon_dark_background">#0f1319</color><color name="theme_icon_blueprint_background">#0041ba</color><color name="theme_icon_constellation_background">#08152f</color><color name="theme_icon_knot_background">#20282a</color></resources>

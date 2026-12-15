@@ -20,6 +20,10 @@ class MainActivity : FlutterActivity() {
                     "dynamic" -> "DynamicIcon"
                     "light" -> "LightIcon"
                     "dark" -> "DarkIcon"
+                    "blueprint" -> "BlueprintIcon"
+                    "christmas-tree" -> "ChristmasTreeIcon"
+                    "constellation" -> "ConstellationIcon"
+                    "knot" -> "KnotIcon"
                     else -> {
                         result.error("invalid_icon", "Unknown icon", null)
                         return@setMethodCallHandler
@@ -35,7 +39,10 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun setLauncherIcon(selected: String) {
-        val aliases = listOf("DynamicIcon", "LightIcon", "DarkIcon")
+        val aliases = listOf(
+            "DynamicIcon", "LightIcon", "DarkIcon", "BlueprintIcon",
+            "ChristmasTreeIcon", "ConstellationIcon", "KnotIcon",
+        )
         val changes = aliases.mapNotNull { alias ->
             val component = ComponentName(packageName, "$packageName.$alias")
             val current = packageManager.getComponentEnabledSetting(component)
