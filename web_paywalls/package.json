@@ -1,0 +1,15 @@
+{
+  "name": "planarity-web-paywalls",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild main.mjs --bundle --minify --format=esm --target=es2022 --outfile=../web/revenuecat_bridge.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@revenuecat/purchases-js": "1.83.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

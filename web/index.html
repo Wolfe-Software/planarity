@@ -33,7 +33,55 @@
 
   <title>planarity</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    .rc-paywall-host {
+      color-scheme: light dark;
+      color: CanvasText;
+      background: Canvas;
+      border: 1px solid GrayText;
+      box-sizing: border-box;
+      padding: 0;
+      width: min(960px, calc(100% - 24px));
+      height: min(900px, calc(100dvh - 24px));
+      max-width: none;
+      max-height: none;
+      overflow: hidden;
+    }
+    .rc-paywall-host::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+    }
+    .rc-paywall-close {
+      width: 48px;
+      height: 48px;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      font: 1.5rem system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .rc-paywall-content {
+      position: absolute;
+      inset: 48px 0 0;
+    }
+    .rc-paywall-target, .rc-purchase-target {
+      position: absolute;
+      inset: 0;
+      overflow: auto;
+    }
+    .rc-paywall-target {
+      z-index: 0;
+    }
+    .rc-purchase-target {
+      z-index: 1;
+    }
+    .rc-purchase-target:empty {
+      display: none;
+    }
+  </style>
   <script>
+    window.loadPlanarityRevenueCat = () =>
+      import(new URL('revenuecat_bridge.js', document.baseURI).href);
+
     (function () {
       if (!('serviceWorker' in navigator)) {
         return;

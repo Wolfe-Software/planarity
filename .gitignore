@@ -34,6 +34,7 @@ migrate_working_dir/
 /build/
 /coverage/
 node_modules/
+/web/revenuecat_bridge.js
 
 # Symbolication related
 app.*.symbols
