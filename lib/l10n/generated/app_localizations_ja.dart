@@ -104,6 +104,55 @@ class AppLocalizationsJa extends AppLocalizations {
   String get purchaseUnavailable => '現在購入できません。';
 
   @override
+  String get purchaseMonthly => '月額';
+
+  @override
+  String get purchaseAnnual => '年額';
+
+  @override
+  String get purchaseLifetime => '無期限 · 買い切り';
+
+  @override
+  String get purchaseWebRecurring =>
+      '解約するまでサブスクリプションは自動更新されます。ウェブで購入したサブスクリプションは請求ポータルで管理できます。';
+
+  @override
+  String get purchaseWebTheme => 'テーマは一度購入すれば、ずっと使えます。';
+
+  @override
+  String get purchaseWebMemberTheme => 'planarity+ 会員価格で購入したテーマは、解約後も使えます。';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return '通常価格：$price';
+  }
+
+  @override
+  String get purchasePending => '購入を確認しています。しばらくしてからもう一度ご確認ください。';
+
+  @override
+  String get purchaseRetry => '再試行';
+
+  @override
+  String get membershipChecking => '利用権を確認しています…';
+
+  @override
+  String get membershipUnavailable => '利用権を確認できませんでした';
+
+  @override
+  String get plusWebBillingIssue => '請求ポータルでお支払い情報を確認してください';
+
+  @override
+  String get plusWebBillingDetails => 'サブスクリプションの詳細は請求ポータルで確認できます';
+
+  @override
+  String get plusWebPortal => 'ウェブ請求ポータル';
+
+  @override
+  String get plusWebPortalEmail =>
+      'planarity+ のサブスクリプションを管理するには、登録時のメールに記載された請求ポータルのリンクを開いてください。';
+
+  @override
   String get blueprintBuy => 'テーマを購入';
 
   @override

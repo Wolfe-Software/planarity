@@ -107,6 +107,59 @@ class AppLocalizationsDe extends AppLocalizations {
   String get purchaseUnavailable => 'Käufe sind momentan nicht verfügbar.';
 
   @override
+  String get purchaseMonthly => 'monatlich';
+
+  @override
+  String get purchaseAnnual => 'jährlich';
+
+  @override
+  String get purchaseLifetime => 'lebenslang · einmaliger Kauf';
+
+  @override
+  String get purchaseWebRecurring =>
+      'Abos verlängern sich automatisch, bis du sie kündigst. Verwalte Web-Abos im Abrechnungsportal.';
+
+  @override
+  String get purchaseWebTheme => 'Kaufe ein Design einmal und behalte es.';
+
+  @override
+  String get purchaseWebMemberTheme =>
+      'Kaufe Designs zum planarity+-Preis und behalte sie auch ohne planarity+.';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return 'regulärer Preis: $price';
+  }
+
+  @override
+  String get purchasePending =>
+      'Dein Kauf wird bestätigt. Schau gleich noch einmal nach.';
+
+  @override
+  String get purchaseRetry => 'erneut versuchen';
+
+  @override
+  String get membershipChecking => 'Zugriff wird geprüft …';
+
+  @override
+  String get membershipUnavailable => 'Zugriff konnte nicht geprüft werden';
+
+  @override
+  String get plusWebBillingIssue =>
+      'Prüfe deine Zahlungsdaten im Abrechnungsportal';
+
+  @override
+  String get plusWebBillingDetails =>
+      'Details zu deinem Abo findest du im Abrechnungsportal';
+
+  @override
+  String get plusWebPortal => 'Web-Abrechnungsportal';
+
+  @override
+  String get plusWebPortalEmail =>
+      'Öffne das Abrechnungsportal über den Link in deiner Abo-E-Mail, um dein planarity+-Abo zu verwalten.';
+
+  @override
   String get blueprintBuy => 'Design kaufen';
 
   @override

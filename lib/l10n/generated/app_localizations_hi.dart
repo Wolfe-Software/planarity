@@ -106,6 +106,59 @@ class AppLocalizationsHi extends AppLocalizations {
   String get purchaseUnavailable => 'अभी खरीदारी उपलब्ध नहीं है।';
 
   @override
+  String get purchaseMonthly => 'मासिक';
+
+  @override
+  String get purchaseAnnual => 'वार्षिक';
+
+  @override
+  String get purchaseLifetime => 'आजीवन · एक बार की खरीदारी';
+
+  @override
+  String get purchaseWebRecurring =>
+      'रद्द करने तक सदस्यताएँ अपने आप नवीनीकृत होती हैं। वेब सदस्यताएँ बिलिंग पोर्टल में प्रबंधित करें।';
+
+  @override
+  String get purchaseWebTheme => 'थीम एक बार खरीदें और उसे अपने पास रखें।';
+
+  @override
+  String get purchaseWebMemberTheme =>
+      'planarity+ की कीमत पर थीम खरीदें और planarity+ के बिना भी उन्हें रखें।';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return 'सामान्य कीमत: $price';
+  }
+
+  @override
+  String get purchasePending =>
+      'आपकी खरीदारी की पुष्टि हो रही है। थोड़ी देर बाद फिर देखें।';
+
+  @override
+  String get purchaseRetry => 'फिर कोशिश करें';
+
+  @override
+  String get membershipChecking => 'पहुँच की जाँच हो रही है…';
+
+  @override
+  String get membershipUnavailable => 'पहुँच की जाँच नहीं हो सकी';
+
+  @override
+  String get plusWebBillingIssue =>
+      'बिलिंग पोर्टल में अपने भुगतान का विवरण देखें';
+
+  @override
+  String get plusWebBillingDetails =>
+      'सदस्यता का विवरण बिलिंग पोर्टल में देखें';
+
+  @override
+  String get plusWebPortal => 'वेब बिलिंग पोर्टल';
+
+  @override
+  String get plusWebPortalEmail =>
+      'अपनी planarity+ सदस्यता प्रबंधित करने के लिए सदस्यता ईमेल में बिलिंग पोर्टल का लिंक खोलें।';
+
+  @override
   String get blueprintBuy => 'थीम खरीदें';
 
   @override

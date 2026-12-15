@@ -106,6 +106,58 @@ class AppLocalizationsBn extends AppLocalizations {
   String get purchaseUnavailable => 'এখন কেনাকাটা করা যাচ্ছে না।';
 
   @override
+  String get purchaseMonthly => 'মাসিক';
+
+  @override
+  String get purchaseAnnual => 'বার্ষিক';
+
+  @override
+  String get purchaseLifetime => 'আজীবন · একবারের কেনাকাটা';
+
+  @override
+  String get purchaseWebRecurring =>
+      'বাতিল না করলে সাবস্ক্রিপশন স্বয়ংক্রিয়ভাবে নবায়ন হয়। ওয়েব সাবস্ক্রিপশন বিলিং পোর্টালে পরিচালনা করুন।';
+
+  @override
+  String get purchaseWebTheme => 'থিম একবার কিনে রেখে দিন।';
+
+  @override
+  String get purchaseWebMemberTheme =>
+      'planarity+ দামে থিম কিনুন এবং planarity+ ছাড়াও সেগুলো রেখে দিন।';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return 'সাধারণ দাম: $price';
+  }
+
+  @override
+  String get purchasePending =>
+      'আপনার কেনাকাটা নিশ্চিত করা হচ্ছে। কিছুক্ষণ পর আবার দেখুন।';
+
+  @override
+  String get purchaseRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get membershipChecking => 'অ্যাক্সেস যাচাই করা হচ্ছে…';
+
+  @override
+  String get membershipUnavailable => 'অ্যাক্সেস যাচাই করা যায়নি';
+
+  @override
+  String get plusWebBillingIssue => 'বিলিং পোর্টালে পেমেন্টের তথ্য দেখুন';
+
+  @override
+  String get plusWebBillingDetails =>
+      'সাবস্ক্রিপশনের তথ্য বিলিং পোর্টালে দেখুন';
+
+  @override
+  String get plusWebPortal => 'ওয়েব বিলিং পোর্টাল';
+
+  @override
+  String get plusWebPortalEmail =>
+      'planarity+ সাবস্ক্রিপশন পরিচালনা করতে সাবস্ক্রিপশন ইমেলে থাকা বিলিং পোর্টালের লিঙ্ক খুলুন।';
+
+  @override
   String get blueprintBuy => 'থিমটি কিনুন';
 
   @override

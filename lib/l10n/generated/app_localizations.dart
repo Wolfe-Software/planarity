@@ -308,6 +308,96 @@ abstract class AppLocalizations {
   /// **'purchases are unavailable right now.'**
   String get purchaseUnavailable;
 
+  /// No description provided for @purchaseMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'monthly'**
+  String get purchaseMonthly;
+
+  /// No description provided for @purchaseAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'annual'**
+  String get purchaseAnnual;
+
+  /// No description provided for @purchaseLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'lifetime · one-time purchase'**
+  String get purchaseLifetime;
+
+  /// No description provided for @purchaseWebRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'subscriptions renew automatically until canceled. manage web subscriptions in the billing portal.'**
+  String get purchaseWebRecurring;
+
+  /// No description provided for @purchaseWebTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'buy a theme once and keep it.'**
+  String get purchaseWebTheme;
+
+  /// No description provided for @purchaseWebMemberTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'buy themes at your planarity+ price and keep them even without planarity+.'**
+  String get purchaseWebMemberTheme;
+
+  /// No description provided for @purchaseRegularPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'regular price: {price}'**
+  String purchaseRegularPrice(String price);
+
+  /// No description provided for @purchasePending.
+  ///
+  /// In en, this message translates to:
+  /// **'your purchase is being confirmed. check back shortly.'**
+  String get purchasePending;
+
+  /// No description provided for @purchaseRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'try again'**
+  String get purchaseRetry;
+
+  /// No description provided for @membershipChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'checking access…'**
+  String get membershipChecking;
+
+  /// No description provided for @membershipUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'couldn’t check access'**
+  String get membershipUnavailable;
+
+  /// No description provided for @plusWebBillingIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'check your payment details in the billing portal'**
+  String get plusWebBillingIssue;
+
+  /// No description provided for @plusWebBillingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'see the billing portal for subscription details'**
+  String get plusWebBillingDetails;
+
+  /// No description provided for @plusWebPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'web billing portal'**
+  String get plusWebPortal;
+
+  /// No description provided for @plusWebPortalEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'open the billing portal link in your subscription email to manage your planarity+ subscription.'**
+  String get plusWebPortalEmail;
+
   /// No description provided for @blueprintBuy.
   ///
   /// In en, this message translates to:

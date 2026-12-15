@@ -11,7 +11,20 @@ void main() {
       ).readAsStringSync();
 
       expect(workflow, contains('run: flutter pub get'));
-      expect(workflow, contains('run: flutter build web'));
+      expect(
+        workflow,
+        contains(
+          'flutter build web '
+          r'--dart-define="REVENUECAT_WEB_SDK_KEY=$REVENUECAT_WEB_SDK_KEY"',
+        ),
+      );
+      expect(workflow, contains('vars.REVENUECAT_WEB_SDK_KEY'));
+      expect(workflow, contains('vars.REVENUECAT_WEB_SANDBOX_SDK_KEY'));
+      expect(workflow, contains('working-directory: web_paywalls'));
+      expect(workflow, contains('npm run build'));
+      expect(workflow, contains('vars.REVENUECAT_WEB_HOSTED_PLUS'));
+      expect(workflow, contains('vars.REVENUECAT_WEB_HOSTED_THEMES'));
+      expect(workflow, isNot(contains('api/entitlements')));
       expect(workflow, contains('cp vercel.json build/web/vercel.json'));
       expect(workflow, contains('mkdir -p build/web/.well-known'));
       expect(

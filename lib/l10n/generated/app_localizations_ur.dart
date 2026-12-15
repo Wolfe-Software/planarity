@@ -106,6 +106,58 @@ class AppLocalizationsUr extends AppLocalizations {
   String get purchaseUnavailable => 'اس وقت خریداری دستیاب نہیں ہے۔';
 
   @override
+  String get purchaseMonthly => 'ماہانہ';
+
+  @override
+  String get purchaseAnnual => 'سالانہ';
+
+  @override
+  String get purchaseLifetime => 'تاحیات · ایک بار کی خریداری';
+
+  @override
+  String get purchaseWebRecurring =>
+      'منسوخ کرنے تک رکنیت خودکار طور پر تجدید ہوتی ہے۔ ویب رکنیت کا انتظام بلنگ پورٹل سے کریں۔';
+
+  @override
+  String get purchaseWebTheme => 'تھیم ایک بار خریدیں اور اپنے پاس رکھیں۔';
+
+  @override
+  String get purchaseWebMemberTheme =>
+      'تھیمز planarity+ کی قیمت پر خریدیں اور planarity+ کے بغیر بھی انہیں اپنے پاس رکھیں۔';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return 'عام قیمت: $price';
+  }
+
+  @override
+  String get purchasePending =>
+      'آپ کی خریداری کی تصدیق ہو رہی ہے۔ کچھ دیر میں دوبارہ دیکھیں۔';
+
+  @override
+  String get purchaseRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get membershipChecking => 'رسائی کی جانچ ہو رہی ہے…';
+
+  @override
+  String get membershipUnavailable => 'رسائی کی جانچ نہیں ہو سکی';
+
+  @override
+  String get plusWebBillingIssue =>
+      'بلنگ پورٹل میں اپنی ادائیگی کی تفصیلات دیکھیں';
+
+  @override
+  String get plusWebBillingDetails => 'رکنیت کی تفصیلات بلنگ پورٹل میں دیکھیں';
+
+  @override
+  String get plusWebPortal => 'ویب بلنگ پورٹل';
+
+  @override
+  String get plusWebPortalEmail =>
+      'اپنی planarity+ رکنیت کا انتظام کرنے کے لیے رکنیت کی ای میل میں بلنگ پورٹل کا لنک کھولیں۔';
+
+  @override
   String get blueprintBuy => 'تھیم خریدیں';
 
   @override

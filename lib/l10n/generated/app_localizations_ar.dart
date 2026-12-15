@@ -105,6 +105,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String get purchaseUnavailable => 'عمليات الشراء غير متاحة الآن.';
 
   @override
+  String get purchaseMonthly => 'شهري';
+
+  @override
+  String get purchaseAnnual => 'سنوي';
+
+  @override
+  String get purchaseLifetime => 'مدى الحياة · دفعة واحدة';
+
+  @override
+  String get purchaseWebRecurring =>
+      'يتجدد الاشتراك تلقائيًا ما لم تلغه. يمكنك إدارة اشتراكات الويب في بوابة الفوترة.';
+
+  @override
+  String get purchaseWebTheme => 'اشترِ السمة مرة واحدة واحتفظ بها.';
+
+  @override
+  String get purchaseWebMemberTheme =>
+      'اشترِ السمات بسعر planarity+ واحتفظ بها حتى دون اشتراك.';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return 'السعر العادي: $price';
+  }
+
+  @override
+  String get purchasePending =>
+      'جارٍ تأكيد عملية الشراء. تحقّق مجددًا بعد قليل.';
+
+  @override
+  String get purchaseRetry => 'حاول مجددًا';
+
+  @override
+  String get membershipChecking => 'جارٍ التحقق من صلاحية الوصول…';
+
+  @override
+  String get membershipUnavailable => 'تعذّر التحقق من صلاحية الوصول';
+
+  @override
+  String get plusWebBillingIssue => 'تحقّق من بيانات الدفع في بوابة الفوترة';
+
+  @override
+  String get plusWebBillingDetails =>
+      'اطّلع على تفاصيل الاشتراك في بوابة الفوترة';
+
+  @override
+  String get plusWebPortal => 'بوابة الفوترة على الويب';
+
+  @override
+  String get plusWebPortalEmail =>
+      'افتح رابط بوابة الفوترة في رسالة الاشتراك لإدارة اشتراكك في planarity+.';
+
+  @override
   String get blueprintBuy => 'شراء السمة';
 
   @override

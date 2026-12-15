@@ -110,6 +110,59 @@ class AppLocalizationsFr extends AppLocalizations {
       'les achats sont indisponibles pour le moment.';
 
   @override
+  String get purchaseMonthly => 'mensuel';
+
+  @override
+  String get purchaseAnnual => 'annuel';
+
+  @override
+  String get purchaseLifetime => 'à vie · achat unique';
+
+  @override
+  String get purchaseWebRecurring =>
+      'les abonnements se renouvellent automatiquement jusqu’à leur résiliation. gère tes abonnements web dans le portail de facturation.';
+
+  @override
+  String get purchaseWebTheme => 'achète un thème une fois et garde-le.';
+
+  @override
+  String get purchaseWebMemberTheme =>
+      'achète des thèmes au tarif planarity+ et garde-les même sans planarity+.';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return 'prix normal : $price';
+  }
+
+  @override
+  String get purchasePending =>
+      'ton achat est en cours de confirmation. reviens dans un instant.';
+
+  @override
+  String get purchaseRetry => 'réessayer';
+
+  @override
+  String get membershipChecking => 'vérification de l’accès…';
+
+  @override
+  String get membershipUnavailable => 'impossible de vérifier l’accès';
+
+  @override
+  String get plusWebBillingIssue =>
+      'vérifie tes informations de paiement dans le portail de facturation';
+
+  @override
+  String get plusWebBillingDetails =>
+      'consulte les détails de ton abonnement dans le portail de facturation';
+
+  @override
+  String get plusWebPortal => 'portail de facturation web';
+
+  @override
+  String get plusWebPortalEmail =>
+      'ouvre le lien vers le portail de facturation dans l’e-mail de ton abonnement pour gérer planarity+.';
+
+  @override
   String get blueprintBuy => 'acheter le thème';
 
   @override

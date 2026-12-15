@@ -104,6 +104,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get purchaseUnavailable => '暂时无法购买。';
 
   @override
+  String get purchaseMonthly => '月付';
+
+  @override
+  String get purchaseAnnual => '年付';
+
+  @override
+  String get purchaseLifetime => '终身 · 一次性购买';
+
+  @override
+  String get purchaseWebRecurring => '订阅会自动续订，直到你取消。你可以在账单门户管理网页订阅。';
+
+  @override
+  String get purchaseWebTheme => '主题只需购买一次，即可永久使用。';
+
+  @override
+  String get purchaseWebMemberTheme => '以 planarity+ 会员价购买的主题，在订阅结束后仍可使用。';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return '原价：$price';
+  }
+
+  @override
+  String get purchasePending => '正在确认你的购买。请稍后再查看。';
+
+  @override
+  String get purchaseRetry => '重试';
+
+  @override
+  String get membershipChecking => '正在验证访问权限…';
+
+  @override
+  String get membershipUnavailable => '无法验证访问权限';
+
+  @override
+  String get plusWebBillingIssue => '请在账单门户检查付款信息';
+
+  @override
+  String get plusWebBillingDetails => '请在账单门户查看订阅详情';
+
+  @override
+  String get plusWebPortal => '网页账单门户';
+
+  @override
+  String get plusWebPortalEmail => '打开订阅邮件中的账单门户链接，管理你的 planarity+ 订阅。';
+
+  @override
   String get blueprintBuy => '购买主题';
 
   @override

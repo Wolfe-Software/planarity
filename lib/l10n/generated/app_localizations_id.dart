@@ -108,6 +108,59 @@ class AppLocalizationsId extends AppLocalizations {
   String get purchaseUnavailable => 'pembelian tidak tersedia saat ini.';
 
   @override
+  String get purchaseMonthly => 'bulanan';
+
+  @override
+  String get purchaseAnnual => 'tahunan';
+
+  @override
+  String get purchaseLifetime => 'seumur hidup · pembelian sekali';
+
+  @override
+  String get purchaseWebRecurring =>
+      'langganan diperpanjang otomatis sampai dibatalkan. kelola langganan web di portal penagihan.';
+
+  @override
+  String get purchaseWebTheme => 'beli tema sekali dan miliki selamanya.';
+
+  @override
+  String get purchaseWebMemberTheme =>
+      'beli tema dengan harga planarity+ dan tetap miliki temanya meski tanpa planarity+.';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return 'harga normal: $price';
+  }
+
+  @override
+  String get purchasePending =>
+      'pembelian sedang dikonfirmasi. periksa kembali sebentar lagi.';
+
+  @override
+  String get purchaseRetry => 'coba lagi';
+
+  @override
+  String get membershipChecking => 'memeriksa akses…';
+
+  @override
+  String get membershipUnavailable => 'akses tidak dapat diperiksa';
+
+  @override
+  String get plusWebBillingIssue =>
+      'periksa detail pembayaran di portal penagihan';
+
+  @override
+  String get plusWebBillingDetails =>
+      'lihat detail langganan di portal penagihan';
+
+  @override
+  String get plusWebPortal => 'portal penagihan web';
+
+  @override
+  String get plusWebPortalEmail =>
+      'buka tautan portal penagihan di email langganan untuk mengelola langganan planarity+.';
+
+  @override
   String get blueprintBuy => 'beli tema';
 
   @override

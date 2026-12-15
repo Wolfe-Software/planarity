@@ -35,9 +35,6 @@ class _PlusScreenState extends State<PlusScreen> {
   bool get _active =>
       widget.membership.isSignedInAs(widget.uid) &&
       widget.membership.plusActive;
-  bool get _canManage =>
-      _active && widget.membership.plusBilling?.appStoreManaged != false;
-
   Future<bool> _launchManagement(Uri uri) async {
     try {
       return await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -47,39 +44,51 @@ class _PlusScreenState extends State<PlusScreen> {
   }
 
   Future<void> _openManagement() async {
-    if (_openingManagement || !_canManage) return;
+    final store = _active ? widget.membership.plusBilling?.store : null;
+    final isApple = store == PlusBillingStore.appStore;
+    final uri =
+        widget.membership.plusManagementUri ??
+        (isApple ? _appStoreSubscriptions : null);
+    if (_openingManagement || store == null || uri == null) return;
     setState(() {
       _openingManagement = true;
       _managementUnavailable = false;
     });
-    final uri = widget.membership.plusManagementUri ?? _appStoreSubscriptions;
     var opened = await _launchManagement(uri);
-    if (!opened && uri != _appStoreSubscriptions && mounted && _canManage) {
+    if (!opened &&
+        isApple &&
+        uri != _appStoreSubscriptions &&
+        mounted &&
+        _active &&
+        widget.membership.plusBilling?.store == store) {
       opened = await _launchManagement(_appStoreSubscriptions);
     }
     if (!mounted) return;
     setState(() {
       _openingManagement = false;
-      _managementUnavailable = !opened && _canManage;
+      _managementUnavailable =
+          !opened && _active && widget.membership.plusBilling?.store == store;
     });
   }
 
-  String _billingLabel(BuildContext context, PlusBillingDetails? billing) {
+  String _billingLabel(BuildContext context, PlusBillingDetails billing) {
     final l10n = context.l10n;
-    if (billing?.state == PlusBillingState.billingIssue) {
-      return l10n.plusBillingIssue;
+    final web = billing.store == PlusBillingStore.web;
+    final details = web ? l10n.plusWebBillingDetails : l10n.plusBillingDetails;
+    if (billing.state == PlusBillingState.billingIssue) {
+      return web ? l10n.plusWebBillingIssue : l10n.plusBillingIssue;
     }
-    final periodEnd = billing?.periodEnd;
+    final periodEnd = billing.periodEnd;
     if (periodEnd == null || !periodEnd.isAfter(DateTime.now())) {
-      return l10n.plusBillingDetails;
+      return details;
     }
     final date = DateFormat.yMMMd(
       Localizations.localeOf(context).toString(),
     ).format(periodEnd.toLocal());
-    return switch (billing?.state) {
+    return switch (billing.state) {
       PlusBillingState.renews => l10n.plusRenewsOn(date),
       PlusBillingState.ends => l10n.plusAccessEndsOn(date),
-      _ => l10n.plusBillingDetails,
+      _ => details,
     };
   }
 
@@ -97,7 +106,20 @@ class _PlusScreenState extends State<PlusScreen> {
           builder: (context, _) {
             final active = _active;
             final billing = active ? widget.membership.plusBilling : null;
-            final canManage = _canManage;
+            final webBilling = billing?.store == PlusBillingStore.web;
+            final canOpenManagement =
+                billing != null &&
+                (!webBilling || widget.membership.plusManagementUri != null);
+            final status = widget.membership.isSignedInAs(widget.uid)
+                ? widget.membership.status
+                : MembershipStatus.verified;
+            final statusLabel = active
+                ? l10n.plusActive
+                : switch (status) {
+                    MembershipStatus.checking => l10n.membershipChecking,
+                    MembershipStatus.unavailable => l10n.membershipUnavailable,
+                    MembershipStatus.verified => l10n.plusInactive,
+                  };
             final browseThemes = active ? widget.onBrowseThemes : null;
             final brightness = MediaQuery.platformBrightnessOf(context);
             return Column(
@@ -116,17 +138,24 @@ class _PlusScreenState extends State<PlusScreen> {
                           TileAction(
                             id: 'plus-status',
                             label: l10n.plusStatus,
-                            detail: active
-                                ? l10n.plusActive
-                                : l10n.plusInactive,
-                            icon: Icon(active ? Icons.check : Icons.block),
+                            detail: statusLabel,
+                            icon: Icon(
+                              active
+                                  ? Icons.check
+                                  : status == MembershipStatus.verified
+                                  ? Icons.block
+                                  : Icons.info_outline,
+                            ),
                             onPressed: null,
                             informational: true,
                           ),
                         ],
                       ),
                     ),
-                    if (canManage) Text(_billingLabel(context, billing)),
+                    if (billing != null &&
+                        (canOpenManagement ||
+                            billing.state != PlusBillingState.unknown))
+                      Text(_billingLabel(context, billing)),
                   ],
                 ),
                 if (active)
@@ -175,7 +204,7 @@ class _PlusScreenState extends State<PlusScreen> {
                       ),
                     ],
                   ),
-                if (canManage)
+                if (billing != null)
                   Column(
                     spacing: 8,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,24 +220,37 @@ class _PlusScreenState extends State<PlusScreen> {
                       if (_managementUnavailable)
                         Semantics(
                           liveRegion: true,
-                          child: Text(l10n.plusManagementUnavailable),
-                        ),
-                      ActionTileGrid(
-                        columnOptions: const [2],
-                        tiles: [
-                          TileAction(
-                            id: 'plus-action-manage',
-                            label: billing?.state == PlusBillingState.ends
-                                ? l10n.plusManage
-                                : l10n.plusCancel,
-                            detail: l10n.plusAppStore,
-                            icon: const Icon(Icons.open_in_new),
-                            onPressed: _openingManagement
-                                ? null
-                                : _openManagement,
+                          child: Text(
+                            webBilling
+                                ? l10n.plusWebPortalEmail
+                                : l10n.plusManagementUnavailable,
                           ),
-                        ],
-                      ),
+                        ),
+                      if (webBilling &&
+                          !canOpenManagement &&
+                          !_managementUnavailable)
+                        Text(l10n.plusWebPortalEmail),
+                      if (canOpenManagement)
+                        ActionTileGrid(
+                          columnOptions: const [2],
+                          tiles: [
+                            TileAction(
+                              id: 'plus-action-manage',
+                              label:
+                                  webBilling ||
+                                      billing.state == PlusBillingState.ends
+                                  ? l10n.plusManage
+                                  : l10n.plusCancel,
+                              detail: webBilling
+                                  ? l10n.plusWebPortal
+                                  : l10n.plusAppStore,
+                              icon: const Icon(Icons.open_in_new),
+                              onPressed: _openingManagement
+                                  ? null
+                                  : _openManagement,
+                            ),
+                          ],
+                        ),
                     ],
                   ),
               ],

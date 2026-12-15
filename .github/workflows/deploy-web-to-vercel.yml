@@ -22,14 +22,41 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build Flutter web
-        run: flutter build web
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web_paywalls/package-lock.json
 
-      - name: Prepare Vercel routing files and entitlement API
+      - name: Build and test RevenueCat web bridge
+        working-directory: web_paywalls
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Build Flutter web
+        env:
+          REVENUECAT_WEB_SDK_KEY: ${{ github.event_name == 'push' && vars.REVENUECAT_WEB_SDK_KEY || github.event_name == 'pull_request' && vars.REVENUECAT_WEB_SANDBOX_SDK_KEY || '' }}
+          REVENUECAT_WEB_HOSTED_PLUS: ${{ vars.REVENUECAT_WEB_HOSTED_PLUS || (github.event_name == 'pull_request' && 'true' || 'false') }}
+          REVENUECAT_WEB_HOSTED_THEMES: ${{ vars.REVENUECAT_WEB_HOSTED_THEMES || 'false' }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" && ( "$REVENUECAT_WEB_SDK_KEY" != rcb_* || "$REVENUECAT_WEB_SDK_KEY" == rcb_sb_* ) ]]; then
+            echo "::error::Set REVENUECAT_WEB_SDK_KEY to the production RevenueCat Billing public SDK key."
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" && -n "$REVENUECAT_WEB_SDK_KEY" && "$REVENUECAT_WEB_SDK_KEY" != rcb_sb_* ]]; then
+            echo "::error::Use a RevenueCat Billing sandbox public SDK key for previews."
+            exit 1
+          fi
+          flutter build web --dart-define="REVENUECAT_WEB_SDK_KEY=$REVENUECAT_WEB_SDK_KEY" \
+            --dart-define="REVENUECAT_WEB_HOSTED_PLUS=$REVENUECAT_WEB_HOSTED_PLUS" \
+            --dart-define="REVENUECAT_WEB_HOSTED_THEMES=$REVENUECAT_WEB_HOSTED_THEMES"
+
+      - name: Prepare Vercel routing files
         run: |
           cp vercel.json build/web/vercel.json
-          mkdir -p build/web/api
-          cp api/entitlements.mjs build/web/api/entitlements.mjs
           mkdir -p build/web/.well-known
           cp web/.well-known/apple-app-site-association build/web/.well-known/apple-app-site-association
           cp web/.well-known/assetlinks.json build/web/.well-known/assetlinks.json

@@ -20,6 +20,109 @@ class _User extends Fake implements User {
 }
 
 void main() {
+  testWidgets(
+    'Android debug reads SDK entitlements without enabling checkout',
+    (tester) async {
+      const channel = MethodChannel('purchases_flutter');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final membership = Membership();
+      final user = _User();
+      final configurations = <Map<Object?, Object?>>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        return switch (call.method) {
+          'isConfigured' => configurations.isNotEmpty,
+          'setupPurchases' => configurations.add(
+            call.arguments as Map<Object?, Object?>,
+          ),
+          'getAppUserID' => user.uid,
+          'logOut' => _customerInfo('anonymous', {}),
+          'getCustomerInfo' => _customerInfo(user.uid, {
+            'plus': _entitlement('plus', 'plus_lifetime'),
+            'theme_blueprint': _entitlement('theme_blueprint', 'blueprint'),
+          }),
+          _ => null,
+        };
+      });
+      addTearDown(() {
+        membership.dispose();
+        messenger.setMockMethodCallHandler(channel, null);
+      });
+
+      membership.setUser(user);
+      await membership.refresh();
+
+      expect(membership.plusActive, isTrue);
+      expect(membership.ownsTheme('blueprint'), isTrue);
+      expect(membership.supportsPurchases, isFalse);
+      expect(configurations.single['apiKey'], startsWith('test_'));
+      expect(configurations.single['appUserId'], user.uid);
+      membership.setUser(null);
+      await tester.pump();
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.android}),
+  );
+
+  testWidgets(
+    'SDK grace period preserves web-billed Plus after nominal expiry',
+    (tester) async {
+      final membership = Membership();
+      final user = _User();
+      const channel = MethodChannel('purchases_flutter');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final expired = DateTime.now().toUtc().subtract(const Duration(hours: 1));
+      final graceEnd = expired.add(const Duration(days: 2));
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        return switch (call.method) {
+          'isConfigured' => true,
+          'getAppUserID' => user.uid,
+          'logOut' => _customerInfo('anonymous', {}),
+          'getCustomerInfo' => {
+            ..._customerInfo(user.uid, {}),
+            'entitlements': {
+              'active': {},
+              'all': {
+                'plus': {
+                  ..._entitlement('plus', 'web_monthly'),
+                  'isActive': false,
+                  'store': 'RC_BILLING',
+                  'expirationDate': expired.toIso8601String(),
+                },
+              },
+            },
+            'subscriptionsByProductIdentifier': {
+              'web_monthly': {
+                'productIdentifier': 'web_monthly',
+                'store': 'RC_BILLING',
+                'expiresDate': expired.toIso8601String(),
+                'gracePeriodExpiresDate': graceEnd.toIso8601String(),
+                'purchaseDate': '2026-01-01',
+                'isActive': false,
+                'willRenew': false,
+                'isSandbox': true,
+                'managementURL': 'https://billing.revenuecat.com/portal',
+              },
+            },
+            'managementURL': 'https://apps.apple.com/account/subscriptions',
+          },
+          _ => null,
+        };
+      });
+      addTearDown(() {
+        membership.dispose();
+        messenger.setMockMethodCallHandler(channel, null);
+      });
+      membership.setUser(user);
+      await membership.refresh();
+
+      expect(membership.plusActive, isTrue);
+      expect(membership.plusBilling?.state, PlusBillingState.billingIssue);
+      expect(membership.plusManagementUri?.host, 'billing.revenuecat.com');
+      membership.setUser(null);
+      await tester.pump();
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.iOS}),
+  );
+
   const devAllThemes = bool.fromEnvironment('PLANARITY_DEV_ALL_THEMES');
   for (final (language, expectedLocale, offering, missing, standard, comparison)
       in [
@@ -591,6 +694,21 @@ void main() {
     }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
   }
 }
+
+Map<String, Object> _customerInfo(
+  String userId,
+  Map<String, Object> entitlements,
+) => {
+  'entitlements': {'all': entitlements, 'active': entitlements},
+  'allPurchaseDates': {},
+  'activeSubscriptions': [],
+  'allPurchasedProductIdentifiers': [],
+  'nonSubscriptionTransactions': [],
+  'firstSeen': '2026-01-01',
+  'originalAppUserId': userId,
+  'allExpirationDates': {},
+  'requestDate': '2026-01-01',
+};
 
 Map<String, Object> _entitlement(String id, String product) => {
   'identifier': id,

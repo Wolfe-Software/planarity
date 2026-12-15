@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../purchases/membership.dart';
+import '../purchases/web_purchase_screen.dart';
 import 'app_theme.dart';
 import 'app_theme_controller.dart';
 import 'action_tile_grid.dart';
@@ -37,10 +38,9 @@ class _ThemesScreenState extends State<ThemesScreen> {
     if (!_canPurchase) return;
     final membership = widget.membership!;
     final uid = widget.uid!;
-    final locale = Localizations.localeOf(context);
     setState(() => _shopUnavailable = false);
     try {
-      await membership.presentPaywall(uid, PaywallEntry.themes, locale);
+      await openPurchase(context, membership, uid, PaywallEntry.themes);
     } catch (_) {
       if (mounted && widget.uid == uid && membership.isSignedInAs(uid)) {
         setState(() => _shopUnavailable = true);

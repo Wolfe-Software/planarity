@@ -108,6 +108,60 @@ class AppLocalizationsRu extends AppLocalizations {
   String get purchaseUnavailable => 'покупки сейчас недоступны.';
 
   @override
+  String get purchaseMonthly => 'на месяц';
+
+  @override
+  String get purchaseAnnual => 'на год';
+
+  @override
+  String get purchaseLifetime => 'навсегда · разовая покупка';
+
+  @override
+  String get purchaseWebRecurring =>
+      'подписки продлеваются автоматически, пока вы их не отмените. управляйте веб-подписками в платёжном кабинете.';
+
+  @override
+  String get purchaseWebTheme =>
+      'купите тему один раз и пользуйтесь ей всегда.';
+
+  @override
+  String get purchaseWebMemberTheme =>
+      'купите темы по цене для planarity+ и сохраните их даже без подписки.';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return 'обычная цена: $price';
+  }
+
+  @override
+  String get purchasePending =>
+      'покупка подтверждается. проверьте ещё раз чуть позже.';
+
+  @override
+  String get purchaseRetry => 'повторить попытку';
+
+  @override
+  String get membershipChecking => 'проверяем доступ…';
+
+  @override
+  String get membershipUnavailable => 'не удалось проверить доступ';
+
+  @override
+  String get plusWebBillingIssue =>
+      'проверьте платёжные данные в платёжном кабинете';
+
+  @override
+  String get plusWebBillingDetails =>
+      'сведения о подписке доступны в платёжном кабинете';
+
+  @override
+  String get plusWebPortal => 'платёжный кабинет';
+
+  @override
+  String get plusWebPortalEmail =>
+      'откройте ссылку на платёжный кабинет из письма о подписке, чтобы управлять подпиской planarity+.';
+
+  @override
   String get blueprintBuy => 'купить тему';
 
   @override

@@ -108,6 +108,59 @@ class AppLocalizationsVi extends AppLocalizations {
   String get purchaseUnavailable => 'hiện không thể mua hàng.';
 
   @override
+  String get purchaseMonthly => 'hằng tháng';
+
+  @override
+  String get purchaseAnnual => 'hằng năm';
+
+  @override
+  String get purchaseLifetime => 'trọn đời · mua một lần';
+
+  @override
+  String get purchaseWebRecurring =>
+      'gói đăng ký tự động gia hạn cho đến khi bạn hủy. quản lý gói đăng ký web trong cổng thanh toán.';
+
+  @override
+  String get purchaseWebTheme => 'mua giao diện một lần và giữ lại.';
+
+  @override
+  String get purchaseWebMemberTheme =>
+      'mua giao diện với giá planarity+ và giữ lại kể cả khi không còn planarity+.';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return 'giá thông thường: $price';
+  }
+
+  @override
+  String get purchasePending =>
+      'giao dịch mua đang được xác nhận. vui lòng kiểm tra lại sau ít phút.';
+
+  @override
+  String get purchaseRetry => 'thử lại';
+
+  @override
+  String get membershipChecking => 'đang kiểm tra quyền truy cập…';
+
+  @override
+  String get membershipUnavailable => 'không thể kiểm tra quyền truy cập';
+
+  @override
+  String get plusWebBillingIssue =>
+      'kiểm tra thông tin thanh toán trong cổng thanh toán';
+
+  @override
+  String get plusWebBillingDetails =>
+      'xem thông tin gói đăng ký trong cổng thanh toán';
+
+  @override
+  String get plusWebPortal => 'cổng thanh toán web';
+
+  @override
+  String get plusWebPortalEmail =>
+      'mở liên kết cổng thanh toán trong email đăng ký để quản lý gói planarity+.';
+
+  @override
   String get blueprintBuy => 'mua chủ đề';
 
   @override

@@ -104,6 +104,56 @@ class AppLocalizationsKo extends AppLocalizations {
   String get purchaseUnavailable => '지금은 구매할 수 없습니다.';
 
   @override
+  String get purchaseMonthly => '월간';
+
+  @override
+  String get purchaseAnnual => '연간';
+
+  @override
+  String get purchaseLifetime => '평생 · 일회성 구매';
+
+  @override
+  String get purchaseWebRecurring =>
+      '구독은 취소할 때까지 자동으로 갱신됩니다. 웹 구독은 결제 포털에서 관리할 수 있습니다.';
+
+  @override
+  String get purchaseWebTheme => '테마를 한 번 구매하면 계속 사용할 수 있습니다.';
+
+  @override
+  String get purchaseWebMemberTheme =>
+      'planarity+ 회원가로 구입한 테마는 구독을 끝낸 후에도 사용할 수 있습니다.';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return '정상가: $price';
+  }
+
+  @override
+  String get purchasePending => '구매를 확인하고 있습니다. 잠시 후 다시 확인해 주세요.';
+
+  @override
+  String get purchaseRetry => '다시 시도';
+
+  @override
+  String get membershipChecking => '이용 권한을 확인하는 중…';
+
+  @override
+  String get membershipUnavailable => '이용 권한을 확인할 수 없습니다';
+
+  @override
+  String get plusWebBillingIssue => '결제 포털에서 결제 정보를 확인하세요';
+
+  @override
+  String get plusWebBillingDetails => '자세한 구독 정보는 결제 포털에서 확인하세요';
+
+  @override
+  String get plusWebPortal => '웹 결제 포털';
+
+  @override
+  String get plusWebPortalEmail =>
+      '구독 이메일에 있는 결제 포털 링크를 열어 planarity+ 구독을 관리하세요.';
+
+  @override
   String get blueprintBuy => '테마 구매';
 
   @override

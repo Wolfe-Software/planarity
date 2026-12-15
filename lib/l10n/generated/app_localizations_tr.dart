@@ -107,6 +107,60 @@ class AppLocalizationsTr extends AppLocalizations {
   String get purchaseUnavailable => 'şu anda satın alma yapılamıyor.';
 
   @override
+  String get purchaseMonthly => 'aylık';
+
+  @override
+  String get purchaseAnnual => 'yıllık';
+
+  @override
+  String get purchaseLifetime => 'ömür boyu · tek seferlik satın alma';
+
+  @override
+  String get purchaseWebRecurring =>
+      'abonelikler iptal edilene kadar otomatik olarak yenilenir. web aboneliklerini fatura portalından yönet.';
+
+  @override
+  String get purchaseWebTheme =>
+      'bir temayı bir kez satın al, kullanmaya devam et.';
+
+  @override
+  String get purchaseWebMemberTheme =>
+      'temaları planarity+ fiyatıyla satın al ve planarity+ olmadan da kullan.';
+
+  @override
+  String purchaseRegularPrice(String price) {
+    return 'normal fiyat: $price';
+  }
+
+  @override
+  String get purchasePending =>
+      'satın alma işlemin onaylanıyor. birazdan tekrar kontrol et.';
+
+  @override
+  String get purchaseRetry => 'tekrar dene';
+
+  @override
+  String get membershipChecking => 'erişim kontrol ediliyor…';
+
+  @override
+  String get membershipUnavailable => 'erişim kontrol edilemedi';
+
+  @override
+  String get plusWebBillingIssue =>
+      'ödeme bilgilerini fatura portalından kontrol et';
+
+  @override
+  String get plusWebBillingDetails =>
+      'abonelik ayrıntılarını fatura portalından gör';
+
+  @override
+  String get plusWebPortal => 'web fatura portalı';
+
+  @override
+  String get plusWebPortalEmail =>
+      'planarity+ aboneliğini yönetmek için abonelik e-postandaki fatura portalı bağlantısını aç.';
+
+  @override
   String get blueprintBuy => 'temayı satın al';
 
   @override

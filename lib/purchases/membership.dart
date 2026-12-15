@@ -1,21 +1,32 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show Locale;
-import 'package:http/http.dart' as http;
+import 'package:flutter/widgets.dart' show Locale, TextDirection;
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 
 import '../theme/app_theme.dart';
+import 'web_revenuecat_stub.dart'
+    if (dart.library.js_interop) 'web_revenuecat_js.dart'
+    as web_store;
 
 enum PaywallEntry { plus, themes }
 
 enum PlusBillingState { unknown, renews, ends, billingIssue }
 
+enum PlusBillingStore { appStore, web }
+
+enum MembershipStatus { checking, verified, unavailable }
+
+enum WebPurchaseResult { cancelled, completed, pending, catalogChanged }
+
+enum WebPaywallResult { dismissed, purchased, pending, eligibilityChanged }
+
+typedef WebPurchaseOption = ({Package package, String? regularPrice});
+
 typedef PlusBillingDetails = ({
-  bool appStoreManaged,
+  PlusBillingStore store,
   PlusBillingState state,
   DateTime? periodEnd,
 });
@@ -24,8 +35,9 @@ class Membership extends ChangeNotifier {
   static const _plus = 'plus';
   static const _appStoreKey = 'appl_cowyQcMXUMSkvCjqnZZwqqmYtpW';
   static const _testStoreKey = 'test_XQEybYQOCUYNCGzpuinKCJYSMNr';
-  static const _endpointOverride = String.fromEnvironment(
-    'PLANARITY_ENTITLEMENTS_URL',
+  static const _webKey = String.fromEnvironment('REVENUECAT_WEB_SDK_KEY');
+  static const _androidKey = String.fromEnvironment(
+    'REVENUECAT_ANDROID_SDK_KEY',
   );
   static const _refreshInterval = Duration(minutes: 5);
 
@@ -34,17 +46,31 @@ class Membership extends ChangeNotifier {
   bool _disposed = false;
   bool _signedInToStore = false;
   bool _presentingPaywall = false;
-  bool _verified = true;
+  MembershipStatus _status = MembershipStatus.verified;
   bool _hasPlus = false;
   DateTime? _plusExpires;
   Uri? _plusManagementUri;
   PlusBillingDetails? _plusBilling;
   Set<String> _ownedThemes = const {};
+  final _pendingWebPurchases = <String>{};
   Timer? _refreshTimer;
   Future<void> _operations = Future<void>.value();
 
+  static String get _sdkKey {
+    if (kIsWeb) return _webKey.startsWith('rcb_') ? _webKey : '';
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => kDebugMode ? _testStoreKey : _appStoreKey,
+      TargetPlatform.android when kDebugMode => _testStoreKey,
+      TargetPlatform.android when _androidKey.startsWith('goog_') =>
+        _androidKey,
+      _ => '',
+    };
+  }
+
   bool get supportsPurchases =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+      _sdkKey.isNotEmpty &&
+      (kIsWeb || defaultTargetPlatform == TargetPlatform.iOS);
+  MembershipStatus get status => _status;
   bool get presentingPaywall => _presentingPaywall;
   bool get plusActive =>
       _hasPlus && (_plusExpires?.isAfter(DateTime.now()) ?? true);
@@ -56,26 +82,32 @@ class Membership extends ChangeNotifier {
   Set<String> get paidThemeAccess => plusActive
       ? AppThemes.paidEntitlements.keys.toSet()
       : Set.of(_ownedThemes);
-  bool get suppressAds => !_verified || plusActive;
+  bool get suppressAds => _status == MembershipStatus.checking || plusActive;
 
   bool isSignedInAs(String uid) => !_disposed && _user?.uid == uid;
 
   void setUser(User? user) {
-    if (_user?.uid == user?.uid) return;
+    if (_disposed || _user?.uid == user?.uid) return;
     _user = user;
     _session++;
+    if (kIsWeb) web_store.close();
     _refreshTimer?.cancel();
-    _verified = user == null;
+    _status = user == null
+        ? MembershipStatus.verified
+        : _sdkKey.isEmpty
+        ? MembershipStatus.unavailable
+        : MembershipStatus.checking;
     _hasPlus = false;
     _plusExpires = null;
     _plusManagementUri = null;
     _plusBilling = null;
     _ownedThemes = const {};
+    _pendingWebPurchases.clear();
     notifyListeners();
 
     if (user != null) {
       unawaited(refresh());
-    } else if (supportsPurchases) {
+    } else if (!kIsWeb && _sdkKey.isNotEmpty) {
       unawaited(_serialize(_signOutOfStore));
     }
   }
@@ -103,75 +135,61 @@ class Membership extends ChangeNotifier {
   }
 
   Future<void> _identifyStoreUser(String uid) async {
-    if (!await Purchases.isConfigured) {
+    if (kIsWeb) {
+      await web_store.configure(_sdkKey, uid);
+      return;
+    }
+    if (await Purchases.isConfigured) {
+      if (await Purchases.appUserID != uid) await Purchases.logIn(uid);
+    } else {
       await Purchases.configure(
-        PurchasesConfiguration(kDebugMode ? _testStoreKey : _appStoreKey)
-          ..appUserID = uid,
+        PurchasesConfiguration(_sdkKey)..appUserID = uid,
       );
-    } else if (await Purchases.appUserID != uid) {
-      await Purchases.logIn(uid);
     }
     _signedInToStore = true;
   }
 
   Future<void> refresh() {
     final user = _user;
-    if (user == null || _disposed) return Future<void>.value();
+    if (user == null || _disposed || _sdkKey.isEmpty) {
+      return Future<void>.value();
+    }
     final session = _session;
     return _serialize(() async {
       if (_disposed || _session != session) return;
       try {
-        if (supportsPurchases) {
-          await _identifyStoreUser(user.uid);
-          await Purchases.invalidateCustomerInfoCache();
-          final info = await Purchases.getCustomerInfo();
-          _checkSession(user.uid, session);
-          _applyCustomerInfo(info);
-        } else {
-          final access = await _fetchAccess(user);
-          _checkSession(user.uid, session);
-          _applyAccess(
-            plus: access['plus'] == true,
-            plusExpires: _date(access['plusExpires']),
-            plusBilling: _billingFromAccess(access['plusBilling']),
-            ownedThemes: {
-              for (final id in AppThemes.paidEntitlements.keys)
-                if (access[id] == true) id,
-            },
-          );
-        }
+        await _identifyStoreUser(user.uid);
+        _checkSession(user.uid, session);
+        await _refreshCustomerInfo(user.uid, session);
       } catch (error) {
         if (_disposed || _session != session) return;
-        debugPrint('Unable to refresh purchases: $error');
+        debugPrint(
+          kIsWeb
+              ? 'Unable to refresh RevenueCat web access (${error.runtimeType})'
+              : 'Unable to refresh purchases: $error',
+        );
         if (_plusBilling case final billing?) {
           _plusBilling = (
-            appStoreManaged: billing.appStoreManaged,
+            store: billing.store,
             state: PlusBillingState.unknown,
             periodEnd: null,
           );
         }
-        _verified = true;
+        _status = MembershipStatus.unavailable;
         _scheduleRefresh();
         notifyListeners();
       }
     });
   }
 
-  static Future<Map<String, dynamic>> _fetchAccess(User user) async {
-    final token = await user.getIdToken();
-    if (token == null) throw StateError('No Firebase ID token');
-    final endpoint = _endpointOverride.isNotEmpty
-        ? Uri.parse(_endpointOverride)
-        : kIsWeb
-        ? Uri.base.resolve('/api/entitlements')
-        : Uri.https('play.planarity.xyz', '/api/entitlements');
-    final response = await http
-        .get(endpoint, headers: {'Authorization': 'Bearer $token'})
-        .timeout(const Duration(seconds: 12));
-    if (response.statusCode != 200) {
-      throw StateError('Entitlement lookup returned ${response.statusCode}');
-    }
-    return jsonDecode(response.body) as Map<String, dynamic>;
+  Future<void> _refreshCustomerInfo(String uid, int session) async {
+    if (!kIsWeb) await Purchases.invalidateCustomerInfoCache();
+    _checkSession(uid, session);
+    final info = kIsWeb
+        ? CustomerInfo.fromJson(await web_store.customerInfo())
+        : await Purchases.getCustomerInfo();
+    _checkSession(uid, session);
+    _applyCustomerInfo(info);
   }
 
   Future<T> _withStore<T>(String uid, Future<T> Function(int session) action) {
@@ -185,6 +203,230 @@ class Membership extends ChangeNotifier {
     });
   }
 
+  bool _entryOwned(PaywallEntry entry) => switch (entry) {
+    PaywallEntry.plus => plusActive,
+    PaywallEntry.themes => ownsAllThemes,
+  };
+
+  String _offeringId(PaywallEntry entry) => switch (entry) {
+    PaywallEntry.plus => 'plus',
+    PaywallEntry.themes => plusActive ? 'themes_plus' : 'themes',
+  };
+
+  bool _unownedTheme(Package package) =>
+      AppThemes.paidEntitlements.containsKey(package.identifier) &&
+      !ownsTheme(package.identifier);
+
+  static String _purchaseKey(PaywallEntry entry, Package package) =>
+      entry == PaywallEntry.plus ? _plus : package.identifier;
+
+  bool isWebPurchasePending(PaywallEntry entry, Package package) =>
+      _pendingWebPurchases.contains(_purchaseKey(entry, package));
+
+  Future<WebPaywallResult> presentWebPaywall({
+    required String uid,
+    required PaywallEntry entry,
+    required Locale locale,
+    required int id,
+    required String title,
+    required String closeLabel,
+    required TextDirection direction,
+    required bool Function() isOpen,
+  }) async {
+    if (_presentingPaywall) return WebPaywallResult.dismissed;
+    _presentingPaywall = true;
+    notifyListeners();
+    final session = _session;
+    try {
+      await _withStore(uid, (session) => _refreshCustomerInfo(uid, session));
+      _checkSession(uid, session);
+      if (!isOpen() || _entryOwned(entry)) return WebPaywallResult.dismissed;
+
+      final themeIds = AppThemes.paidEntitlements.keys;
+      final pending = entry == PaywallEntry.plus
+          ? _pendingWebPurchases.contains(_plus)
+          : themeIds.every(
+              (id) => ownsTheme(id) || _pendingWebPurchases.contains(id),
+            );
+      if (pending) return WebPaywallResult.pending;
+
+      final offeringId = _offeringId(entry);
+      final ownedThemes = Set.of(_ownedThemes);
+      final pendingThemes = Set.of(_pendingWebPurchases);
+      var eligibilityChanged = false;
+      void checkEligibility() {
+        if (!isSignedInAs(uid) ||
+            session != _session ||
+            status != MembershipStatus.verified ||
+            _entryOwned(entry) ||
+            _offeringId(entry) != offeringId ||
+            !setEquals(ownedThemes, _ownedThemes) ||
+            !setEquals(pendingThemes, _pendingWebPurchases)) {
+          eligibilityChanged = true;
+          web_store.invalidate(id);
+        }
+      }
+
+      final Map<String, dynamic> result;
+      addListener(checkEligibility);
+      try {
+        result = await web_store.present({
+          'id': id,
+          'offeringId': offeringId,
+          'locale': _paywallLocale(locale),
+          'themeIds': themeIds.toList(),
+          'ownedThemeIds': ownedThemes.toList(),
+          'pendingThemeIds': pendingThemes.toList(),
+          'title': title,
+          'closeLabel': closeLabel,
+          'direction': direction.name,
+        });
+      } finally {
+        removeListener(checkEligibility);
+      }
+      _checkSession(uid, session);
+      if (result['status'] == 'dismissed') {
+        return eligibilityChanged
+            ? WebPaywallResult.eligibilityChanged
+            : WebPaywallResult.dismissed;
+      }
+      final key = entry == PaywallEntry.plus
+          ? _plus
+          : result['packageId'] as String;
+      final confirmed = await _serialize(
+        () => _reconcileWebPurchase(uid, session, key, result),
+      );
+      return confirmed ? WebPaywallResult.purchased : WebPaywallResult.pending;
+    } finally {
+      _presentingPaywall = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  void dismissWebPaywall(int id) => web_store.dismiss(id);
+
+  Future<bool> _reconcileWebPurchase(
+    String uid,
+    int session,
+    String key,
+    Map<String, dynamic> result,
+  ) async {
+    _checkSession(uid, session);
+    _pendingWebPurchases.add(key);
+    if (result['customerInfo'] case final Map<String, dynamic> info) {
+      _applyCustomerInfo(CustomerInfo.fromJson(info));
+    }
+    if (_pendingWebPurchases.contains(key)) {
+      try {
+        await _refreshCustomerInfo(uid, session);
+      } catch (_) {
+        _checkSession(uid, session);
+      }
+    }
+    return !_pendingWebPurchases.contains(key);
+  }
+
+  Future<List<WebPurchaseOption>> _webOptions(
+    String uid,
+    int session,
+    PaywallEntry entry,
+  ) async {
+    await _refreshCustomerInfo(uid, session);
+    _checkSession(uid, session);
+    if (_entryOwned(entry)) return [];
+
+    final offerings = Offerings.fromJson(await web_store.offerings());
+    _checkSession(uid, session);
+    final id = _offeringId(entry);
+    final offering = offerings.getOffering(id);
+    if (offering == null) throw StateError('Offering $id is unavailable');
+    final packages = switch (entry) {
+      PaywallEntry.plus => [
+        ?offering.monthly,
+        ?offering.annual,
+        ?offering.lifetime,
+      ],
+      PaywallEntry.themes =>
+        offering.availablePackages.where(_unownedTheme).toList(),
+    };
+    final standard = id == 'themes_plus'
+        ? offerings.getOffering('themes')
+        : null;
+    final options = [
+      for (final package in packages)
+        if (package.storeProduct.priceString.trim().isNotEmpty)
+          (package: package, regularPrice: _regularPrice(standard, package)),
+    ];
+    if (options.isEmpty) {
+      throw StateError('Offering $id has no available packages');
+    }
+    return options;
+  }
+
+  Future<List<WebPurchaseOption>> webPurchaseOptions(
+    String uid,
+    PaywallEntry entry,
+  ) => _withStore(uid, (session) => _webOptions(uid, session, entry));
+
+  Future<WebPurchaseResult> purchaseWebPackage(
+    String uid,
+    PaywallEntry entry,
+    Package selection,
+  ) async {
+    if (_presentingPaywall) return WebPurchaseResult.cancelled;
+    _checkSession(uid, _session);
+    _presentingPaywall = true;
+    notifyListeners();
+    try {
+      return await _withStore(uid, (session) async {
+        final options = await _webOptions(uid, session, entry);
+        _checkSession(uid, session);
+        final package = options.map((option) => option.package).where((
+          package,
+        ) {
+          final product = package.storeProduct;
+          final shown = selection.storeProduct;
+          return package.identifier == selection.identifier &&
+              package.presentedOfferingContext ==
+                  selection.presentedOfferingContext &&
+              product.identifier == shown.identifier &&
+              product.price == shown.price &&
+              product.currencyCode == shown.currencyCode &&
+              product.priceString == shown.priceString;
+        }).firstOrNull;
+        if (package == null) return WebPurchaseResult.catalogChanged;
+        if (isWebPurchasePending(entry, package)) {
+          return WebPurchaseResult.pending;
+        }
+
+        final result = await web_store.purchase({
+          'offeringId': package.presentedOfferingContext.offeringIdentifier,
+          'packageId': package.identifier,
+          'productId': package.storeProduct.identifier,
+          'amountMicros': (package.storeProduct.price * 1e6).round(),
+          'currency': package.storeProduct.currencyCode,
+        });
+        _checkSession(uid, session);
+        return switch (result['status']) {
+          'dismissed' => WebPurchaseResult.cancelled,
+          'catalogChanged' => WebPurchaseResult.catalogChanged,
+          _ =>
+            await _reconcileWebPurchase(
+                  uid,
+                  session,
+                  _purchaseKey(entry, package),
+                  result,
+                )
+                ? WebPurchaseResult.completed
+                : WebPurchaseResult.pending,
+        };
+      });
+    } finally {
+      _presentingPaywall = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
   Future<void> presentPaywall(
     String uid,
     PaywallEntry entry,
@@ -195,32 +437,19 @@ class Membership extends ChangeNotifier {
     notifyListeners();
     try {
       await _withStore(uid, (session) async {
-        await Purchases.invalidateCustomerInfoCache();
-        final current = await Purchases.getCustomerInfo();
+        await _refreshCustomerInfo(uid, session);
         _checkSession(uid, session);
-        _applyCustomerInfo(current);
-        final alreadyOwned = switch (entry) {
-          PaywallEntry.plus => plusActive,
-          PaywallEntry.themes => ownsAllThemes,
-        };
-        if (alreadyOwned) return;
+        if (_entryOwned(entry)) return;
 
         final offerings = await Purchases.getOfferings();
         _checkSession(uid, session);
-        final id = switch (entry) {
-          PaywallEntry.plus => 'plus',
-          PaywallEntry.themes => plusActive ? 'themes_plus' : 'themes',
-        };
+        final id = _offeringId(entry);
         final offering = offerings.getOffering(id);
         if (offering == null || offering.availablePackages.isEmpty) {
           throw StateError('Paywall offering $id is unavailable');
         }
         if (entry == PaywallEntry.themes &&
-            !offering.availablePackages.any(
-              (package) =>
-                  AppThemes.paidEntitlements.containsKey(package.identifier) &&
-                  !ownsTheme(package.identifier),
-            )) {
+            !offering.availablePackages.any(_unownedTheme)) {
           throw StateError('Paywall offering $id has no unowned themes');
         }
         final customVariables = entry == PaywallEntry.themes
@@ -332,35 +561,32 @@ class Membership extends ChangeNotifier {
   static DateTime? _date(Object? raw) =>
       raw is String ? DateTime.tryParse(raw) : null;
 
-  static PlusBillingDetails? _billingFromAccess(Object? raw) {
-    if (raw is! Map<String, dynamic> || raw['appStoreManaged'] is! bool) {
+  static PlusBillingDetails? _billingFromStore(
+    EntitlementInfo? plus,
+    SubscriptionInfo? subscription,
+    DateTime now,
+  ) {
+    final periodEnd = _date(plus?.expirationDate);
+    if (plus == null ||
+        periodEnd == null ||
+        plus.ownershipType == OwnershipType.familyShared ||
+        subscription?.ownershipType == OwnershipType.familyShared) {
       return null;
     }
-    return (
-      appStoreManaged: raw['appStoreManaged'] as bool,
-      state: switch (raw['state']) {
-        'renews' => PlusBillingState.renews,
-        'ends' => PlusBillingState.ends,
-        'billingIssue' => PlusBillingState.billingIssue,
-        _ => PlusBillingState.unknown,
-      },
-      periodEnd: _date(raw['periodEnd']),
-    );
-  }
-
-  static PlusBillingDetails? _billingFromStore(EntitlementInfo? plus) {
-    if (plus == null || plus.store == Store.unknownStore) return null;
-    final appStoreManaged =
-        (plus.store == Store.appStore || plus.store == Store.macAppStore) &&
-        plus.ownershipType != OwnershipType.familyShared &&
-        plus.expirationDate != null;
-    final periodEnd = _date(plus.expirationDate);
+    final store = switch (plus.store) {
+      Store.appStore || Store.macAppStore => PlusBillingStore.appStore,
+      Store.rcBilling => PlusBillingStore.web,
+      _ => null,
+    };
+    if (store == null) return null;
     final state = switch (plus) {
-      _ when !appStoreManaged => PlusBillingState.unknown,
-      _ when plus.billingIssueDetectedAt != null =>
+      _
+          when plus.billingIssueDetectedAt != null ||
+              subscription?.billingIssuesDetectedAt != null ||
+              (_date(subscription?.gracePeriodExpiresDate)?.isAfter(now) ??
+                  false) =>
         PlusBillingState.billingIssue,
-      _ when periodEnd == null || !periodEnd.isAfter(DateTime.now()) =>
-        PlusBillingState.unknown,
+      _ when !periodEnd.isAfter(now) => PlusBillingState.unknown,
       _
           when plus.periodType == PeriodType.prepaid ||
               plus.periodType == PeriodType.unknown =>
@@ -370,35 +596,91 @@ class Membership extends ChangeNotifier {
       _ when plus.willRenew => PlusBillingState.renews,
       _ => PlusBillingState.ends,
     };
-    return (
-      appStoreManaged: appStoreManaged,
-      state: state,
-      periodEnd: periodEnd,
-    );
+    return (store: store, state: state, periodEnd: periodEnd);
+  }
+
+  static SubscriptionInfo? _subscriptionFor(
+    CustomerInfo info,
+    EntitlementInfo? entitlement,
+  ) {
+    if (entitlement == null) return null;
+    final subscription =
+        info.subscriptionsByProductIdentifier[entitlement.productIdentifier];
+    return subscription?.store == entitlement.store &&
+            subscription?.productPlanIdentifier ==
+                entitlement.productPlanIdentifier &&
+            _date(subscription?.expiresDate) ==
+                _date(entitlement.expirationDate)
+        ? subscription
+        : null;
+  }
+
+  static Uri? _managementUri(
+    CustomerInfo info,
+    SubscriptionInfo? subscription,
+    PlusBillingStore? store,
+  ) {
+    if (store == null) return null;
+    Uri? portal(String? value) {
+      final uri = Uri.tryParse(value ?? '');
+      return uri != null &&
+              uri.scheme == 'https' &&
+              uri.host.isNotEmpty &&
+              uri.userInfo.isEmpty
+          ? uri
+          : null;
+    }
+
+    final matchingUri = portal(subscription?.managementURL);
+    final accountUri = portal(info.managementURL);
+    return switch (store) {
+      PlusBillingStore.appStore =>
+        matchingUri?.host == 'apps.apple.com'
+            ? matchingUri
+            : accountUri?.host == 'apps.apple.com'
+            ? accountUri
+            : null,
+      PlusBillingStore.web =>
+        matchingUri?.host == 'billing.revenuecat.com'
+            ? matchingUri
+            : info.activeSubscriptions.length == 1 &&
+                  info.activeSubscriptions.single ==
+                      subscription?.productIdentifier &&
+                  accountUri?.host == 'billing.revenuecat.com'
+            ? accountUri
+            : null,
+    };
   }
 
   void _applyCustomerInfo(CustomerInfo info) {
-    final plus = info.entitlements.active[_plus];
-    final managementUri = Uri.tryParse(info.managementURL ?? '');
-    _plusManagementUri =
-        plus != null &&
-            managementUri != null &&
-            managementUri.scheme == 'https' &&
-            managementUri.host.isNotEmpty
-        ? managementUri
-        : null;
+    final activePlus = info.entitlements.active[_plus];
+    var plus = activePlus ?? info.entitlements.all[_plus];
+    final subscription = _subscriptionFor(info, plus);
     var expiry = _date(plus?.expirationDate);
     final now = DateTime.now();
+    final graceEnd = _date(subscription?.gracePeriodExpiresDate);
     if (expiry != null &&
+        graceEnd != null &&
+        graceEnd.isAfter(expiry) &&
+        graceEnd.isAfter(now) &&
+        subscription?.refundedAt == null) {
+      // The web SDK's active entitlement map can omit subscriptions in grace.
+      expiry = graceEnd;
+    } else if (activePlus == null) {
+      plus = null;
+    } else if (expiry != null &&
         !expiry.isAfter(now) &&
+        graceEnd == null &&
         plus?.billingIssueDetectedAt != null) {
       // The SDK still considers Plus active in a billing grace period.
-      expiry = now.add(_refreshInterval);
+      expiry = (_date(info.requestDate) ?? now).add(_refreshInterval);
     }
+    final billing = _billingFromStore(plus, subscription, now);
+    _plusManagementUri = _managementUri(info, subscription, billing?.store);
     _applyAccess(
       plus: plus != null,
       plusExpires: expiry,
-      plusBilling: _billingFromStore(plus),
+      plusBilling: billing,
       ownedThemes: {
         for (final MapEntry(key: id, value: entitlement)
             in AppThemes.paidEntitlements.entries)
@@ -413,11 +695,13 @@ class Membership extends ChangeNotifier {
     required PlusBillingDetails? plusBilling,
     required Set<String> ownedThemes,
   }) {
-    _verified = true;
+    _status = MembershipStatus.verified;
     _hasPlus = plus;
     _plusExpires = plusExpires;
     _plusBilling = plus ? plusBilling : null;
     _ownedThemes = ownedThemes;
+    if (plusActive) _pendingWebPurchases.remove(_plus);
+    _pendingWebPurchases.removeAll(ownedThemes);
     _scheduleRefresh();
     notifyListeners();
   }
@@ -431,6 +715,7 @@ class Membership extends ChangeNotifier {
         ? remaining
         : _refreshInterval;
     _refreshTimer = Timer(wait, () async {
+      if (_hasPlus && !plusActive) notifyListeners();
       await refresh();
     });
   }
@@ -439,6 +724,7 @@ class Membership extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _refreshTimer?.cancel();
+    if (kIsWeb) web_store.close();
     super.dispose();
   }
 }

@@ -29,6 +29,7 @@ import 'app_version.dart';
 import 'l10n/app_localizations.dart';
 import 'purchases/membership.dart';
 import 'purchases/purchase_dialog.dart';
+import 'purchases/web_purchase_screen.dart';
 import 'theme/app_theme_controller.dart';
 import 'theme/app_theme_tokens.dart';
 import 'theme/christmas_game_decorations.dart';
@@ -4706,15 +4707,11 @@ class ProfileScreen extends StatelessWidget {
       if (!membership.supportsPurchases) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(l10n.plusStoreUnavailable)));
+        ).showSnackBar(SnackBar(content: Text(l10n.purchaseUnavailable)));
         return;
       }
       try {
-        await membership.presentPaywall(
-          uid,
-          PaywallEntry.plus,
-          Localizations.localeOf(context),
-        );
+        await openPurchase(context, membership, uid, PaywallEntry.plus);
       } catch (_) {
         if (context.mounted &&
             route?.isCurrent == true &&
