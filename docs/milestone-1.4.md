@@ -138,14 +138,94 @@ theme owner with a Plus-only user after Plus expires. Spot-check all app locales
 across the three paywalls, including currency and billing periods, Arabic RTL,
 Bengali and Urdu fallback, large text, and VoiceOver on iPhone and iPad.
 
-### Cross-platform entitlement lookup
+### Cross-platform purchases and access
 
-For the Firebase Hosting cutover, route `/api/entitlements` to a Cloud Function
-that verifies Firebase ID tokens and looks up the verified UID in RevenueCat.
-Store the RevenueCat REST API key in Secret Manager. Web uses its own origin;
-Android defaults to `https://play.planarity.xyz/api/entitlements`. Set
-`PLANARITY_ENTITLEMENTS_URL` at build time for another environment. Verify the
-same account sees the same benefits on web and Android after the cutover.
+`Membership` reads RevenueCat CustomerInfo directly using the signed-in Firebase
+UID as the RevenueCat App User ID. Keep the existing UIDs, RevenueCat project,
+offerings, and entitlement IDs so existing purchases continue to unlock access.
+
+- **iOS:** hosted paywalls and StoreKit checkout/restore. Debug uses the Test
+  Store; TestFlight and App Store builds use the existing App Store SDK key.
+- **Web:** a web-only bridge uses the pinned `@revenuecat/purchases-js` SDK to
+  present the published `plus`, `themes`, and `themes_plus` paywalls inside
+  Planarity. The same SDK session supplies CustomerInfo and handles checkout
+  through RevenueCat Billing and the existing Stripe connection. Confirm the
+  web products map to the same entitlements as iOS and configure the support,
+  terms, and privacy links in RevenueCat Billing checkout. Build the bridge once
+  locally with Node.js 24 and use the **public SDK key for the RevenueCat
+  Billing web app**:
+
+  ```sh
+  npm ci --prefix web_paywalls
+  npm run build --prefix web_paywalls
+  flutter run -d chrome --dart-define=REVENUECAT_WEB_SDK_KEY=<sandbox-public-key>
+  ```
+
+  Run the bridge build again after editing its JavaScript. The generated
+  `web/revenuecat_bridge.js` is served from the same origin and lazy-loaded.
+  In debug, both hosted flows are enabled by default. Set
+  `--dart-define=REVENUECAT_WEB_HOSTED_PLUS=false` or
+  `--dart-define=REVENUECAT_WEB_HOSTED_THEMES=false` to use the Flutter picker
+  for that entry point, backed by the same JS SDK session.
+
+  In GitHub Actions, set repository variable `REVENUECAT_WEB_SANDBOX_SDK_KEY`
+  for purchase-enabled previews and `REVENUECAT_WEB_SDK_KEY` for production.
+  A preview without its key can run the game with purchases unavailable.
+  Production deploys require their own key. The public SDK keys are embedded
+  in the client; never use a REST, developer, or Stripe secret key here.
+  The deploy workflow shows hosted Plus on previews by default and uses the
+  Flutter picker in production until explicitly enabled. The published Plus
+  paywall currently refers to App Store settings for cancellation; update its
+  copy in RevenueCat so it also applies to web subscribers before setting
+  `REVENUECAT_WEB_HOSTED_PLUS=true`. Set `REVENUECAT_WEB_HOSTED_THEMES=true`
+  after verifying both theme paywalls in Chrome and Safari. Set either flag to
+  `false` to roll that entry point back to the picker independently.
+- **Android:** entitlement reads only. Use `flutter run` or
+  `flutter build apk --debug` with the existing Test Store key while Google
+  Play is unavailable. Once the matching Google Play app has a RevenueCat SDK
+  key, supply `--dart-define=REVENUECAT_ANDROID_SDK_KEY=<google-play-public-key>`
+  to non-debug builds. Until then those builds have no entitlement lookup.
+  Google Play checkout is a separate release task.
+
+Before production, test purchase, cancellation, expiry/grace, lifetime,
+management, and account switching with sandbox accounts. Check iOS-to-web
+and web-to-iOS access with the same account, and Test Store access on Android.
+RevenueCat Billing management links may fall back to the customer's
+subscription email. Verify Apple never opens the web portal, and vice versa.
+Review the published privacy policy for RevenueCat and Stripe before enabling
+web checkout.
+
+The theme paywalls receive typed ownership and price-comparison variables on
+web. In addition, the bridge removes owned and pending packages from both the
+offering's package list and its checkout lookup. In sandbox, verify both theme
+offerings with the default card owned and with only one theme left. Verify that
+the checkout amount and package agree with the visible card, that the receipt
+unlocks the expected permanent entitlement, and that savings are hidden for
+missing, equal, or mismatched-currency prices. Do not enable hosted themes in
+deployed builds until those checks pass in Chrome and Safari.
+
+The automated tests use mock RevenueCat responses and do not charge a card:
+
+```sh
+npm test --prefix web_paywalls
+flutter test --platform chrome \
+  --dart-define=REVENUECAT_WEB_SDK_KEY=rcb_sb_widget_test \
+  --dart-define=REVENUECAT_WEB_HOSTED_THEMES=true \
+  test/web_hosted_paywall_test.dart
+```
+
+Firebase UIDs are visible in friend invites. Review the customer data available
+to the public SDK with controlled test accounts before rollout; a UID is not
+an authentication credential. Confirm whether RevenueCat enforces member-only
+prices at checkout. The app filters membership pricing in the picker, but
+client-side filtering is not a payment authorization rule.
+
+For a staged cutover, first exercise the SDK-backed preview while the current
+production deployment is still available for rollback. Verify no supported old
+client still needs `/api/entitlements` before promoting the new build. The new
+deployment no longer serves the route. After the rollback window, remove
+endpoint-only Vercel environment variables and revoke the old REST key if it
+was dedicated to the endpoint.
 
 ## Asset generation
 
