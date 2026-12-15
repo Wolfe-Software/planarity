@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'themes'**
   String get themes;
 
+  /// No description provided for @shopThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'shop themes'**
+  String get shopThemes;
+
   /// No description provided for @themeDynamic.
   ///
   /// In en, this message translates to:
@@ -151,6 +157,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'dark'**
   String get themeDark;
+
+  /// No description provided for @themeBlueprint.
+  ///
+  /// In en, this message translates to:
+  /// **'blueprint'**
+  String get themeBlueprint;
+
+  /// No description provided for @plusUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'upgrade to planarity+'**
+  String get plusUpgrade;
+
+  /// No description provided for @plusStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'status'**
+  String get plusStatus;
+
+  /// No description provided for @plusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'active'**
+  String get plusActive;
+
+  /// No description provided for @plusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'planarity+'**
+  String get plusTitle;
+
+  /// No description provided for @plusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'inactive'**
+  String get plusInactive;
+
+  /// No description provided for @plusCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'cancel planarity+'**
+  String get plusCancel;
+
+  /// No description provided for @plusRenewsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'renews on {date}'**
+  String plusRenewsOn(String date);
+
+  /// No description provided for @plusAccessEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'access ends on {date}'**
+  String plusAccessEndsOn(String date);
+
+  /// No description provided for @plusBillingIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'check your billing details in the app store'**
+  String get plusBillingIssue;
+
+  /// No description provided for @plusBillingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'see the app store for billing details'**
+  String get plusBillingDetails;
+
+  /// No description provided for @plusManage.
+  ///
+  /// In en, this message translates to:
+  /// **'manage subscription'**
+  String get plusManage;
+
+  /// No description provided for @plusAppStore.
+  ///
+  /// In en, this message translates to:
+  /// **'app store'**
+  String get plusAppStore;
+
+  /// No description provided for @plusIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'included with planarity+'**
+  String get plusIncluded;
+
+  /// No description provided for @plusAdFree.
+  ///
+  /// In en, this message translates to:
+  /// **'ad-free play'**
+  String get plusAdFree;
+
+  /// No description provided for @plusBrowseThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'browse all included themes'**
+  String get plusBrowseThemes;
+
+  /// No description provided for @plusAfterCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'if you cancel'**
+  String get plusAfterCancel;
+
+  /// No description provided for @plusAfterCancelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'benefits normally continue until the current subscription period ends. themes unlocked only through planarity+ will no longer be available. any themes you bought separately are still yours.'**
+  String get plusAfterCancelDescription;
+
+  /// No description provided for @plusStoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'subscribe to planarity+ in the ios app'**
+  String get plusStoreUnavailable;
+
+  /// No description provided for @plusManagementUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'could not open subscription settings'**
+  String get plusManagementUnavailable;
+
+  /// No description provided for @purchaseRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'restore purchases'**
+  String get purchaseRestore;
+
+  /// No description provided for @purchaseRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'purchases restored'**
+  String get purchaseRestored;
+
+  /// No description provided for @purchaseNothingToRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'no purchases to restore for this account'**
+  String get purchaseNothingToRestore;
+
+  /// No description provided for @purchaseRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'couldn’t restore purchases. try again.'**
+  String get purchaseRestoreFailed;
+
+  /// No description provided for @purchaseUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'purchases are unavailable right now.'**
+  String get purchaseUnavailable;
+
+  /// No description provided for @blueprintBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'buy blueprint'**
+  String get blueprintBuy;
+
+  /// No description provided for @blueprintOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'owned'**
+  String get blueprintOwned;
+
+  /// No description provided for @blueprintIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'included with planarity+'**
+  String get blueprintIncluded;
+
+  /// No description provided for @blueprintPurchaseOnIos.
+  ///
+  /// In en, this message translates to:
+  /// **'available to buy on ios'**
+  String get blueprintPurchaseOnIos;
+
+  /// No description provided for @themeChristmasTree.
+  ///
+  /// In en, this message translates to:
+  /// **'christmas tree'**
+  String get themeChristmasTree;
+
+  /// No description provided for @themeConstellation.
+  ///
+  /// In en, this message translates to:
+  /// **'constellation'**
+  String get themeConstellation;
+
+  /// No description provided for @themeKnot.
+  ///
+  /// In en, this message translates to:
+  /// **'knot'**
+  String get themeKnot;
+
+  /// No description provided for @remainingMovesSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 move remaining} other {{count} moves remaining}}'**
+  String remainingMovesSemantics(int count);
 
   /// No description provided for @selectedTheme.
   ///
@@ -623,6 +827,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'press again to delete'**
   String get pressAgainToDelete;
+
+  /// Order the five untranslated IDs by the alphabetical order of the localized Profile tile labels. Keep the IDs space-separated and do not translate them.
+  ///
+  /// In en, this message translates to:
+  /// **'account achievements friends plus themes'**
+  String get profileTileOrder;
 
   /// No description provided for @profile.
   ///

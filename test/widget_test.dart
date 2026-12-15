@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:firebase_auth/firebase_auth.dart' show User;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -9,6 +11,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:planarity/l10n/app_localizations.dart';
 import 'package:planarity/l10n/generated/app_localizations_en.dart';
 import 'package:planarity/main.dart';
+import 'package:planarity/purchases/membership.dart';
+import 'package:planarity/theme/app_theme_controller.dart';
+import 'package:planarity/theme/themes_screen.dart';
+
+class _NewUser extends Fake implements User {}
 
 String _todayKey() {
   final now = DateTime.now();
@@ -57,6 +64,71 @@ void _expectGameplayNodesInsideBoard(WidgetTester tester) {
     );
     expect(tester.hitTestOnBinding(nodeRect.center).path, isNotEmpty);
   }
+}
+
+Future<void> _pumpPlanarityApp(WidgetTester tester) async {
+  await tester.pumpWidget(const PlanarityApp());
+  await tester.pump(); // Mount the app after the theme preference is resolved.
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+Future<void> _pumpProfileRoutes(
+  WidgetTester tester,
+  Membership membership, {
+  List<String>? savedNames,
+}) async {
+  final themes = AppThemeController();
+  addTearDown(themes.dispose);
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => ProfileScreen.show(
+              context: context,
+              displayName: 'Ada',
+              lifetimeScore: 42,
+              membership: membership,
+              uid: 'ada',
+              achievements: (_) =>
+                  const AchievementsScreen(unlockedAchievementIds: {}),
+              friends: (_) => FriendsScreen(
+                initialFriendIds: const [],
+                loadFriends: (_) async => [],
+                removeFriend: (_) async {},
+                reportUser:
+                    ({
+                      required reportedUid,
+                      required reportedDisplayName,
+                    }) async => false,
+                hasReportedUser: (_) => false,
+                hiddenDisplayNameUserIds: const {},
+                toggleHiddenDisplayName: (_) {},
+                buildInviteLink: () => 'https://example.com/invite',
+                shareInvite: (_, _, _) async {},
+              ),
+              accountSettings: (_, name, onSaved) => AccountSettingsScreen(
+                initialDisplayName: name,
+                saveDisplayName: (value) async {
+                  savedNames?.add(value.trim());
+                  return value.trim();
+                },
+                onDisplayNameSaved: onSaved,
+                signOut: () async {},
+                deleteAccount: () async => null,
+              ),
+              themes: (_) => ThemesScreen(controller: themes),
+            ),
+            child: const Text('Open profile'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('Open profile'));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -400,26 +472,162 @@ void main() {
     await tester.pump();
 
     expect(find.text('solve your first graph'), findsOneWidget);
-    final lockedTitle = tester.widget<Text>(find.text('practice'));
-    expect(lockedTitle.style?.color?.a, lessThan(1));
+    expect(
+      tester.getTopLeft(find.text('solve your first graph')).dy,
+      greaterThan(tester.getBottomLeft(find.text('practice')).dy),
+    );
+    await tester.tap(find.text('first step'));
+    await tester.pumpAndSettle();
+    expect(find.text('solve your first graph'), findsNothing);
   });
 
-  testWidgets('profile shows read-only identity and four square actions', (
+  testWidgets('auth mode switch resets the form on the same page', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await _pumpPlanarityApp(tester);
+    await tester.tap(find.byTooltip('account'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final email = find.byType(TextField).first;
+    final route = ModalRoute.of(tester.element(email));
+    expect(route, isA<MaterialPageRoute<Object?>>());
+
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.enterText(email, 'ada@example.com');
+    await tester.enterText(find.byType(TextField).last, 'password');
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 320 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pump();
+
+    final switchToSignIn = find.widgetWithText(OutlinedButton, 'sign in');
+    await tester.ensureVisible(switchToSignIn);
+    await tester.pump();
+    expect(switchToSignIn.hitTestable(), findsOneWidget);
+    await tester.tap(switchToSignIn);
+    tester.view.resetViewInsets();
+    await tester.pump();
+
+    expect(ModalRoute.of(tester.element(email)), same(route));
+    expect(find.widgetWithText(FilledButton, 'sign in'), findsOneWidget);
+    expect(tester.widget<TextField>(email).controller!.text, isEmpty);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).last).controller!.text,
+      isEmpty,
+    );
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byTooltip('account'), findsOneWidget);
+  });
+
+  for (final fromInvite in [false, true]) {
+    testWidgets(
+      fromInvite
+          ? 'invite signup returns to the invite prompt without opening Profile'
+          : 'normal signup opens Profile for the new user',
+      (tester) async {
+        final user = _NewUser();
+        final submission = Completer<AuthSubmissionResult>();
+        final navigator = GlobalKey<NavigatorState>();
+        User? profileUser;
+        await tester.pumpWidget(
+          MaterialApp(
+            navigatorKey: navigator,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => AuthScreen.show(
+                    context: context,
+                    isSignIn: false,
+                    onSubmit:
+                        ({
+                          required isSignIn,
+                          required email,
+                          required password,
+                        }) => submission.future,
+                    onForgotPassword: (_) async => null,
+                    onGoogleSubmit: () => submission.future,
+                    onAppleSubmit: () => submission.future,
+                    onNewAccount: fromInvite
+                        ? null
+                        : (newUser) async {
+                            profileUser = newUser;
+                            await navigator.currentState!.push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => ProfileScreen(
+                                  displayName: 'Ada',
+                                  lifetimeScore: 0,
+                                  onAchievements: () {},
+                                  onFriends: () {},
+                                  onAccountSettings: () {},
+                                  onThemes: () {},
+                                ),
+                              ),
+                            );
+                          },
+                  ),
+                  child: const Text('Open authentication'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open authentication'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'sign up'));
+        await tester.pump();
+
+        if (fromInvite) {
+          unawaited(
+            showDialog<void>(
+              context: navigator.currentContext!,
+              builder: (_) => const AlertDialog(title: Text('Invite prompt')),
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        submission.complete(AuthSubmissionResult(userToEdit: user));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TextField, skipOffstage: false), findsNothing);
+        if (fromInvite) {
+          expect(profileUser, isNull);
+          expect(find.text('Invite prompt'), findsOneWidget);
+          navigator.currentState!.pop();
+          await tester.pumpAndSettle();
+          expect(find.text('Open authentication'), findsOneWidget);
+        } else {
+          expect(profileUser, same(user));
+          expect(find.text('Ada'), findsOneWidget);
+        }
+      },
+    );
+  }
+
+  testWidgets('profile shows read-only identity and five square actions', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: ProfileDialog(
-            displayName: 'Ada',
-            lifetimeScore: 42,
-            onAchievements: () {},
-            onFriends: () {},
-            onAccountSettings: () {},
-            onThemes: () {},
-          ),
+        home: ProfileScreen(
+          displayName: 'Ada',
+          lifetimeScore: 42,
+          onAchievements: () {},
+          onFriends: () {},
+          onAccountSettings: () {},
+          onThemes: () {},
         ),
       ),
     );
@@ -429,15 +637,32 @@ void main() {
     expect(find.byType(TextField), findsNothing);
     expect(find.text('achievements'), findsOneWidget);
     expect(find.text('friends'), findsOneWidget);
-    expect(find.text('account settings'), findsOneWidget);
+    expect(find.text('account'), findsOneWidget);
     expect(find.text('themes'), findsOneWidget);
+    expect(find.text('planarity+'), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
 
-    final actionTiles = find.byKey(const ValueKey('profile-action-tile'));
-    expect(actionTiles, findsNWidgets(4));
+    final actionTiles = find.byWidgetPredicate(
+      (widget) =>
+          widget is SizedBox &&
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith('profile-action-'),
+    );
+    expect(actionTiles, findsNWidgets(5));
     for (final element in actionTiles.evaluate()) {
       final size = tester.getSize(find.byWidget(element.widget));
       expect(size.width, closeTo(size.height, 0.01));
     }
+    expect(
+      actionTiles.evaluate().map((element) => element.widget.key),
+      [
+        'account',
+        'achievements',
+        'friends',
+        'plus',
+        'themes',
+      ].map((label) => ValueKey('profile-action-$label')),
+    );
   });
 
   testWidgets('profile action tiles invoke their destinations', (
@@ -448,15 +673,13 @@ void main() {
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: ProfileDialog(
-            displayName: 'Ada',
-            lifetimeScore: 42,
-            onAchievements: () => destination = 'achievements',
-            onFriends: () => destination = 'friends',
-            onAccountSettings: () => destination = 'account settings',
-            onThemes: () => destination = 'themes',
-          ),
+        home: ProfileScreen(
+          displayName: 'Ada',
+          lifetimeScore: 42,
+          onAchievements: () => destination = 'achievements',
+          onFriends: () => destination = 'friends',
+          onAccountSettings: () => destination = 'account',
+          onThemes: () => destination = 'themes',
         ),
       ),
     );
@@ -465,15 +688,122 @@ void main() {
     expect(destination, 'achievements');
     await tester.tap(find.text('friends'));
     expect(destination, 'friends');
-    await tester.ensureVisible(find.text('account settings'));
+    await tester.ensureVisible(find.text('account'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('account settings'));
-    expect(destination, 'account settings');
+    await tester.tap(find.text('account'));
+    expect(destination, 'account');
     await tester.ensureVisible(find.text('themes'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('themes'));
     expect(destination, 'themes');
   });
+
+  testWidgets('Profile pages open on top of Profile and Back returns to it', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final membership = Membership();
+    addTearDown(membership.dispose);
+    await _pumpProfileRoutes(tester, membership);
+
+    void expectCenteredTitle(String label) {
+      final center = tester.getCenter(find.text(label));
+      expect(center.dx, closeTo(400, 0.01));
+      expect(
+        center.dy,
+        closeTo(tester.getCenter(find.byType(BackButton)).dy, 0.01),
+      );
+    }
+
+    expectCenteredTitle('profile');
+    for (final label in ['achievements', 'friends', 'account', 'themes']) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+
+      final title = find.text(label);
+      expect(title, findsOneWidget);
+      expect(
+        ModalRoute.of(tester.element(title)),
+        isA<MaterialPageRoute<Object?>>(),
+      );
+      expectCenteredTitle(label);
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.byType(ProfileScreen, skipOffstage: false), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Ada'), findsOneWidget);
+    }
+  });
+
+  testWidgets('Account saves on Enter, blur and Back without a submit button', (
+    tester,
+  ) async {
+    final membership = Membership();
+    addTearDown(membership.dispose);
+    final savedNames = <String>[];
+    await _pumpProfileRoutes(tester, membership, savedNames: savedNames);
+
+    await tester.ensureVisible(find.text('account'));
+    await tester.tap(find.text('account'));
+    await tester.pumpAndSettle();
+    expect(find.text('submit'), findsNothing);
+    expect(find.text('restore purchases'), findsNothing);
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'Lin');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountSettingsScreen), findsOneWidget);
+
+    await tester.enterText(field, 'Grace');
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+    await tester.tap(find.text('account'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).focusNode!.hasFocus, isFalse);
+    expect(savedNames, ['Lin', 'Grace']);
+
+    await tester.enterText(field, 'name@example.com');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(AppLocalizationsEn().invalidNameTrySomethingElse),
+      findsOneWidget,
+    );
+    expect(savedNames, ['Lin', 'Grace']);
+
+    await tester.enterText(field, 'Edsger');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Edsger'), findsOneWidget);
+    expect(savedNames, ['Lin', 'Grace', 'Edsger']);
+    expect(find.byType(AccountSettingsScreen), findsNothing);
+  });
+
+  for (final action in ['sign out', 'delete account']) {
+    testWidgets('Account Settings $action returns home', (tester) async {
+      final membership = Membership();
+      addTearDown(membership.dispose);
+      await _pumpProfileRoutes(tester, membership);
+      await tester.ensureVisible(find.text('account'));
+      await tester.tap(find.text('account'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(action));
+      await tester.tap(find.text(action));
+      await tester.pumpAndSettle();
+      if (action == 'delete account') {
+        final confirm = find.text(AppLocalizationsEn().pressAgainToDelete);
+        expect(find.byType(AccountSettingsScreen), findsOneWidget);
+        expect(confirm, findsOneWidget);
+        await tester.ensureVisible(find.text(action));
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Open profile'), findsOneWidget);
+      expect(find.byType(ProfileScreen), findsNothing);
+    });
+  }
 
   test('daily score snapshot writes are best effort', () async {
     Object? capturedError;
@@ -627,8 +957,7 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
 
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
     await tester.tap(find.byKey(const ValueKey('graph-tile-1')));
     await tester.pumpAndSettle();
 
@@ -649,8 +978,7 @@ void main() {
       }),
     });
 
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
     await tester.tap(find.byKey(const ValueKey('graph-tile-1')));
     await tester.pumpAndSettle();
 
@@ -906,8 +1234,7 @@ void main() {
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     expect(find.text('planarity'), findsAtLeastNWidgets(1));
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
@@ -932,8 +1259,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     expect(find.text('leaderboard'), findsOneWidget);
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
@@ -950,8 +1276,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
     expect(find.text('leaderboard'), findsOneWidget);
@@ -967,8 +1292,7 @@ void main() {
     );
 
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     final tile = tester.getSize(find.byKey(const ValueKey('graph-tile-1')));
     expect(tile.width, tile.height);
@@ -984,8 +1308,7 @@ void main() {
     });
 
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     expect(find.bySemanticsLabel('download on the App Store'), findsOneWidget);
   });
@@ -999,8 +1322,7 @@ void main() {
     });
 
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     expect(find.byTooltip('privacy options'), findsOneWidget);
   });
@@ -1012,8 +1334,7 @@ void main() {
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
 
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     expect(find.text('planarity'), findsAtLeastNWidgets(1));
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
@@ -1034,8 +1355,7 @@ void main() {
     });
 
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     expect(find.text('descargar en App Store'), findsOneWidget);
     expect(find.text('Download on the'), findsNothing);
@@ -1052,8 +1372,7 @@ void main() {
     });
 
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     final label = find.text('تنزيل من App Store');
     expect(label, findsOneWidget);
@@ -1067,8 +1386,7 @@ void main() {
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
 
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     expect(find.text('planarity'), findsAtLeastNWidgets(1));
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
@@ -1085,8 +1403,7 @@ void main() {
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
 
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     expect(find.text('planarity'), findsAtLeastNWidgets(1));
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
@@ -1188,8 +1505,7 @@ void main() {
       tester.binding.platformDispatcher.localesTestValue = [Locale(entry.key)];
 
       SharedPreferences.setMockInitialValues({});
-      await tester.pumpWidget(const PlanarityApp());
-      await tester.pump(const Duration(milliseconds: 100));
+      await _pumpPlanarityApp(tester);
 
       expect(
         find.text('planarity'),
@@ -1218,8 +1534,7 @@ void main() {
       }),
     });
 
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     expect(find.text('daily score'), findsOneWidget);
     expect(find.text('7'), findsNWidgets(2));
@@ -1245,8 +1560,7 @@ void main() {
       }),
     });
 
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     final guestRow = find.byKey(const ValueKey('guest-global-leaderboard-row'));
     expect(guestRow, findsOneWidget);
@@ -1287,8 +1601,7 @@ void main() {
       }),
     });
 
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
     await tester.pump();
 
     expect(find.text("today's graphs"), findsNothing);
@@ -1362,8 +1675,7 @@ void main() {
       }),
     });
 
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
     await tester.tap(find.byKey(const ValueKey('graph-tile-4')));
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -1412,8 +1724,7 @@ void main() {
       }),
     });
 
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
     await tester.pump();
 
     expect(
@@ -1446,8 +1757,7 @@ void main() {
       }),
     });
 
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     await tester.tap(find.byKey(const ValueKey('graph-tile-5')));
     await tester.pump(const Duration(milliseconds: 300));
@@ -1503,8 +1813,7 @@ void main() {
       }),
     });
 
-    await tester.pumpWidget(const PlanarityApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await _pumpPlanarityApp(tester);
 
     expect(find.text('daily score'), findsOneWidget);
     expect(find.text('0'), findsNWidgets(2));

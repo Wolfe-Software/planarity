@@ -12,6 +12,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themes => 'themes';
 
   @override
+  String get shopThemes => 'shop themes';
+
+  @override
   String get themeDynamic => 'dynamic';
 
   @override
@@ -19,6 +22,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDark => 'dark';
+
+  @override
+  String get themeBlueprint => 'blueprint';
+
+  @override
+  String get plusUpgrade => 'upgrade to planarity+';
+
+  @override
+  String get plusStatus => 'status';
+
+  @override
+  String get plusActive => 'active';
+
+  @override
+  String get plusTitle => 'planarity+';
+
+  @override
+  String get plusInactive => 'inactive';
+
+  @override
+  String get plusCancel => 'cancel planarity+';
+
+  @override
+  String plusRenewsOn(String date) {
+    return 'renews on $date';
+  }
+
+  @override
+  String plusAccessEndsOn(String date) {
+    return 'access ends on $date';
+  }
+
+  @override
+  String get plusBillingIssue => 'check your billing details in the app store';
+
+  @override
+  String get plusBillingDetails => 'see the app store for billing details';
+
+  @override
+  String get plusManage => 'manage subscription';
+
+  @override
+  String get plusAppStore => 'app store';
+
+  @override
+  String get plusIncluded => 'included with planarity+';
+
+  @override
+  String get plusAdFree => 'ad-free play';
+
+  @override
+  String get plusBrowseThemes => 'browse all included themes';
+
+  @override
+  String get plusAfterCancel => 'if you cancel';
+
+  @override
+  String get plusAfterCancelDescription =>
+      'benefits normally continue until the current subscription period ends. themes unlocked only through planarity+ will no longer be available. any themes you bought separately are still yours.';
+
+  @override
+  String get plusStoreUnavailable => 'subscribe to planarity+ in the ios app';
+
+  @override
+  String get plusManagementUnavailable =>
+      'could not open subscription settings';
+
+  @override
+  String get purchaseRestore => 'restore purchases';
+
+  @override
+  String get purchaseRestored => 'purchases restored';
+
+  @override
+  String get purchaseNothingToRestore =>
+      'no purchases to restore for this account';
+
+  @override
+  String get purchaseRestoreFailed => 'couldn’t restore purchases. try again.';
+
+  @override
+  String get purchaseUnavailable => 'purchases are unavailable right now.';
+
+  @override
+  String get blueprintBuy => 'buy blueprint';
+
+  @override
+  String get blueprintOwned => 'owned';
+
+  @override
+  String get blueprintIncluded => 'included with planarity+';
+
+  @override
+  String get blueprintPurchaseOnIos => 'available to buy on ios';
+
+  @override
+  String get themeChristmasTree => 'christmas tree';
+
+  @override
+  String get themeConstellation => 'constellation';
+
+  @override
+  String get themeKnot => 'knot';
+
+  @override
+  String remainingMovesSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count moves remaining',
+      one: '1 move remaining',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get selectedTheme => 'selected theme';
@@ -298,6 +415,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pressAgainToDelete => 'press again to delete';
+
+  @override
+  String get profileTileOrder => 'account achievements friends plus themes';
 
   @override
   String get profile => 'profile';

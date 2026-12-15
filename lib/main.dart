@@ -12,6 +12,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/gestures.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -25,9 +26,17 @@ import 'package:url_launcher/url_launcher.dart';
 import 'firebase_options.dart';
 import 'app_version.dart';
 import 'l10n/app_localizations.dart';
+import 'purchases/membership.dart';
+import 'purchases/purchase_dialog.dart';
 import 'theme/app_theme_controller.dart';
 import 'theme/app_theme_tokens.dart';
-import 'theme/themes_dialog.dart';
+import 'theme/christmas_game_decorations.dart';
+import 'theme/christmas_graph.dart';
+import 'theme/constellation_star.dart';
+import 'theme/knot_graph.dart';
+import 'theme/content_screen.dart';
+import 'theme/action_tile_grid.dart';
+import 'theme/themes_screen.dart';
 
 bool _firebaseReady = false;
 bool _googleSignInReady = false;
@@ -339,15 +348,22 @@ class PlanarityApp extends StatefulWidget {
 class _PlanarityAppState extends State<PlanarityApp> {
   late final AppThemeController _themes =
       widget.themeController ?? AppThemeController();
+  final _membership = Membership();
 
   @override
   void initState() {
     super.initState();
+    _membership.addListener(_updateThemeAccess);
     unawaited(_themes.initialize());
+  }
+
+  void _updateThemeAccess() {
+    _themes.setPaidThemeAccess(_membership.paidThemeAccess);
   }
 
   @override
   void dispose() {
+    _membership.dispose();
     if (widget.themeController == null) _themes.dispose();
     super.dispose();
   }
@@ -359,21 +375,19 @@ class _PlanarityAppState extends State<PlanarityApp> {
       child: ListenableBuilder(
         listenable: _themes,
         builder: (context, _) {
-          return Offstage(
-            offstage: !_themes.ready,
-            child: MaterialApp(
-              onGenerateTitle: (context) => context.l10n.planarity,
-              debugShowCheckedModeBanner: false,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              themeMode: _themes.selected.mode,
-              theme: _themes.selected.buildPalette(Brightness.light),
-              darkTheme: _themes.selected.buildPalette(Brightness.dark),
-              navigatorObservers: _analyticsObserver == null
-                  ? const <NavigatorObserver>[]
-                  : <NavigatorObserver>[_analyticsObserver!],
-              home: const PlanarityHomePage(),
-            ),
+          if (!_themes.ready) return const SizedBox.shrink();
+          return MaterialApp(
+            onGenerateTitle: (context) => context.l10n.planarity,
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            themeMode: _themes.selected.mode,
+            theme: _themes.selected.buildPalette(Brightness.light),
+            darkTheme: _themes.selected.buildPalette(Brightness.dark),
+            navigatorObservers: _analyticsObserver == null
+                ? const <NavigatorObserver>[]
+                : <NavigatorObserver>[_analyticsObserver!],
+            home: PlanarityHomePage(membership: _membership),
           );
         },
       ),
@@ -469,7 +483,9 @@ Future<void> _logSignUpEvent(String method) {
 }
 
 class PlanarityHomePage extends StatefulWidget {
-  const PlanarityHomePage({super.key});
+  const PlanarityHomePage({super.key, required this.membership});
+
+  final Membership membership;
 
   @override
   State<PlanarityHomePage> createState() => _PlanarityHomePageState();
@@ -538,7 +554,9 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
       _authSubscription = FirebaseAuth.instance.authStateChanges().listen(
         _handleAuthStateChange,
       );
-      _reconcileUserState(FirebaseAuth.instance.currentUser, force: true);
+      final user = FirebaseAuth.instance.currentUser;
+      widget.membership.setUser(user);
+      _reconcileUserState(user, force: true);
     } else {
       _reconcileUserState(null, force: true);
     }
@@ -557,6 +575,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     if (state != AppLifecycleState.resumed) {
       return;
     }
+    unawaited(widget.membership.refresh());
     _reconcileUserState(
       _firebaseReady ? FirebaseAuth.instance.currentUser : null,
       force: true,
@@ -610,6 +629,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
   }
 
   Future<void> _handleAuthStateChange(User? user) async {
+    widget.membership.setUser(user);
     if (_accountMigrationInProgress) return;
     await _reconcileUserState(user);
   }
@@ -1235,6 +1255,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
           replayPreviousScore: isReplay ? _replayPreviousScore : 0,
           showSignUpPrompt: shouldOfferSignUp,
           onLevelProgressed: _handleLevelProgressed,
+          membership: widget.membership,
         ),
       ),
     );
@@ -1291,7 +1312,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     await _logPostScoreEvent(score: result.score, level: result.level);
     _refreshLeaderboard();
     if (result.requestSignUp && mounted) {
-      await _showAuthModal(isSignIn: false);
+      await _showAuthScreen(isSignIn: false);
     }
   }
 
@@ -1732,14 +1753,14 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     }
   }
 
-  Future<_AuthSubmissionResult> _submitGoogleAuth() async {
+  Future<AuthSubmissionResult> _submitGoogleAuth() async {
     if (!_firebaseReady) {
-      return _AuthSubmissionResult(errorText: _l10n.authConfigurationMissing);
+      return AuthSubmissionResult(errorText: _l10n.authConfigurationMissing);
     }
     if (!kIsWeb &&
         (!_googleSignInReady ||
             !GoogleSignIn.instance.supportsAuthenticate())) {
-      return _AuthSubmissionResult(
+      return AuthSubmissionResult(
         errorText: _l10n.googleSignInUnavailablePlatform,
       );
     }
@@ -1750,7 +1771,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
       final credential = await _signInWithGoogle();
       final user = credential.user;
       if (user == null) {
-        return _AuthSubmissionResult(
+        return AuthSubmissionResult(
           errorText: _l10n.unableAuthenticateRightNow,
         );
       }
@@ -1765,7 +1786,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         await _reconcileUserState(user, force: true);
       }
 
-      return _AuthSubmissionResult(
+      return AuthSubmissionResult(
         userToEdit: credential.additionalUserInfo?.isNewUser ?? false
             ? user
             : null,
@@ -1775,13 +1796,13 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         'Google sign-in failed: code=${error.code.name}, description=${error.description}',
       );
       debugPrintStack(stackTrace: stackTrace);
-      return _AuthSubmissionResult(errorText: _googleAuthErrorMessage(error));
+      return AuthSubmissionResult(errorText: _googleAuthErrorMessage(error));
     } on PlatformException catch (error, stackTrace) {
       debugPrint(
         'Google platform auth failed: code=${error.code}, message=${error.message}',
       );
       debugPrintStack(stackTrace: stackTrace);
-      return _AuthSubmissionResult(
+      return AuthSubmissionResult(
         errorText: _googlePlatformAuthErrorMessage(error),
       );
     } on FirebaseAuthException catch (error, stackTrace) {
@@ -1789,28 +1810,28 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         'Firebase Google auth failed: code=${error.code}, message=${error.message}',
       );
       debugPrintStack(stackTrace: stackTrace);
-      return _AuthSubmissionResult(errorText: _authErrorMessage(error));
+      return AuthSubmissionResult(errorText: _authErrorMessage(error));
     } on FirebaseException catch (error, stackTrace) {
       debugPrint(
         'Google auth config failed: code=${error.code}, message=${error.message}',
       );
       debugPrintStack(stackTrace: stackTrace);
-      return _AuthSubmissionResult(errorText: _firestoreErrorMessage(error));
+      return AuthSubmissionResult(errorText: _firestoreErrorMessage(error));
     } catch (error, stackTrace) {
       debugPrint('Unexpected Google auth failure: $error');
       debugPrintStack(stackTrace: stackTrace);
-      return _AuthSubmissionResult(errorText: _l10n.unableAuthenticateRightNow);
+      return AuthSubmissionResult(errorText: _l10n.unableAuthenticateRightNow);
     } finally {
       _accountMigrationInProgress = false;
     }
   }
 
-  Future<_AuthSubmissionResult> _submitAppleAuth() async {
+  Future<AuthSubmissionResult> _submitAppleAuth() async {
     if (!_firebaseReady) {
-      return _AuthSubmissionResult(errorText: _l10n.authConfigurationMissing);
+      return AuthSubmissionResult(errorText: _l10n.authConfigurationMissing);
     }
     if (!_supportsAppleSignIn) {
-      return _AuthSubmissionResult(
+      return AuthSubmissionResult(
         errorText: _l10n.appleSignInUnavailablePlatform,
       );
     }
@@ -1821,7 +1842,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
       final credential = await _signInWithApple();
       final user = credential.user;
       if (user == null) {
-        return _AuthSubmissionResult(
+        return AuthSubmissionResult(
           errorText: _l10n.unableAuthenticateRightNow,
         );
       }
@@ -1836,7 +1857,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         await _reconcileUserState(user, force: true);
       }
 
-      return _AuthSubmissionResult(
+      return AuthSubmissionResult(
         userToEdit: credential.additionalUserInfo?.isNewUser ?? false
             ? user
             : null,
@@ -1846,11 +1867,11 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         'Apple sign-in failed: code=${error.code.name}, message=${error.message}',
       );
       debugPrintStack(stackTrace: stackTrace);
-      return _AuthSubmissionResult(errorText: _appleAuthErrorMessage(error));
+      return AuthSubmissionResult(errorText: _appleAuthErrorMessage(error));
     } on SignInWithAppleNotSupportedException catch (error, stackTrace) {
       debugPrint('Apple sign-in is not supported: $error');
       debugPrintStack(stackTrace: stackTrace);
-      return _AuthSubmissionResult(
+      return AuthSubmissionResult(
         errorText: _l10n.appleSignInUnavailablePlatform,
       );
     } on PlatformException catch (error, stackTrace) {
@@ -1858,7 +1879,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         'Apple platform auth failed: code=${error.code}, message=${error.message}',
       );
       debugPrintStack(stackTrace: stackTrace);
-      return _AuthSubmissionResult(
+      return AuthSubmissionResult(
         errorText: _applePlatformAuthErrorMessage(error),
       );
     } on FirebaseAuthException catch (error, stackTrace) {
@@ -1866,17 +1887,17 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         'Firebase Apple auth failed: code=${error.code}, message=${error.message}',
       );
       debugPrintStack(stackTrace: stackTrace);
-      return _AuthSubmissionResult(errorText: _authErrorMessage(error));
+      return AuthSubmissionResult(errorText: _authErrorMessage(error));
     } on FirebaseException catch (error, stackTrace) {
       debugPrint(
         'Apple auth config failed: code=${error.code}, message=${error.message}',
       );
       debugPrintStack(stackTrace: stackTrace);
-      return _AuthSubmissionResult(errorText: _firestoreErrorMessage(error));
+      return AuthSubmissionResult(errorText: _firestoreErrorMessage(error));
     } catch (error, stackTrace) {
       debugPrint('Unexpected Apple auth failure: $error');
       debugPrintStack(stackTrace: stackTrace);
-      return _AuthSubmissionResult(errorText: _l10n.unableAuthenticateRightNow);
+      return AuthSubmissionResult(errorText: _l10n.unableAuthenticateRightNow);
     } finally {
       _accountMigrationInProgress = false;
     }
@@ -2064,178 +2085,107 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     }
   }
 
-  Future<void> _showAuthModal({
+  Future<void> _showAuthScreen({
     required bool isSignIn,
     bool showProfileAfterNewAccount = true,
   }) async {
-    var nextMode = isSignIn;
-
-    while (mounted) {
-      final result = await showThemedDialog<_AuthDialogResult>(
-        context: context,
-        builder: (dialogContext) {
-          return _AuthDialog(
-            isSignIn: nextMode,
-            onSubmit: _submitAuth,
-            onForgotPassword: _sendPasswordReset,
-            onGoogleSubmit: _submitGoogleAuth,
-            onAppleSubmit: _submitAppleAuth,
-          );
-        },
-      );
-
-      if (!mounted || result == null) {
-        _refreshLeaderboard();
-        return;
-      }
-
-      if (result.nextIsSignIn != null) {
-        nextMode = result.nextIsSignIn!;
-        continue;
-      }
-
-      if (showProfileAfterNewAccount && result.userToEdit != null) {
-        await _showProfileModal(user: result.userToEdit!);
-      }
-      _refreshLeaderboard();
-      return;
-    }
+    await AuthScreen.show(
+      context: context,
+      isSignIn: isSignIn,
+      onSubmit: ({required isSignIn, required email, required password}) async {
+        final error = await _submitAuth(
+          isSignIn: isSignIn,
+          email: email,
+          password: password,
+        );
+        return AuthSubmissionResult(
+          errorText: error,
+          userToEdit: error == null && !isSignIn
+              ? FirebaseAuth.instance.currentUser
+              : null,
+        );
+      },
+      onForgotPassword: _sendPasswordReset,
+      onGoogleSubmit: _submitGoogleAuth,
+      onAppleSubmit: _submitAppleAuth,
+      onNewAccount: showProfileAfterNewAccount
+          ? (user) => _showProfileScreen(user: user)
+          : null,
+    );
+    _refreshLeaderboard();
   }
 
-  Future<void> _showProfileModal({required User user}) async {
+  Future<void> _showProfileScreen({required User user}) async {
     final profileData = await _loadUserDocument(user.uid);
     if (!mounted) {
       return;
     }
-    final displayName = _profileDisplayName(profileData, user);
-    final destination = await showThemedDialog<_ProfileDestination>(
+    final controller = AppThemeScope.maybeOf(context);
+
+    await ProfileScreen.show(
       context: context,
-      builder: (dialogContext) {
-        return ProfileDialog(
-          displayName: displayName,
-          lifetimeScore: _profileLifetimeScore(profileData),
-          onAchievements: () =>
-              Navigator.of(dialogContext).pop(_ProfileDestination.achievements),
-          onFriends: () =>
-              Navigator.of(dialogContext).pop(_ProfileDestination.friends),
-          onAccountSettings: () => Navigator.of(
-            dialogContext,
-          ).pop(_ProfileDestination.accountSettings),
-          onThemes: () =>
-              Navigator.of(dialogContext).pop(_ProfileDestination.themes),
-        );
-      },
-    );
-
-    if (destination == null || !mounted) {
-      _refreshLeaderboard();
-      return;
-    }
-
-    switch (destination) {
-      case _ProfileDestination.achievements:
-        await showThemedDialog<void>(
-          context: context,
-          builder: (dialogContext) => _AchievementsDialog(
-            unlockedAchievementIds: _profileStringSet(
-              profileData,
-              'unlockedAchievements',
+      displayName: _profileDisplayName(profileData, user),
+      lifetimeScore: _profileLifetimeScore(profileData),
+      membership: widget.membership,
+      uid: user.uid,
+      achievements: (_) => AchievementsScreen(
+        unlockedAchievementIds: _profileStringSet(
+          profileData,
+          'unlockedAchievements',
+        ),
+      ),
+      friends: (_) => FriendsScreen(
+        initialFriendIds: _currentUser?.uid == user.uid
+            ? _currentFriendIds.toList()
+            : _profileFriendIds(profileData),
+        loadFriends: (friendIds) => _loadFriendProfiles(user.uid, friendIds),
+        removeFriend: (friendUid) =>
+            _removeFriendPair(userId: user.uid, friendUid: friendUid),
+        reportUser: ({required reportedUid, required reportedDisplayName}) =>
+            _showReportUserDialog(
+              reportedUid: reportedUid,
+              reportedDisplayName: reportedDisplayName,
+              source: 'friends',
+            ),
+        hasReportedUser: _reportedUserIdsThisSession.contains,
+        hiddenDisplayNameUserIds: _hiddenDisplayNameUserIds,
+        toggleHiddenDisplayName: _toggleHiddenDisplayName,
+        buildInviteLink: () => _friendInvitePath(user.uid),
+        shareInvite: (inviteLink, isDark, sharePositionOrigin) =>
+            _shareFriendInviteCard(
+              inviteLink: inviteLink,
+              isDark: isDark,
+              sharePositionOrigin: sharePositionOrigin,
+            ),
+      ),
+      accountSettings: (_, displayName, onDisplayNameSaved) =>
+          AccountSettingsScreen(
+            initialDisplayName: displayName,
+            saveDisplayName: (displayName) =>
+                _saveDisplayName(user: user, displayName: displayName),
+            onDisplayNameSaved: onDisplayNameSaved,
+            signOut: () async {
+              if (!kIsWeb &&
+                  _googleSignInReady &&
+                  GoogleSignIn.instance.supportsAuthenticate()) {
+                await GoogleSignIn.instance.signOut().catchError((_) {});
+              }
+              await FirebaseAuth.instance.signOut();
+            },
+            deleteAccount: () async => _deleteAccount(
+              user: user,
+              profileData: await _loadUserDocument(user.uid),
             ),
           ),
-        );
-      case _ProfileDestination.friends:
-        await showThemedDialog<void>(
-          context: context,
-          builder: (dialogContext) => _FriendsDialog(
-            initialFriendIds: _profileFriendIds(profileData),
-            loadFriends: (friendIds) =>
-                _loadFriendProfiles(user.uid, friendIds),
-            removeFriend: (friendUid) =>
-                _removeFriendPair(userId: user.uid, friendUid: friendUid),
-            reportUser:
-                ({required reportedUid, required reportedDisplayName}) =>
-                    _showReportUserDialog(
-                      reportedUid: reportedUid,
-                      reportedDisplayName: reportedDisplayName,
-                      source: 'friends',
-                    ),
-            hasReportedUser: _reportedUserIdsThisSession.contains,
-            hiddenDisplayNameUserIds: _hiddenDisplayNameUserIds,
-            toggleHiddenDisplayName: _toggleHiddenDisplayName,
-            buildInviteLink: () => _friendInvitePath(user.uid),
-            shareInvite: (inviteLink, isDark, sharePositionOrigin) =>
-                _shareFriendInviteCard(
-                  inviteLink: inviteLink,
-                  isDark: isDark,
-                  sharePositionOrigin: sharePositionOrigin,
-                ),
-          ),
-        );
-      case _ProfileDestination.accountSettings:
-        await _showAccountSettingsModal(
-          user: user,
-          profileData: profileData,
-          initialDisplayName: displayName,
-        );
-      case _ProfileDestination.themes:
-        final controller = AppThemeScope.maybeOf(context);
-        if (controller != null) {
-          await showThemedDialog<void>(
-            context: context,
-            builder: (_) => ThemesDialog(controller: controller),
-          );
-        }
-    }
-    _refreshLeaderboard();
-  }
-
-  Future<void> _showAccountSettingsModal({
-    required User user,
-    required Map<String, dynamic>? profileData,
-    required String initialDisplayName,
-  }) async {
-    final result = await showThemedDialog<_AccountSettingsDialogResult>(
-      context: context,
-      builder: (dialogContext) =>
-          _AccountSettingsDialog(initialDisplayName: initialDisplayName),
+      themes: controller == null
+          ? null
+          : (_) => ThemesScreen(
+              controller: controller,
+              membership: widget.membership,
+              uid: user.uid,
+            ),
     );
-    if (result == null || !mounted) {
-      return;
-    }
-
-    if (result.signOutRequested) {
-      if (_displayNameValidationMessage(result.displayName) == null) {
-        await _saveDisplayName(user: user, displayName: result.displayName);
-      }
-      if (!mounted) {
-        return;
-      }
-      if (!kIsWeb &&
-          _googleSignInReady &&
-          GoogleSignIn.instance.supportsAuthenticate()) {
-        await GoogleSignIn.instance.signOut().catchError((_) {});
-      }
-      await FirebaseAuth.instance.signOut();
-      return;
-    }
-
-    if (result.deleteAccountRequested) {
-      final errorText = await _deleteAccount(
-        user: user,
-        profileData: profileData,
-      );
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorText ?? _l10n.accountDeleted)),
-      );
-      return;
-    }
-
-    if (result.shouldPersist) {
-      await _saveDisplayName(user: user, displayName: result.displayName);
-    }
+    _refreshLeaderboard();
   }
 
   Future<String?> _deleteAccount({
@@ -2726,12 +2676,12 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     }
   }
 
-  Future<List<_FriendProfile>> _loadFriendProfiles(
+  Future<List<FriendProfile>> _loadFriendProfiles(
     String userId,
     List<String> friendIds,
   ) async {
     if (friendIds.isEmpty) {
-      return const <_FriendProfile>[];
+      return const <FriendProfile>[];
     }
 
     final futures = friendIds.map((uid) async {
@@ -2743,7 +2693,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         return _MissingFriendProfile(uid);
       }
       final data = snapshot.data();
-      return _FriendProfile(
+      return FriendProfile(
         uid: uid,
         displayName: _profileDisplayNameFromData(data) ?? _l10n.anonymousPlayer,
         lifetimeScore: _profileLifetimeScore(data),
@@ -2762,7 +2712,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
       ),
     );
 
-    final friends = loadedFriends.whereType<_FriendProfile>().toList();
+    final friends = loadedFriends.whereType<FriendProfile>().toList();
     friends.sort(
       (a, b) =>
           a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
@@ -2952,7 +2902,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         return;
       }
 
-      await _showAuthModal(isSignIn: false, showProfileAfterNewAccount: false);
+      await _showAuthScreen(isSignIn: false, showProfileAfterNewAccount: false);
 
       _friendInviteAuthPromptOpen = false;
     });
@@ -3065,7 +3015,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     return byteData!.buffer.asUint8List();
   }
 
-  Future<void> _saveDisplayName({
+  Future<String> _saveDisplayName({
     required User user,
     required String displayName,
   }) async {
@@ -3081,6 +3031,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     }, SetOptions(merge: true));
     await user.updateDisplayName(cleanedDisplayName);
     await user.reload();
+    return cleanedDisplayName;
   }
 
   Future<void> _showAboutModal() async {
@@ -3291,7 +3242,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         guestScore: _score,
         guestLocked: _blockedLevel > 0,
         refreshToken: _leaderboardRefreshTick,
-        onSignUpTap: () => _showAuthModal(isSignIn: false),
+        onSignUpTap: () => _showAuthScreen(isSignIn: false),
         onReportUser: _showReportUserDialog,
         reportedUserIds: _reportedUserIdsThisSession,
         hiddenDisplayNameUserIds: _hiddenDisplayNameUserIds,
@@ -3337,7 +3288,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
                                     guestLocked: _blockedLevel > 0,
                                     refreshToken: _leaderboardRefreshTick,
                                     onSignUpTap: () =>
-                                        _showAuthModal(isSignIn: false),
+                                        _showAuthScreen(isSignIn: false),
                                     onReportUser: _showReportUserDialog,
                                     reportedUserIds:
                                         _reportedUserIdsThisSession,
@@ -3392,10 +3343,10 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
                         IconButton(
                           onPressed: () {
                             if (user == null) {
-                              _showAuthModal(isSignIn: false);
+                              _showAuthScreen(isSignIn: false);
                               return;
                             }
-                            _showProfileModal(user: user);
+                            _showProfileScreen(user: user);
                           },
                           icon: const FaIcon(
                             FontAwesomeIcons.circleUser,
@@ -3850,36 +3801,22 @@ class _GraphCarouselEntry {
   final bool isActionable;
 }
 
-class _AuthDialogResult {
-  const _AuthDialogResult({this.nextIsSignIn, this.userToEdit});
-
-  final bool? nextIsSignIn;
-  final User? userToEdit;
-}
-
-class _AuthSubmissionResult {
-  const _AuthSubmissionResult({this.errorText, this.userToEdit});
+class AuthSubmissionResult {
+  const AuthSubmissionResult({this.errorText, this.userToEdit});
 
   final String? errorText;
   final User? userToEdit;
 }
 
-class _AccountSettingsDialogResult {
-  const _AccountSettingsDialogResult({
-    required this.displayName,
-    required this.shouldPersist,
-    required this.signOutRequested,
-    required this.deleteAccountRequested,
-  });
+typedef SubmitEmailAuth =
+    Future<AuthSubmissionResult> Function({
+      required bool isSignIn,
+      required String email,
+      required String password,
+    });
 
-  final String displayName;
-  final bool shouldPersist;
-  final bool signOutRequested;
-  final bool deleteAccountRequested;
-}
-
-class _AuthDialog extends StatefulWidget {
-  const _AuthDialog({
+class AuthScreen extends StatefulWidget {
+  const AuthScreen._({
     required this.isSignIn,
     required this.onSubmit,
     required this.onForgotPassword,
@@ -3887,24 +3824,45 @@ class _AuthDialog extends StatefulWidget {
     required this.onAppleSubmit,
   });
 
-  final bool isSignIn;
-  final Future<String?> Function({
+  static Future<void> show({
+    required BuildContext context,
     required bool isSignIn,
-    required String email,
-    required String password,
-  })
-  onSubmit;
+    required SubmitEmailAuth onSubmit,
+    required Future<String?> Function(String email) onForgotPassword,
+    required Future<AuthSubmissionResult> Function() onGoogleSubmit,
+    required Future<AuthSubmissionResult> Function() onAppleSubmit,
+    Future<void> Function(User user)? onNewAccount,
+  }) async {
+    final newUser = await Navigator.of(context).push<User>(
+      MaterialPageRoute(
+        builder: (_) => AuthScreen._(
+          isSignIn: isSignIn,
+          onSubmit: onSubmit,
+          onForgotPassword: onForgotPassword,
+          onGoogleSubmit: onGoogleSubmit,
+          onAppleSubmit: onAppleSubmit,
+        ),
+      ),
+    );
+    if (context.mounted && newUser != null && onNewAccount != null) {
+      await onNewAccount(newUser);
+    }
+  }
+
+  final bool isSignIn;
+  final SubmitEmailAuth onSubmit;
   final Future<String?> Function(String email) onForgotPassword;
-  final Future<_AuthSubmissionResult> Function() onGoogleSubmit;
-  final Future<_AuthSubmissionResult> Function() onAppleSubmit;
+  final Future<AuthSubmissionResult> Function() onGoogleSubmit;
+  final Future<AuthSubmissionResult> Function() onAppleSubmit;
 
   @override
-  State<_AuthDialog> createState() => _AuthDialogState();
+  State<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthDialogState extends State<_AuthDialog> {
+class _AuthScreenState extends State<AuthScreen> {
   late final TextEditingController _emailController;
   late final TextEditingController _passwordController;
+  late bool _isSignIn;
   String? _errorText;
   String? _infoText;
   bool _isSubmitting = false;
@@ -3917,6 +3875,7 @@ class _AuthDialogState extends State<_AuthDialog> {
   @override
   void initState() {
     super.initState();
+    _isSignIn = widget.isSignIn;
     _emailController = TextEditingController();
     _passwordController = TextEditingController();
     _emailController.addListener(_handleEmailChanged);
@@ -3937,38 +3896,14 @@ class _AuthDialogState extends State<_AuthDialog> {
     setState(() {});
   }
 
-  Future<void> _submit() async {
-    setState(() {
-      _isSubmitting = true;
-      _errorText = null;
-      _infoText = null;
-    });
-
-    final submitError = await widget.onSubmit(
-      isSignIn: widget.isSignIn,
-      email: _emailController.text,
-      password: _passwordController.text,
+  Future<void> _submit() {
+    return _submitAuth(
+      () => widget.onSubmit(
+        isSignIn: _isSignIn,
+        email: _emailController.text,
+        password: _passwordController.text,
+      ),
     );
-
-    if (!mounted) {
-      return;
-    }
-
-    if (submitError == null) {
-      Navigator.of(context).pop(
-        _AuthDialogResult(
-          userToEdit: widget.isSignIn
-              ? null
-              : FirebaseAuth.instance.currentUser,
-        ),
-      );
-      return;
-    }
-
-    setState(() {
-      _isSubmitting = false;
-      _errorText = submitError;
-    });
   }
 
   Future<void> _forgotPassword() async {
@@ -3994,16 +3929,8 @@ class _AuthDialogState extends State<_AuthDialog> {
     });
   }
 
-  Future<void> _submitGoogle() async {
-    await _submitProvider(widget.onGoogleSubmit);
-  }
-
-  Future<void> _submitApple() async {
-    await _submitProvider(widget.onAppleSubmit);
-  }
-
-  Future<void> _submitProvider(
-    Future<_AuthSubmissionResult> Function() submitProvider,
+  Future<void> _submitAuth(
+    Future<AuthSubmissionResult> Function() submit,
   ) async {
     setState(() {
       _isSubmitting = true;
@@ -4011,16 +3938,22 @@ class _AuthDialogState extends State<_AuthDialog> {
       _infoText = null;
     });
 
-    final result = await submitProvider();
+    final result = await submit();
 
     if (!mounted) {
       return;
     }
 
     if (result.errorText == null) {
-      Navigator.of(
-        context,
-      ).pop(_AuthDialogResult(userToEdit: result.userToEdit));
+      final route = ModalRoute.of<User>(context);
+      if (route == null || !route.isActive) return;
+      final navigator = Navigator.of(context);
+      if (route.isCurrent) {
+        navigator.pop(result.userToEdit);
+      } else {
+        // An invite or ranking dialog can open while sign-in is completing.
+        navigator.removeRoute(route, result.userToEdit);
+      }
       return;
     }
 
@@ -4030,178 +3963,172 @@ class _AuthDialogState extends State<_AuthDialog> {
     });
   }
 
+  void _switchMode() {
+    FocusScope.of(context).unfocus();
+    _emailController.clear();
+    _passwordController.clear();
+    setState(() {
+      _isSignIn = !_isSignIn;
+      _errorText = null;
+      _infoText = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final actionLabel = widget.isSignIn ? l10n.signIn : l10n.signUp;
-    final subtitle = widget.isSignIn
+    final actionLabel = _isSignIn ? l10n.signIn : l10n.signUp;
+    final subtitle = _isSignIn
         ? l10n.signInSubtitle
         : l10n.createAccountSubtitle;
-    final switchPrompt = widget.isSignIn ? l10n.newHere : l10n.alreadySignedUp;
-    final switchAction = widget.isSignIn ? l10n.signUp : l10n.signIn;
+    final switchPrompt = _isSignIn ? l10n.newHere : l10n.alreadySignedUp;
+    final switchAction = _isSignIn ? l10n.signUp : l10n.signIn;
 
-    return AppThemeDialog(
-      backgroundColor: theme.colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-        side: BorderSide(color: theme.colorScheme.onSurface.withOpacity(0.35)),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return ContentScreen(
+      key: ValueKey(_isSignIn),
+      maxWidth: 460,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            actionLabel,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            subtitle,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurface.withOpacity(0.72),
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            decoration: InputDecoration(
+              labelText: l10n.email,
+              border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _passwordController,
+            obscureText: true,
+            decoration: InputDecoration(
+              labelText: l10n.password,
+              border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
+            ),
+            onSubmitted: _isSubmitting ? null : (_) async => _submit(),
+          ),
+          if (_isSignIn && _hasValidEmail) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: _isSubmitting ? null : _forgotPassword,
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                ),
+                child: Text(
+                  l10n.resetPassword,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            ),
+          ],
+          if (_infoText != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _infoText!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withOpacity(0.75),
+              ),
+            ),
+          ],
+          if (_errorText != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _errorText!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withOpacity(0.75),
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _isSubmitting ? null : _submit,
+              child: _isSubmitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(actionLabel),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Divider(
+            height: 1,
+            color: theme.colorScheme.onSurface.withOpacity(0.25),
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton.outlined(
+                  onPressed: _isSubmitting
+                      ? null
+                      : () => _submitAuth(widget.onGoogleSubmit),
+                  tooltip: l10n.continueWithGoogle,
+                  icon: const FaIcon(FontAwesomeIcons.google, size: 18),
+                ),
+                const SizedBox(width: 8),
+                IconButton.outlined(
+                  onPressed: _isSubmitting
+                      ? null
+                      : () => _submitAuth(widget.onAppleSubmit),
+                  tooltip: l10n.continueWithApple,
+                  icon: const FaIcon(FontAwesomeIcons.apple, size: 20),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Divider(
+            height: 1,
+            color: theme.colorScheme.onSurface.withOpacity(0.25),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                actionLabel,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                subtitle,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.72),
-                ),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  labelText: l10n.email,
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.zero,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _passwordController,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: l10n.password,
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.zero,
-                  ),
-                ),
-                onSubmitted: _isSubmitting ? null : (_) async => _submit(),
-              ),
-              if (widget.isSignIn && _hasValidEmail) ...[
-                const SizedBox(height: 6),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: _isSubmitting ? null : _forgotPassword,
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    child: Text(
-                      l10n.resetPassword,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ),
-                ),
-              ],
-              if (_infoText != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  _infoText!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withOpacity(0.75),
-                  ),
-                ),
-              ],
-              if (_errorText != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  _errorText!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withOpacity(0.75),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _isSubmitting ? null : _submit,
-                  child: _isSubmitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(actionLabel),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Divider(
-                height: 1,
-                color: theme.colorScheme.onSurface.withOpacity(0.25),
-              ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton.outlined(
-                      onPressed: _isSubmitting ? null : _submitGoogle,
-                      tooltip: l10n.continueWithGoogle,
-                      icon: const FaIcon(FontAwesomeIcons.google, size: 18),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton.outlined(
-                      onPressed: _isSubmitting ? null : _submitApple,
-                      tooltip: l10n.continueWithApple,
-                      icon: const FaIcon(FontAwesomeIcons.apple, size: 20),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              Divider(
-                height: 1,
-                color: theme.colorScheme.onSurface.withOpacity(0.25),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Text(switchPrompt, style: theme.textTheme.bodyMedium),
-                  const SizedBox(width: 8),
-                  OutlinedButton(
-                    onPressed: _isSubmitting
-                        ? null
-                        : () {
-                            Navigator.of(context).pop(
-                              _AuthDialogResult(nextIsSignIn: !widget.isSignIn),
-                            );
-                          },
-                    child: Text(switchAction),
-                  ),
-                ],
+              Text(switchPrompt, style: theme.textTheme.bodyMedium),
+              OutlinedButton(
+                onPressed: _isSubmitting ? null : _switchMode,
+                child: Text(switchAction),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-enum _ProfileDestination { achievements, friends, accountSettings, themes }
-
-class ProfileDialog extends StatelessWidget {
-  const ProfileDialog({
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({
     super.key,
     required this.displayName,
     required this.lifetimeScore,
@@ -4209,6 +4136,7 @@ class ProfileDialog extends StatelessWidget {
     required this.onFriends,
     required this.onAccountSettings,
     required this.onThemes,
+    this.onPlus,
   });
 
   final String displayName;
@@ -4217,208 +4145,227 @@ class ProfileDialog extends StatelessWidget {
   final VoidCallback onFriends;
   final VoidCallback onAccountSettings;
   final VoidCallback onThemes;
+  final VoidCallback? onPlus;
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-    return AppThemeDialog(
-      backgroundColor: theme.colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-        side: BorderSide(
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
-        ),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.profile,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
+  static Future<void> show({
+    required BuildContext context,
+    required String displayName,
+    required int lifetimeScore,
+    required WidgetBuilder achievements,
+    required WidgetBuilder friends,
+    required Widget Function(
+      BuildContext context,
+      String displayName,
+      ValueChanged<String> onDisplayNameSaved,
+    )
+    accountSettings,
+    WidgetBuilder? themes,
+    Membership? membership,
+    String? uid,
+  }) {
+    final navigator = Navigator.of(context);
+    var currentDisplayName = displayName;
+    var openingPlus = false;
+    return navigator.push<void>(
+      MaterialPageRoute(
+        builder: (_) => StatefulBuilder(
+          builder: (context, setState) => ProfileScreen(
+            displayName: currentDisplayName,
+            lifetimeScore: lifetimeScore,
+            onAchievements: () =>
+                navigator.push<void>(MaterialPageRoute(builder: achievements)),
+            onFriends: () =>
+                navigator.push<void>(MaterialPageRoute(builder: friends)),
+            onAccountSettings: () async {
+              final profileRoute = ModalRoute.of<void>(context)!;
+              final signedOut = await navigator.push<bool>(
+                MaterialPageRoute(
+                  builder: (routeContext) =>
+                      accountSettings(routeContext, currentDisplayName, (name) {
+                        if (context.mounted && profileRoute.isActive) {
+                          setState(() => currentDisplayName = name);
+                        }
+                      }),
                 ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                displayName,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.lifetimeScoreValue(lifetimeScore),
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 20),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final labels = [
-                    l10n.achievements,
-                    l10n.friends,
-                    l10n.accountSettings,
-                    l10n.themes,
-                  ];
-                  final style = theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  );
-                  final scaler = MediaQuery.textScalerOf(context);
-                  final textDirection = Directionality.of(context);
-                  // Measure words, not a locale-independent screen breakpoint.
-                  var longestWord = 0.0;
-                  for (final label in labels) {
-                    for (final word in label.split(RegExp(r'\s+'))) {
-                      final painter = TextPainter(
-                        text: TextSpan(text: word, style: style),
-                        textDirection: textDirection,
-                        textScaler: scaler,
-                      )..layout();
-                      longestWord = max(longestWord, painter.width);
-                      painter.dispose();
+              );
+              if (signedOut != true ||
+                  !context.mounted ||
+                  !profileRoute.isActive) {
+                return;
+              }
+              if (profileRoute.isCurrent) {
+                navigator.pop();
+              } else {
+                navigator.removeRoute(profileRoute);
+              }
+            },
+            onThemes: () {
+              if (themes != null) {
+                navigator.push<void>(MaterialPageRoute(builder: themes));
+              }
+            },
+            onPlus: membership == null || uid == null || openingPlus
+                ? null
+                : () async {
+                    if (openingPlus || membership.presentingPaywall) return;
+                    setState(() => openingPlus = true);
+                    try {
+                      await _openPlus(context, membership, uid, themes);
+                    } finally {
+                      if (context.mounted) {
+                        setState(() => openingPlus = false);
+                      }
                     }
-                  }
-                  final fourWidth = (constraints.maxWidth - 24) / 4;
-                  final columns =
-                      fourWidth - 20 >= longestWord &&
-                          fourWidth >= scaler.scale(64)
-                      ? 4
-                      : 2;
-                  final tileWidth =
-                      (constraints.maxWidth - (columns - 1) * 8) / columns;
-                  final icons = <Widget>[
-                    const Icon(Icons.workspace_premium_outlined),
-                    const FaIcon(FontAwesomeIcons.userGroup, size: 17),
-                    const Icon(Icons.settings_outlined),
-                    const Icon(Icons.palette_outlined),
-                  ];
-                  final actions = [
-                    onAchievements,
-                    onFriends,
-                    onAccountSettings,
-                    onThemes,
-                  ];
-                  return Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (var i = 0; i < labels.length; i++)
-                        SizedBox(
-                          width: tileWidth,
-                          child: _ProfileActionTile(
-                            icon: icons[i],
-                            label: labels[i],
-                            onPressed: actions[i],
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ],
+                  },
           ),
         ),
       ),
     );
   }
-}
 
-class _ProfileActionTile extends StatelessWidget {
-  const _ProfileActionTile({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final Widget icon;
-  final String label;
-  final VoidCallback onPressed;
+  static Future<void> _openPlus(
+    BuildContext context,
+    Membership membership,
+    String uid,
+    WidgetBuilder? themes,
+  ) async {
+    final route = ModalRoute.of(context);
+    if (!membership.isSignedInAs(uid)) return;
+    if (!membership.plusActive) {
+      final l10n = context.l10n;
+      if (!membership.supportsPurchases) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.plusStoreUnavailable)));
+        return;
+      }
+      try {
+        await membership.presentPaywall(
+          uid,
+          PaywallEntry.plus,
+          Localizations.localeOf(context),
+        );
+      } catch (_) {
+        if (context.mounted &&
+            route?.isCurrent == true &&
+            membership.isSignedInAs(uid)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.purchaseUnavailable)),
+          );
+        }
+        return;
+      }
+    }
+    if (!context.mounted ||
+        route?.isCurrent != true ||
+        !membership.isSignedInAs(uid) ||
+        !membership.plusActive) {
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => PlusScreen(
+          membership: membership,
+          uid: uid,
+          onBrowseThemes: themes == null
+              ? null
+              : () => Navigator.of(
+                  context,
+                ).push<void>(MaterialPageRoute(builder: themes)),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      key: const ValueKey('profile-action-tile'),
-      aspectRatio: 1,
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.all(10),
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-        ),
-        onPressed: onPressed,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Align(alignment: Alignment.topLeft, child: icon),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: Text(
-                label,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final actions = {
+      'account': TileAction(
+        id: 'profile-action-account',
+        label: l10n.account,
+        icon: const Icon(Icons.person_outline),
+        onPressed: onAccountSettings,
+      ),
+      'achievements': TileAction(
+        id: 'profile-action-achievements',
+        label: l10n.achievements,
+        icon: const Icon(Icons.workspace_premium_outlined),
+        onPressed: onAchievements,
+      ),
+      'friends': TileAction(
+        id: 'profile-action-friends',
+        label: l10n.friends,
+        icon: const FaIcon(FontAwesomeIcons.userGroup),
+        onPressed: onFriends,
+      ),
+      'plus': TileAction(
+        id: 'profile-action-plus',
+        label: l10n.plusTitle,
+        icon: const Icon(Icons.add),
+        onPressed: onPlus,
+      ),
+      'themes': TileAction(
+        id: 'profile-action-themes',
+        label: l10n.themes,
+        icon: const Icon(Icons.palette_outlined),
+        onPressed: onThemes,
+      ),
+    };
+    final order = l10n.profileTileOrder.split(' ');
+    return ContentScreen(
+      maxWidth: 640,
+      title: l10n.profile,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            displayName,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.lifetimeScoreValue(lifetimeScore),
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 20),
+          ActionTileGrid(
+            tiles: [
+              for (final id in order.toSet()) ?actions[id],
+              for (final entry in actions.entries)
+                if (!order.contains(entry.key)) entry.value,
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-class _AchievementsDialog extends StatelessWidget {
-  const _AchievementsDialog({required this.unlockedAchievementIds});
+class AchievementsScreen extends StatelessWidget {
+  const AchievementsScreen({super.key, required this.unlockedAchievementIds});
 
   final Set<String> unlockedAchievementIds;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
-    return AppThemeDialog(
-      backgroundColor: theme.colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-        side: BorderSide(
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
-        ),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460, maxHeight: 620),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.achievements,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Expanded(
-                child: AchievementList(unlockedIds: unlockedAchievementIds),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return ContentScreen(
+      maxWidth: 640,
+      title: l10n.achievements,
+      scrollable: false,
+      child: AchievementList(unlockedIds: unlockedAchievementIds),
     );
   }
 }
 
-class _FriendsDialog extends StatefulWidget {
-  const _FriendsDialog({
+class FriendsScreen extends StatefulWidget {
+  const FriendsScreen({
+    super.key,
     required this.initialFriendIds,
     required this.loadFriends,
     required this.removeFriend,
@@ -4431,7 +4378,7 @@ class _FriendsDialog extends StatefulWidget {
   });
 
   final List<String> initialFriendIds;
-  final Future<List<_FriendProfile>> Function(List<String> friendIds)
+  final Future<List<FriendProfile>> Function(List<String> friendIds)
   loadFriends;
   final Future<void> Function(String friendUid) removeFriend;
   final Future<bool> Function({
@@ -4451,12 +4398,12 @@ class _FriendsDialog extends StatefulWidget {
   shareInvite;
 
   @override
-  State<_FriendsDialog> createState() => _FriendsDialogState();
+  State<FriendsScreen> createState() => _FriendsScreenState();
 }
 
-class _FriendsDialogState extends State<_FriendsDialog> {
+class _FriendsScreenState extends State<FriendsScreen> {
   late List<String> _friendIds;
-  List<_FriendProfile> _friends = const <_FriendProfile>[];
+  List<FriendProfile> _friends = const <FriendProfile>[];
   final Set<String> _removingFriendIds = <String>{};
   bool _friendsLoading = true;
 
@@ -4482,7 +4429,7 @@ class _FriendsDialogState extends State<_FriendsDialog> {
     });
   }
 
-  Future<void> _removeFriend(_FriendProfile friend) async {
+  Future<void> _removeFriend(FriendProfile friend) async {
     final displayName = _displayNameForViewer(
       uid: friend.uid,
       displayName: friend.displayName,
@@ -4583,246 +4530,316 @@ class _FriendsDialogState extends State<_FriendsDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return AppThemeDialog(
-      backgroundColor: theme.colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-        side: BorderSide(
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
-        ),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.friends,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: _showInviteDialog,
-                    icon: const FaIcon(FontAwesomeIcons.userPlus, size: 14),
-                    label: Text(l10n.invite),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              if (_friendsLoading)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (_friends.isEmpty)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: theme.colorScheme.onSurface.withValues(
-                        alpha: 0.22,
-                      ),
-                    ),
-                  ),
-                  child: Text(
-                    l10n.noFriendsYet,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                )
-              else
-                ..._friends.map((friend) {
-                  final isRemoving = _removingFriendIds.contains(friend.uid);
-                  final isNameHidden = widget.hiddenDisplayNameUserIds.contains(
-                    friend.uid,
-                  );
-                  final displayName = _displayNameForViewer(
-                    uid: friend.uid,
-                    displayName: friend.displayName,
-                    hiddenUserIds: widget.hiddenDisplayNameUserIds,
-                  );
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.22,
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                displayName,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                l10n.lifetimeScoreValue(friend.lifetimeScore),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurface.withValues(
-                                    alpha: 0.7,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton(
-                          onPressed: isRemoving
-                              ? null
-                              : () => _removeFriend(friend),
-                          tooltip: l10n.removeFriend,
-                          icon: isRemoving
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const FaIcon(
-                                  FontAwesomeIcons.userMinus,
-                                  size: 14,
-                                ),
-                        ),
-                        _ReportOverflowMenu(
-                          isNameHidden: isNameHidden,
-                          enabled: !widget.hasReportedUser(friend.uid),
-                          onToggleHiddenDisplayName: () =>
-                              widget.toggleHiddenDisplayName(friend.uid),
-                          onReport: () async {
-                            final reported = await widget.reportUser(
-                              reportedUid: friend.uid,
-                              reportedDisplayName: friend.displayName,
-                            );
-                            if (reported && mounted) {
-                              setState(() {
-                                _friendIds = _friendIds
-                                    .where((uid) => uid != friend.uid)
-                                    .toList();
-                                _friends = _friends
-                                    .where(
-                                      (profile) => profile.uid != friend.uid,
-                                    )
-                                    .toList();
-                              });
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-            ],
+    return ContentScreen(
+      maxWidth: 460,
+      title: l10n.friends,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: OutlinedButton.icon(
+              onPressed: _showInviteDialog,
+              icon: const FaIcon(FontAwesomeIcons.userPlus, size: 14),
+              label: Text(l10n.invite),
+            ),
           ),
-        ),
+          const SizedBox(height: 10),
+          if (_friendsLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_friends.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.22),
+                ),
+              ),
+              child: Text(l10n.noFriendsYet, style: theme.textTheme.bodyMedium),
+            )
+          else
+            ..._friends.map((friend) {
+              final isRemoving = _removingFriendIds.contains(friend.uid);
+              final isNameHidden = widget.hiddenDisplayNameUserIds.contains(
+                friend.uid,
+              );
+              final displayName = _displayNameForViewer(
+                uid: friend.uid,
+                displayName: friend.displayName,
+                hiddenUserIds: widget.hiddenDisplayNameUserIds,
+              );
+              return Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.22),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            displayName,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.lifetimeScoreValue(friend.lifetimeScore),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.7,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      onPressed: isRemoving
+                          ? null
+                          : () => _removeFriend(friend),
+                      tooltip: l10n.removeFriend,
+                      icon: isRemoving
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const FaIcon(FontAwesomeIcons.userMinus, size: 14),
+                    ),
+                    _ReportOverflowMenu(
+                      isNameHidden: isNameHidden,
+                      enabled: !widget.hasReportedUser(friend.uid),
+                      onToggleHiddenDisplayName: () =>
+                          widget.toggleHiddenDisplayName(friend.uid),
+                      onReport: () async {
+                        final reported = await widget.reportUser(
+                          reportedUid: friend.uid,
+                          reportedDisplayName: friend.displayName,
+                        );
+                        if (reported && mounted) {
+                          setState(() {
+                            _friendIds = _friendIds
+                                .where((uid) => uid != friend.uid)
+                                .toList();
+                            _friends = _friends
+                                .where((profile) => profile.uid != friend.uid)
+                                .toList();
+                          });
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              );
+            }),
+        ],
       ),
     );
   }
 }
 
-class _AccountSettingsDialog extends StatefulWidget {
-  const _AccountSettingsDialog({required this.initialDisplayName});
+enum _AccountAction { signOut, delete }
+
+class AccountSettingsScreen extends StatefulWidget {
+  const AccountSettingsScreen({
+    super.key,
+    required this.initialDisplayName,
+    required this.saveDisplayName,
+    required this.onDisplayNameSaved,
+    required this.signOut,
+    required this.deleteAccount,
+  });
 
   final String initialDisplayName;
+  final Future<String> Function(String displayName) saveDisplayName;
+  final ValueChanged<String> onDisplayNameSaved;
+  final Future<void> Function() signOut;
+  final Future<String?> Function() deleteAccount;
 
   @override
-  State<_AccountSettingsDialog> createState() => _AccountSettingsDialogState();
+  State<AccountSettingsScreen> createState() => _AccountSettingsScreenState();
 }
 
-class _AccountSettingsDialogState extends State<_AccountSettingsDialog> {
+class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   late final TextEditingController _displayNameController;
+  final _displayNameFocus = FocusNode();
+  late String _savedName;
+  Future<void>? _savingName;
   Timer? _deleteAccountResetTimer;
   bool _deleteAccountConfirming = false;
+  bool _submitting = false;
+  bool _leaving = false;
   String? _displayNameErrorText;
 
-  String get _initialDisplayNameTrimmed => widget.initialDisplayName.trim();
+  bool get _nameChanged =>
+      _displayNameController.text.trim() != _savedName.trim();
 
   @override
   void initState() {
     super.initState();
-    _displayNameController = TextEditingController(
-      text: widget.initialDisplayName,
-    );
+    _savedName = widget.initialDisplayName;
+    _displayNameController = TextEditingController(text: _savedName);
+    _displayNameFocus.addListener(_handleNameFocus);
   }
 
   @override
   void dispose() {
     _deleteAccountResetTimer?.cancel();
+    _displayNameFocus.dispose();
     _displayNameController.dispose();
     super.dispose();
   }
 
   String? _displayNameErrorForInput(String value) {
-    if (value.trim() == _initialDisplayNameTrimmed) {
+    if (value.trim() == _savedName.trim()) {
       return null;
     }
     return _localizedDisplayNameValidationMessage(value, context.l10n);
   }
 
   void _updateDisplayNameValidation(String value) {
-    final nextErrorText = _displayNameErrorForInput(value);
-    if (_displayNameErrorText == nextErrorText) {
-      return;
-    }
     setState(() {
-      _displayNameErrorText = nextErrorText;
+      _displayNameErrorText = _displayNameErrorForInput(value);
     });
   }
 
-  void _submit({
-    required bool shouldPersist,
-    required bool signOutRequested,
-    required bool deleteAccountRequested,
-  }) {
-    final errorText = shouldPersist
-        ? _localizedDisplayNameValidationMessage(
-            _displayNameController.text,
-            context.l10n,
-          )
-        : null;
+  void _handleNameFocus() {
+    if (!_displayNameFocus.hasFocus && !_submitting && !_leaving) {
+      unawaited(_saveName());
+    }
+  }
+
+  Future<void> _saveName() async {
+    if (_savingName case final saving?) return saving;
+    if (!_nameChanged) return;
+    final name = _displayNameController.text;
+    final errorText = _displayNameErrorForInput(name);
     if (errorText != null) {
-      setState(() {
-        _displayNameErrorText = errorText;
-      });
+      setState(() => _displayNameErrorText = errorText);
       return;
     }
-    Navigator.of(context).pop(
-      _AccountSettingsDialogResult(
-        displayName: _displayNameController.text,
-        shouldPersist: shouldPersist,
-        signOutRequested: signOutRequested,
-        deleteAccountRequested: deleteAccountRequested,
-      ),
-    );
+    final l10n = context.l10n;
+    final saving = _commitName(name, l10n);
+    setState(() {
+      _savingName = saving;
+    });
+    try {
+      await saving;
+    } finally {
+      if (mounted) setState(() => _savingName = null);
+    }
+  }
+
+  Future<void> _commitName(String name, AppLocalizations l10n) async {
+    try {
+      final savedName = await widget.saveDisplayName(name);
+      if (!mounted) return;
+      setState(() {
+        _savedName = savedName;
+        if (_displayNameController.text == name) {
+          _displayNameController.text = savedName;
+          _displayNameErrorText = null;
+        }
+      });
+      widget.onDisplayNameSaved(savedName);
+    } catch (error) {
+      if (!mounted) return;
+      _showMessage(
+        sanitizedServiceErrorMessage(
+          error,
+          genericMessage: l10n.unableSaveProgress,
+          networkMessage: l10n.networkErrorCheckConnection,
+        ),
+      );
+    }
+  }
+
+  Future<void> _leave() async {
+    if (_leaving || _submitting) return;
+    _leaving = true;
+    final route = ModalRoute.of<bool>(context);
+    _displayNameFocus.unfocus();
+    await _saveName();
+    if (!mounted) return;
+    _leaving = false;
+    if (route?.isCurrent == true) Navigator.of(context).pop();
+  }
+
+  Future<void> _submit(_AccountAction action) async {
+    if (_submitting || _leaving) return;
+    final l10n = context.l10n;
+    _deleteAccountResetTimer?.cancel();
+    setState(() {
+      _submitting = true;
+      _deleteAccountConfirming = false;
+    });
+    FocusScope.of(context).unfocus();
+    final route = ModalRoute.of<bool>(context);
+    try {
+      if (action == _AccountAction.signOut) {
+        await _saveName();
+      } else {
+        await _savingName;
+      }
+      if (!mounted) return;
+      switch (action) {
+        case _AccountAction.signOut:
+          await widget.signOut();
+        case _AccountAction.delete:
+          final error = await widget.deleteAccount();
+          if (!mounted) return;
+          _showMessage(error ?? l10n.accountDeleted);
+          if (error != null) return;
+      }
+      if (!mounted || route == null || !route.isActive) return;
+      final navigator = Navigator.of(context);
+      if (route.isCurrent) {
+        navigator.pop(true);
+      } else {
+        navigator.removeRoute(route, true);
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Account settings update failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted) return;
+      _showMessage(
+        sanitizedServiceErrorMessage(
+          error,
+          genericMessage: switch (action) {
+            _AccountAction.signOut => l10n.unableAuthenticateRightNow,
+            _AccountAction.delete => l10n.unableDeleteAccountRightNow,
+          },
+          networkMessage: l10n.networkErrorCheckConnection,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _handleDeleteAccountPressed() {
     if (_deleteAccountConfirming) {
       _deleteAccountResetTimer?.cancel();
-      _submit(
-        shouldPersist: false,
-        signOutRequested: false,
-        deleteAccountRequested: true,
-      );
+      _submit(_AccountAction.delete);
       return;
     }
 
@@ -4844,30 +4861,20 @@ class _AccountSettingsDialogState extends State<_AccountSettingsDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return AppThemeDialog(
-      backgroundColor: theme.colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-        side: BorderSide(
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
-        ),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(18),
+    return PopScope<bool>(
+      canPop: !_submitting && _savingName == null && !_nameChanged,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_leave());
+      },
+      child: ContentScreen(
+        maxWidth: 460,
+        title: l10n.account,
+        child: AbsorbPointer(
+          absorbing: _submitting,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.accountSettings,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
               Text(
                 l10n.profileSubtitle,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -4877,6 +4884,8 @@ class _AccountSettingsDialogState extends State<_AccountSettingsDialog> {
               const SizedBox(height: 14),
               TextField(
                 controller: _displayNameController,
+                focusNode: _displayNameFocus,
+                readOnly: _submitting || _savingName != null,
                 textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
                   labelText: l10n.displayName,
@@ -4886,52 +4895,41 @@ class _AccountSettingsDialogState extends State<_AccountSettingsDialog> {
                   errorText: _displayNameErrorText,
                 ),
                 onChanged: _updateDisplayNameValidation,
-                onSubmitted: (_) => _submit(
-                  shouldPersist: true,
-                  signOutRequested: false,
-                  deleteAccountRequested: false,
-                ),
+                onTapOutside: (_) => _displayNameFocus.unfocus(),
+                onSubmitted: (_) => _saveName(),
               ),
               const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => _submit(
-                    shouldPersist: true,
-                    signOutRequested: false,
-                    deleteAccountRequested: false,
+              ActionTileGrid(
+                columnOptions: const [2],
+                tiles: [
+                  TileAction(
+                    id: 'account-sign-out',
+                    label: l10n.signOut,
+                    icon: const Icon(Icons.logout),
+                    onPressed: _submitting
+                        ? null
+                        : () => _submit(_AccountAction.signOut),
                   ),
-                  child: Text(l10n.submit),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: () => _submit(
-                    shouldPersist: false,
-                    signOutRequested: true,
-                    deleteAccountRequested: false,
-                  ),
-                  child: Text(l10n.signOut),
-                ),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: theme.colorScheme.onSurface.withValues(
-                      alpha: _deleteAccountConfirming ? 0.72 : 0.56,
+                  TileAction(
+                    id: 'account-delete',
+                    label: l10n.deleteAccount,
+                    icon: Icon(
+                      _deleteAccountConfirming
+                          ? Icons.warning_amber_outlined
+                          : Icons.delete_outline,
                     ),
+                    onPressed: _submitting ? null : _handleDeleteAccountPressed,
                   ),
-                  onPressed: _handleDeleteAccountPressed,
-                  child: Text(
-                    _deleteAccountConfirming
-                        ? l10n.pressAgainToDelete
-                        : l10n.deleteAccount,
+                ],
+              ),
+              if (_deleteAccountConfirming)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(l10n.pressAgainToDelete),
                   ),
                 ),
-              ),
             ],
           ),
         ),
@@ -5355,8 +5353,8 @@ class _FriendInviteDialog extends StatelessWidget {
   }
 }
 
-class _FriendProfile {
-  const _FriendProfile({
+class FriendProfile {
+  const FriendProfile({
     required this.uid,
     required this.displayName,
     required this.lifetimeScore,
@@ -7133,6 +7131,7 @@ class PlanarityGamePage extends StatefulWidget {
     this.showSignUpPrompt = false,
     this.onLevelProgressed,
     this.onLevelSolved,
+    this.membership,
   });
 
   final String dayKey;
@@ -7144,6 +7143,7 @@ class PlanarityGamePage extends StatefulWidget {
   final bool showSignUpPrompt;
   final Future<void> Function(SolvedLevelProgress progress)? onLevelProgressed;
   final Future<void> Function(int level)? onLevelSolved;
+  final Membership? membership;
 
   @override
   State<PlanarityGamePage> createState() => _PlanarityGamePageState();
@@ -7185,11 +7185,13 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
       level: _level,
     );
     unawaited(_logLevelStartEvent(_level));
+    widget.membership?.addListener(_updateAdAccess);
     _loadInterstitialAd();
   }
 
   @override
   void dispose() {
+    widget.membership?.removeListener(_updateAdAccess);
     _interstitialAd?.dispose();
     super.dispose();
   }
@@ -7244,9 +7246,22 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
   bool get _shouldShowInterstitialForCurrentLevel =>
       _level > 3 && _level % 3 == 0;
 
+  bool get _adsSuppressed => widget.membership?.suppressAds ?? false;
+
+  void _updateAdAccess() {
+    if (_adsSuppressed) {
+      _interstitialAd?.dispose();
+      _interstitialAd = null;
+    } else {
+      _loadInterstitialAd();
+    }
+  }
+
   void _loadInterstitialAd() {
     final adUnitId = _interstitialAdUnitId;
-    if (!_canRequestMobileAds ||
+    if (!mounted ||
+        _adsSuppressed ||
+        !_canRequestMobileAds ||
         adUnitId == null ||
         _interstitialAdLoading ||
         _interstitialAd != null) {
@@ -7260,6 +7275,10 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
           _interstitialAdLoading = false;
+          if (!mounted || _adsSuppressed) {
+            ad.dispose();
+            return;
+          }
           _interstitialAd?.dispose();
           _interstitialAd = ad;
         },
@@ -7273,7 +7292,7 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
   }
 
   Future<void> _showInterstitialAdIfNeeded() async {
-    if (!_shouldShowInterstitialForCurrentLevel) {
+    if (_adsSuppressed || !_shouldShowInterstitialForCurrentLevel) {
       return;
     }
 
@@ -7375,10 +7394,9 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
       return;
     }
 
-    final raw = _current.nodes[index] + details.delta;
-    final clamped = Offset(
-      raw.dx.clamp(20.0, boardSize.width - 20.0),
-      raw.dy.clamp(20.0, boardSize.height - 20.0),
+    final clamped = _clampGraphVertex(
+      _current.nodes[index] + details.delta,
+      boardSize,
     );
 
     setState(() {
@@ -7535,10 +7553,13 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
       _current.edges,
     );
     final tutorialText = _tutorialTextForLevel(_level);
+    final appearance = AppThemeTokens.of(context);
+    final festive = appearance.ornamentsAndTinsel;
 
     return Scaffold(
       body: SafeArea(
         child: AppThemeSurface(
+          board: festive,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
             child: Column(
@@ -7600,20 +7621,29 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
                     ).colorScheme.onSurface.withOpacity(0.75),
                   ),
                 ),
-                const SizedBox(height: 18),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _MoveDots(
-                      totalMoves: _level,
-                      movesUsed: _movesUsed,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ],
+                SizedBox(height: festive ? 4 : 18),
+                Center(
+                  child: _MoveCounter(
+                    totalMoves: _level,
+                    movesUsed: _movesUsed,
+                    color: Theme.of(context).colorScheme.onSurface,
+                    animate: true,
+                  ),
                 ),
-                const SizedBox(height: 12),
-                Divider(height: 1, color: Theme.of(context).dividerColor),
-                const SizedBox(height: 12),
+                if (festive)
+                  const ChristmasLights(key: ValueKey('christmas-lights'))
+                else ...[
+                  const SizedBox(height: 12),
+                  if (appearance.knottedRopes)
+                    const CustomPaint(
+                      key: ValueKey('knot-rope-divider'),
+                      size: Size(double.infinity, 5),
+                      painter: KnotDividerPainter(),
+                    )
+                  else
+                    Divider(height: 1, color: Theme.of(context).dividerColor),
+                  const SizedBox(height: 12),
+                ],
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
@@ -7623,91 +7653,84 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
                       );
                       _maybeRecenterForBoard(boardSize);
 
-                      return AppThemeSurface(
-                        board: true,
-                        child: Stack(
-                          children: [
-                            CustomPaint(
-                              size: boardSize,
-                              painter: GraphPainter(
-                                nodes: _current.nodes,
-                                edges: _current.edges,
-                                intersectingEdges: crossingEdges,
-                                appearance: AppThemeTokens.of(context),
-                              ),
+                      final board = Stack(
+                        children: [
+                          CustomPaint(
+                            size: boardSize,
+                            painter: GraphPainter(
+                              nodes: _current.nodes,
+                              edges: _current.edges,
+                              intersectingEdges: crossingEdges,
+                              appearance: AppThemeTokens.of(context),
+                              drawNodes: true,
+                              nodeRadius: 10,
                             ),
-                            ...List.generate(_current.nodes.length, (index) {
-                              final position = _current.nodes[index];
-                              return Positioned(
-                                left: position.dx - 10,
-                                top: position.dy - 10,
-                                child: GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onPanStart: (details) =>
-                                      _onPanStart(index, details),
-                                  onPanUpdate: (details) =>
-                                      _onPanUpdate(index, details, boardSize),
-                                  onPanEnd: (_) {
-                                    _onPanEnd(index);
-                                  },
+                          ),
+                          ...List.generate(_current.nodes.length, (index) {
+                            final position = _current.nodes[index];
+                            return Positioned(
+                              left: position.dx - 10,
+                              top: position.dy - 10,
+                              child: _GraphVertexTarget(
+                                onPanStart: (details) =>
+                                    _onPanStart(index, details),
+                                onPanUpdate: (details) =>
+                                    _onPanUpdate(index, details, boardSize),
+                                onPanEnd: () {
+                                  _onPanEnd(index);
+                                },
+                              ),
+                            );
+                          }),
+                          if (_isTutorialLevel && tutorialText != null)
+                            Positioned(
+                              top: 16,
+                              left: 16,
+                              right: 16,
+                              child: IgnorePointer(
+                                child: Center(
                                   child: Container(
-                                    width: 20,
-                                    height: 20,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: AppThemeTokens.of(context).node,
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 520,
                                     ),
-                                  ),
-                                ),
-                              );
-                            }),
-                            if (_isTutorialLevel && tutorialText != null)
-                              Positioned(
-                                top: 16,
-                                left: 16,
-                                right: 16,
-                                child: IgnorePointer(
-                                  child: Center(
-                                    child: Container(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: 520,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 12,
-                                      ),
-                                      decoration: BoxDecoration(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 12,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .surface
+                                          .withValues(alpha: 0.92),
+                                      border: Border.all(
                                         color: Theme.of(context)
                                             .colorScheme
-                                            .surface
-                                            .withValues(alpha: 0.92),
-                                        border: Border.all(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface
-                                              .withValues(alpha: 0.28),
-                                        ),
+                                            .onSurface
+                                            .withValues(alpha: 0.28),
                                       ),
-                                      child: Text(
-                                        tutorialText,
-                                        textAlign: TextAlign.center,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w600,
-                                              color: Theme.of(
-                                                context,
-                                              ).colorScheme.onSurface,
-                                            ),
-                                      ),
+                                    ),
+                                    child: Text(
+                                      tutorialText,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.onSurface,
+                                          ),
                                     ),
                                   ),
                                 ),
                               ),
-                          ],
-                        ),
+                            ),
+                        ],
                       );
+                      return festive
+                          ? board
+                          : AppThemeSurface(board: true, child: board);
                     },
                   ),
                 ),
@@ -7827,7 +7850,7 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
                   ),
                   const SizedBox(height: 4),
                   Center(
-                    child: _MoveDots(
+                    child: _MoveCounter(
                       totalMoves: totalMoves,
                       movesUsed: movesUsed,
                       color: Theme.of(context).colorScheme.onSurface,
@@ -8051,10 +8074,24 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
     final solidCount = max(0, totalMoves - movesUsed);
     for (var i = 0; i < totalMoves; i++) {
       final center = Offset(x, y);
-      if (i < solidCount) {
-        canvas.drawCircle(center, dotRadius, dotFill);
+      if (appearance.constellation) {
+        ConstellationStarPainter.draw(
+          canvas,
+          center,
+          dotRadius,
+          ConstellationStarPainter.moveColor(
+            appearance.node,
+            spent: i >= solidCount,
+          ),
+        );
+      } else if (appearance.knottedRopes) {
+        drawRoundKnot(canvas, center, dotRadius, spent: i >= solidCount);
+      } else {
+        if (i < solidCount) {
+          canvas.drawCircle(center, dotRadius, dotFill);
+        }
+        canvas.drawCircle(center, dotRadius, dotStroke);
       }
-      canvas.drawCircle(center, dotRadius, dotStroke);
       x += (dotRadius * 2) + dotGap;
     }
 
@@ -8084,7 +8121,26 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
         ..strokeWidth = 4
         ..color = appearance.crossingEdge;
       for (final edge in edges) {
-        if (crossingEdges.contains(edge)) {
+        final crossing = crossingEdges.contains(edge);
+        if (appearance.ornamentsAndTinsel) {
+          drawTinsel(
+            canvas,
+            normalized[edge.a],
+            normalized[edge.b],
+            edge.a,
+            edge.b,
+            crossing: crossing,
+            width: 4,
+          );
+        } else if (appearance.knottedRopes) {
+          drawKnotRope(
+            canvas,
+            normalized[edge.a],
+            normalized[edge.b],
+            crossing: crossing,
+            width: 7,
+          );
+        } else if (crossing && !appearance.constellation) {
           _drawDottedLine(
             canvas,
             normalized[edge.a],
@@ -8094,12 +8150,15 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
             10,
           );
         } else {
-          canvas.drawLine(normalized[edge.a], normalized[edge.b], edgePaint);
+          canvas.drawLine(
+            normalized[edge.a],
+            normalized[edge.b],
+            crossing ? crossingEdgePaint : edgePaint,
+          );
         }
       }
-      final nodePaint = Paint()..color = appearance.node;
-      for (final node in normalized) {
-        canvas.drawCircle(node, 12, nodePaint);
+      for (final (index, node) in normalized.indexed) {
+        _drawGraphNode(canvas, node, 12, appearance, index);
       }
     }
 
@@ -8137,6 +8196,41 @@ class _PlanarityGamePageState extends State<PlanarityGamePage> {
   }
 }
 
+Offset _clampGraphVertex(Offset point, Size size) {
+  final xInset = min(20.0, size.width / 2);
+  final yInset = min(20.0, size.height / 2);
+  return Offset(
+    point.dx.clamp(xInset, size.width - xInset),
+    point.dy.clamp(yInset, size.height - yInset),
+  );
+}
+
+class _GraphVertexTarget extends StatelessWidget {
+  const _GraphVertexTarget({
+    required this.onPanUpdate,
+    this.onPanStart,
+    this.onPanEnd,
+  });
+
+  final GestureDragUpdateCallback onPanUpdate;
+  final GestureDragStartCallback? onPanStart;
+  final VoidCallback? onPanEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final GestureDragEndCallback? end = onPanEnd == null
+        ? null
+        : (_) => onPanEnd!();
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onPanStart: onPanStart,
+      onPanUpdate: onPanUpdate,
+      onPanEnd: end,
+      child: const SizedBox(width: 20, height: 20),
+    );
+  }
+}
+
 class GraphPainter extends CustomPainter {
   GraphPainter({
     required this.nodes,
@@ -8144,6 +8238,8 @@ class GraphPainter extends CustomPainter {
     required this.intersectingEdges,
     required this.appearance,
     this.drawNodes = false,
+    this.nodeRadius = 5.2,
+    this.ropeWidth = 3.6,
   });
 
   final List<Offset> nodes;
@@ -8151,6 +8247,8 @@ class GraphPainter extends CustomPainter {
   final Set<Edge> intersectingEdges;
   final AppThemeTokens appearance;
   final bool drawNodes;
+  final double nodeRadius;
+  final double ropeWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -8166,17 +8264,21 @@ class GraphPainter extends CustomPainter {
     for (final edge in edges) {
       final p1 = nodes[edge.a];
       final p2 = nodes[edge.b];
-      if (intersectingEdges.contains(edge)) {
+      final crossing = intersectingEdges.contains(edge);
+      if (appearance.ornamentsAndTinsel) {
+        drawTinsel(canvas, p1, p2, edge.a, edge.b, crossing: crossing);
+      } else if (appearance.knottedRopes) {
+        drawKnotRope(canvas, p1, p2, crossing: crossing, width: ropeWidth);
+      } else if (crossing && !appearance.constellation) {
         _drawDottedLine(canvas, p1, p2, intersectingEdgePaint, 8, 6);
       } else {
-        canvas.drawLine(p1, p2, edgePaint);
+        canvas.drawLine(p1, p2, crossing ? intersectingEdgePaint : edgePaint);
       }
     }
 
     if (drawNodes) {
-      final nodePaint = Paint()..color = appearance.node;
-      for (final node in nodes) {
-        canvas.drawCircle(node, 5.2, nodePaint);
+      for (final (index, node) in nodes.indexed) {
+        _drawGraphNode(canvas, node, nodeRadius, appearance, index);
       }
     }
   }
@@ -8187,24 +8289,85 @@ class GraphPainter extends CustomPainter {
         oldDelegate.edges != edges ||
         oldDelegate.intersectingEdges != intersectingEdges ||
         oldDelegate.appearance != appearance ||
-        oldDelegate.drawNodes != drawNodes;
+        oldDelegate.drawNodes != drawNodes ||
+        oldDelegate.nodeRadius != nodeRadius ||
+        oldDelegate.ropeWidth != ropeWidth;
   }
 }
 
-class _MoveDots extends StatelessWidget {
-  const _MoveDots({
+void _drawGraphNode(
+  Canvas canvas,
+  Offset center,
+  double radius,
+  AppThemeTokens appearance,
+  int index,
+) {
+  if (appearance.ornamentsAndTinsel) {
+    drawOrnament(canvas, center, radius, index);
+    return;
+  }
+  if (appearance.constellation) {
+    ConstellationStarPainter.draw(canvas, center, radius, appearance.node);
+    return;
+  }
+  if (appearance.knottedRopes) {
+    drawRoundKnot(canvas, center, radius);
+    return;
+  }
+  final paint = Paint()..color = appearance.node;
+  final background = appearance.hatchedNodeBackground;
+  if (background == null) {
+    canvas.drawCircle(center, radius, paint);
+    return;
+  }
+
+  final bounds = Rect.fromCircle(center: center, radius: radius);
+  canvas.drawCircle(center, radius, Paint()..color = background);
+  canvas.save();
+  canvas.clipPath(Path()..addOval(bounds.deflate(0.5)));
+  final spacing = radius * 0.46;
+  paint.strokeWidth = radius * 0.085;
+  for (var i = -4; i <= 4; i++) {
+    final shift = i * spacing;
+    canvas.drawLine(
+      Offset(bounds.left + shift, bounds.bottom),
+      Offset(bounds.right + shift, bounds.top),
+      paint,
+    );
+  }
+  canvas.restore();
+  paint
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = radius * 0.14;
+  canvas.drawCircle(center, radius - paint.strokeWidth / 2, paint);
+}
+
+class _MoveCounter extends StatelessWidget {
+  const _MoveCounter({
     required this.totalMoves,
     required this.movesUsed,
     required this.color,
+    this.animate = false,
   });
 
   final int totalMoves;
   final int movesUsed;
   final Color color;
+  final bool animate;
 
   @override
   Widget build(BuildContext context) {
     final solidCount = max(0, totalMoves - movesUsed);
+    final theme = Theme.of(context);
+    final appearance = AppThemeTokens.fromTheme(theme);
+    if (appearance.ornamentsAndTinsel) {
+      return ChristmasMoveCounter(
+        totalMoves: totalMoves,
+        remaining: solidCount,
+        animate: animate,
+      );
+    }
+    final checkboxMoves = appearance.checkboxMoves;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -8212,15 +8375,42 @@ class _MoveDots extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: List.generate(totalMoves, (index) {
           final isHollow = index >= solidCount;
+          if (appearance.knottedRopes) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: CustomPaint(
+                key: ValueKey('knot-move-$index'),
+                size: const Size.square(14),
+                painter: KnotMovePainter(spent: isHollow),
+              ),
+            );
+          }
+          if (appearance.constellation) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: CustomPaint(
+                size: const Size.square(12),
+                painter: ConstellationStarPainter(
+                  ConstellationStarPainter.moveColor(
+                    appearance.node,
+                    spent: isHollow,
+                  ),
+                ),
+              ),
+            );
+          }
           return Container(
-            width: 8,
-            height: 8,
+            width: checkboxMoves ? 12 : 8,
+            height: checkboxMoves ? 12 : 8,
             margin: const EdgeInsets.symmetric(horizontal: 2),
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
+              shape: checkboxMoves ? BoxShape.rectangle : BoxShape.circle,
               color: isHollow ? Colors.transparent : color,
               border: Border.all(color: color, width: 1.2),
             ),
+            child: checkboxMoves && !isHollow
+                ? Icon(Icons.check, size: 9, color: theme.colorScheme.surface)
+                : null,
           );
         }),
       ),
@@ -8420,9 +8610,6 @@ class _AnimatedHomeIconState extends State<_AnimatedHomeIcon>
   @override
   Widget build(BuildContext context) {
     final appearance = AppThemeTokens.of(context);
-    final edgeColor = appearance.heroEdge;
-    final nodeColor = appearance.heroNode;
-    final glowColor = appearance.glow;
 
     return GestureDetector(
       onTap: _scramble,
@@ -8450,9 +8637,7 @@ class _AnimatedHomeIconState extends State<_AnimatedHomeIcon>
               painter: _HomeIconPainter(
                 nodes: animatedNodes,
                 edges: _edges,
-                edgeColor: edgeColor,
-                nodeColor: nodeColor,
-                glowColor: glowColor,
+                appearance: appearance,
               ),
             );
           },
@@ -8481,16 +8666,12 @@ class _HomeIconPainter extends CustomPainter {
   const _HomeIconPainter({
     required this.nodes,
     required this.edges,
-    required this.edgeColor,
-    required this.nodeColor,
-    required this.glowColor,
+    required this.appearance,
   });
 
   final List<Offset> nodes;
   final List<Edge> edges;
-  final Color edgeColor;
-  final Color nodeColor;
-  final Color glowColor;
+  final AppThemeTokens appearance;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -8498,21 +8679,64 @@ class _HomeIconPainter extends CustomPainter {
         .map((n) => Offset(n.dx * size.width, n.dy * size.height))
         .toList(growable: false);
 
+    if (appearance.knottedRopes) {
+      GraphPainter(
+        nodes: pxNodes,
+        edges: edges,
+        intersectingEdges: _findIntersectingEdges(pxNodes, edges),
+        appearance: appearance,
+        drawNodes: true,
+        nodeRadius: 8.5,
+      ).paint(canvas, size);
+      return;
+    }
+    if (appearance.ornamentsAndTinsel) {
+      final crossingEdges = _findIntersectingEdges(pxNodes, edges);
+      for (final edge in edges) {
+        drawTinsel(
+          canvas,
+          pxNodes[edge.a],
+          pxNodes[edge.b],
+          edge.a,
+          edge.b,
+          crossing: crossingEdges.contains(edge),
+          width: 2.5,
+        );
+      }
+      for (final (index, node) in pxNodes.indexed) {
+        drawOrnament(canvas, node, 8.5, index);
+      }
+      return;
+    }
+
     final edgePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round
-      ..color = edgeColor;
+      ..color = appearance.heroEdge;
+    final crossings = appearance.constellation
+        ? _findIntersectingEdges(pxNodes, edges)
+        : const <Edge>{};
     for (final edge in edges) {
+      edgePaint.color = crossings.contains(edge)
+          ? appearance.crossingEdge
+          : appearance.heroEdge;
       canvas.drawLine(pxNodes[edge.a], pxNodes[edge.b], edgePaint);
     }
 
-    final glowPaint = Paint()..color = glowColor;
+    if (appearance.constellation) {
+      for (final node in pxNodes) {
+        ConstellationStarPainter.draw(canvas, node, 8.5, appearance.heroNode);
+      }
+      return;
+    }
+
+    final glowPaint = Paint()..color = appearance.glow;
     for (final p in pxNodes) {
       canvas.drawCircle(p, 12, glowPaint);
     }
 
-    final nodePaint = Paint()..color = nodeColor;
+    final nodePaint = Paint()..color = appearance.heroNode;
     for (final p in pxNodes) {
       canvas.drawCircle(p, 6.8, nodePaint);
     }
@@ -8522,9 +8746,7 @@ class _HomeIconPainter extends CustomPainter {
   bool shouldRepaint(covariant _HomeIconPainter oldDelegate) {
     return oldDelegate.nodes != nodes ||
         oldDelegate.edges != edges ||
-        oldDelegate.edgeColor != edgeColor ||
-        oldDelegate.nodeColor != nodeColor ||
-        oldDelegate.glowColor != glowColor;
+        oldDelegate.appearance != appearance;
   }
 }
 
@@ -8821,10 +9043,13 @@ class DailyLevelResult {
   }
 }
 
-class AchievementList extends StatelessWidget {
+class AchievementList extends StatefulWidget {
   const AchievementList({super.key, required this.unlockedIds});
 
   final Set<String> unlockedIds;
+
+  @override
+  State<AchievementList> createState() => _AchievementListState();
 
   static const ids = <String>[
     'first_step',
@@ -8841,6 +9066,10 @@ class AchievementList extends StatelessWidget {
     'redemption',
     'perfected',
   ];
+}
+
+class _AchievementListState extends State<AchievementList> {
+  String? _expanded;
 
   String _title(AppLocalizations l10n, String id) => switch (id) {
     'first_step' => l10n.achievementFirstStepTitle,
@@ -8878,48 +9107,114 @@ class AchievementList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: ids
-          .map((id) {
-            final unlocked = unlockedIds.contains(id);
-            final color = theme.colorScheme.onSurface.withOpacity(
-              unlocked ? 1 : 0.38,
-            );
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: color.withOpacity(unlocked ? 0.3 : 0.16),
-                ),
+    final expanded = _expanded;
+    return SingleChildScrollView(
+      child: ActionTileGrid(
+        expandedDescription: expanded == null
+            ? null
+            : _description(l10n, expanded),
+        tiles: [
+          for (final id in AchievementList.ids)
+            TileAction(
+              id: 'achievement-$id',
+              label: _title(l10n, id),
+              icon: _AchievementGraph(id),
+              muted: !widget.unlockedIds.contains(id),
+              expanded: expanded == id,
+              onPressed: () => setState(() {
+                _expanded = expanded == id ? null : id;
+              }),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AchievementGraph extends StatelessWidget {
+  const _AchievementGraph(this.id);
+
+  final String id;
+  static const _replayEdges = [
+    Edge(0, 1),
+    Edge(1, 2),
+    Edge(2, 3),
+    Edge(3, 0),
+    Edge(0, 2),
+  ];
+  static const _motifs = <String, (List<Offset>, List<Edge>)>{
+    'first_step': ([Offset(.50, .25), Offset(.50, .70)], [Edge(0, 1)]),
+    'efficient': (
+      [Offset(.18, .74), Offset(.50, .23), Offset(.82, .74)],
+      [Edge(0, 1), Edge(1, 2)],
+    ),
+    'precise': (
+      [Offset(.50, .18), Offset(.18, .50), Offset(.82, .50), Offset(.50, .82)],
+      [Edge(0, 1), Edge(0, 2), Edge(0, 3), Edge(1, 3), Edge(2, 3)],
+    ),
+    'optimal': (
+      [Offset(.50, .16), Offset(.81, .73), Offset(.19, .73), Offset(.50, .53)],
+      [Edge(0, 1), Edge(1, 2), Edge(2, 0), Edge(0, 3), Edge(1, 3), Edge(2, 3)],
+    ),
+    'close_call': (
+      [Offset(.17, .27), Offset(.83, .27), Offset(.47, .75), Offset(.53, .27)],
+      [Edge(0, 2), Edge(1, 2), Edge(2, 3)],
+    ),
+    // The replay milestones show the same graph in different arrangements.
+    'second_attempt': (
+      [Offset(.20, .20), Offset(.80, .20), Offset(.20, .80), Offset(.80, .80)],
+      _replayEdges,
+    ),
+    'improvement': (
+      [Offset(.20, .20), Offset(.80, .20), Offset(.68, .72), Offset(.21, .64)],
+      _replayEdges,
+    ),
+    'redemption': (
+      [Offset(.50, .18), Offset(.83, .50), Offset(.50, .82), Offset(.17, .50)],
+      _replayEdges,
+    ),
+    'perfected': (
+      [Offset(.20, .20), Offset(.80, .20), Offset(.80, .80), Offset(.20, .80)],
+      _replayEdges,
+    ),
+    'planarity': (_appIconNodes, _appIconEdges),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final count = switch (id) {
+      'practice' => 3,
+      'persistence' => 4,
+      _ => 5,
+    };
+    final (nodes, edges) =
+        _motifs[id] ??
+        (
+          [
+            for (var i = 0; i < count; i++)
+              Offset(
+                .5 + .34 * sin(i * 2 * pi / count),
+                .5 - .34 * cos(i * 2 * pi / count),
               ),
-              child: ExpansionTile(
-                tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-                childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                iconColor: color,
-                collapsedIconColor: color,
-                title: Text(
-                  _title(l10n, id),
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      _description(l10n, id),
-                      style: theme.textTheme.bodyMedium?.copyWith(color: color),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          })
-          .toList(growable: false),
+          ],
+          [
+            for (var i = 0; i < count; i++) Edge(i, (i + 1) % count),
+            if (id == 'dedication') const Edge(0, 2),
+          ],
+        );
+    final size = IconTheme.of(context).size ?? 40;
+    final points = [for (final node in nodes) node * size];
+    return CustomPaint(
+      size: Size.square(size),
+      painter: GraphPainter(
+        nodes: points,
+        edges: edges,
+        intersectingEdges: _findIntersectingEdges(points, edges),
+        appearance: AppThemeTokens.of(context),
+        drawNodes: true,
+        nodeRadius: size * .055,
+      ),
     );
   }
 }
@@ -9162,6 +9457,23 @@ Rect? _sharePositionOriginForContext(BuildContext context) {
   return origin & size;
 }
 
+const _appIconNodes = [
+  Offset(.500, .189),
+  Offset(.797, .404),
+  Offset(.684, .754),
+  Offset(.316, .754),
+  Offset(.203, .404),
+];
+const _appIconEdges = [
+  Edge(0, 1),
+  Edge(1, 2),
+  Edge(2, 3),
+  Edge(3, 4),
+  Edge(4, 0),
+  Edge(0, 2),
+  Edge(1, 3),
+];
+
 void _drawShareBrandIcon(Canvas canvas, Rect rect, ThemeData theme) {
   final appearance = AppThemeTokens.fromTheme(theme);
   final bgPaint = Paint()..color = theme.colorScheme.surface;
@@ -9178,25 +9490,64 @@ void _drawShareBrandIcon(Canvas canvas, Rect rect, ThemeData theme) {
     bgPaint,
   );
 
-  final nodes = <Offset>[
-    Offset(rect.left + rect.width * 0.500, rect.top + rect.height * 0.189),
-    Offset(rect.left + rect.width * 0.797, rect.top + rect.height * 0.404),
-    Offset(rect.left + rect.width * 0.684, rect.top + rect.height * 0.754),
-    Offset(rect.left + rect.width * 0.316, rect.top + rect.height * 0.754),
-    Offset(rect.left + rect.width * 0.203, rect.top + rect.height * 0.404),
+  final nodes = [
+    for (final point in _appIconNodes)
+      Offset(
+        rect.left + rect.width * point.dx,
+        rect.top + rect.height * point.dy,
+      ),
   ];
-  const edges = <Edge>[
-    Edge(0, 1),
-    Edge(1, 2),
-    Edge(2, 3),
-    Edge(3, 4),
-    Edge(4, 0),
-    Edge(0, 2),
-    Edge(1, 3),
-  ];
+  const edges = _appIconEdges;
 
+  if (appearance.knottedRopes) {
+    GraphPainter(
+      nodes: nodes,
+      edges: edges,
+      intersectingEdges: _findIntersectingEdges(nodes, edges),
+      appearance: appearance,
+      drawNodes: true,
+      nodeRadius: rect.width * .073,
+      ropeWidth: rect.width * .028,
+    ).paint(canvas, rect.size);
+    return;
+  }
+  if (appearance.ornamentsAndTinsel) {
+    final crossings = _findIntersectingEdges(nodes, edges);
+    for (final edge in edges) {
+      drawTinsel(
+        canvas,
+        nodes[edge.a],
+        nodes[edge.b],
+        edge.a,
+        edge.b,
+        crossing: crossings.contains(edge),
+        width: rect.width * .018,
+      );
+    }
+    for (final (index, node) in nodes.indexed) {
+      drawOrnament(canvas, node, rect.width * .066, index);
+    }
+    return;
+  }
+  final crossings = appearance.constellation
+      ? _findIntersectingEdges(nodes, edges)
+      : const <Edge>{};
   for (final edge in edges) {
+    edgePaint.color = crossings.contains(edge)
+        ? appearance.crossingEdge
+        : appearance.heroEdge;
     canvas.drawLine(nodes[edge.a], nodes[edge.b], edgePaint);
+  }
+  if (appearance.constellation) {
+    for (final node in nodes) {
+      ConstellationStarPainter.draw(
+        canvas,
+        node,
+        rect.width * .066,
+        appearance.heroNode,
+      );
+    }
+    return;
   }
   for (final node in nodes) {
     canvas.drawCircle(node, rect.width * 0.084, glowPaint);

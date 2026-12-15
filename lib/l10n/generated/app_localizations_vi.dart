@@ -12,6 +12,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get themes => 'giao diện';
 
   @override
+  String get shopThemes => 'cửa hàng chủ đề';
+
+  @override
   String get themeDynamic => 'tự động';
 
   @override
@@ -19,6 +22,116 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get themeDark => 'tối';
+
+  @override
+  String get themeBlueprint => 'bản vẽ kỹ thuật';
+
+  @override
+  String get plusUpgrade => 'nâng cấp lên planarity+';
+
+  @override
+  String get plusStatus => 'trạng thái';
+
+  @override
+  String get plusActive => 'đang hoạt động';
+
+  @override
+  String get plusTitle => 'planarity+';
+
+  @override
+  String get plusInactive => 'không hoạt động';
+
+  @override
+  String get plusCancel => 'hủy planarity+';
+
+  @override
+  String plusRenewsOn(String date) {
+    return 'gia hạn vào $date';
+  }
+
+  @override
+  String plusAccessEndsOn(String date) {
+    return 'quyền truy cập kết thúc vào $date';
+  }
+
+  @override
+  String get plusBillingIssue =>
+      'kiểm tra thông tin thanh toán của bạn trong app store';
+
+  @override
+  String get plusBillingDetails => 'xem thông tin thanh toán trong app store';
+
+  @override
+  String get plusManage => 'quản lý gói đăng ký';
+
+  @override
+  String get plusAppStore => 'app store';
+
+  @override
+  String get plusIncluded => 'đi kèm với planarity+';
+
+  @override
+  String get plusAdFree => 'chơi không quảng cáo';
+
+  @override
+  String get plusBrowseThemes => 'xem tất cả giao diện đi kèm';
+
+  @override
+  String get plusAfterCancel => 'nếu bạn hủy';
+
+  @override
+  String get plusAfterCancelDescription =>
+      'quyền lợi thường kéo dài đến hết kỳ đăng ký hiện tại. sau đó bạn sẽ không dùng được các giao diện chỉ mở khóa qua planarity+. các giao diện đã mua riêng vẫn thuộc về bạn.';
+
+  @override
+  String get plusStoreUnavailable => 'đăng ký planarity+ trong ứng dụng ios';
+
+  @override
+  String get plusManagementUnavailable =>
+      'không thể mở phần cài đặt gói đăng ký';
+
+  @override
+  String get purchaseRestore => 'khôi phục giao dịch mua';
+
+  @override
+  String get purchaseRestored => 'đã khôi phục giao dịch mua';
+
+  @override
+  String get purchaseNothingToRestore =>
+      'tài khoản này không có giao dịch mua để khôi phục';
+
+  @override
+  String get purchaseRestoreFailed =>
+      'không thể khôi phục giao dịch mua. hãy thử lại.';
+
+  @override
+  String get purchaseUnavailable => 'hiện không thể mua hàng.';
+
+  @override
+  String get blueprintBuy => 'mua chủ đề';
+
+  @override
+  String get blueprintOwned => 'đã mua';
+
+  @override
+  String get blueprintIncluded => 'có trong planarity+';
+
+  @override
+  String get blueprintPurchaseOnIos => 'có thể mua trên iOS';
+
+  @override
+  String get themeChristmasTree => 'cây thông giáng sinh';
+
+  @override
+  String get themeConstellation => 'chòm sao';
+
+  @override
+  String get themeKnot => 'nút thắt';
+
+  @override
+  String remainingMovesSemantics(int count) {
+    return 'số lượt còn lại: $count';
+  }
 
   @override
   String get selectedTheme => 'giao diện đã chọn';
@@ -294,6 +407,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pressAgainToDelete => 'nhấn lại để xóa';
+
+  @override
+  String get profileTileOrder => 'friends themes plus account achievements';
 
   @override
   String get profile => 'hồ sơ';

@@ -12,6 +12,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get themes => 'темы';
 
   @override
+  String get shopThemes => 'магазин тем';
+
+  @override
   String get themeDynamic => 'автоматическая';
 
   @override
@@ -19,6 +22,116 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get themeDark => 'тёмная';
+
+  @override
+  String get themeBlueprint => 'чертёж';
+
+  @override
+  String get plusUpgrade => 'перейти на planarity+';
+
+  @override
+  String get plusStatus => 'статус';
+
+  @override
+  String get plusActive => 'активна';
+
+  @override
+  String get plusTitle => 'planarity+';
+
+  @override
+  String get plusInactive => 'неактивна';
+
+  @override
+  String get plusCancel => 'отменить подписку planarity+';
+
+  @override
+  String plusRenewsOn(String date) {
+    return 'подписка продлится $date';
+  }
+
+  @override
+  String plusAccessEndsOn(String date) {
+    return 'доступ закончится $date';
+  }
+
+  @override
+  String get plusBillingIssue => 'проверьте платёжные данные в app store';
+
+  @override
+  String get plusBillingDetails => 'платёжные данные доступны в app store';
+
+  @override
+  String get plusManage => 'управление подпиской';
+
+  @override
+  String get plusAppStore => 'app store';
+
+  @override
+  String get plusIncluded => 'входит в planarity+';
+
+  @override
+  String get plusAdFree => 'игра без рекламы';
+
+  @override
+  String get plusBrowseThemes => 'посмотреть все включённые темы';
+
+  @override
+  String get plusAfterCancel => 'если отменить подписку';
+
+  @override
+  String get plusAfterCancelDescription =>
+      'преимущества обычно сохраняются до конца текущего периода подписки. затем темы, доступные только с planarity+, станут недоступны. темы, купленные отдельно, останутся у вас.';
+
+  @override
+  String get plusStoreUnavailable =>
+      'оформи подписку planarity+ в приложении для ios';
+
+  @override
+  String get plusManagementUnavailable =>
+      'не удалось открыть настройки подписки';
+
+  @override
+  String get purchaseRestore => 'восстановить покупки';
+
+  @override
+  String get purchaseRestored => 'покупки восстановлены';
+
+  @override
+  String get purchaseNothingToRestore =>
+      'нет покупок для восстановления в этом аккаунте';
+
+  @override
+  String get purchaseRestoreFailed =>
+      'не удалось восстановить покупки. попробуйте ещё раз.';
+
+  @override
+  String get purchaseUnavailable => 'покупки сейчас недоступны.';
+
+  @override
+  String get blueprintBuy => 'купить тему';
+
+  @override
+  String get blueprintOwned => 'куплено';
+
+  @override
+  String get blueprintIncluded => 'входит в planarity+';
+
+  @override
+  String get blueprintPurchaseOnIos => 'можно купить на iOS';
+
+  @override
+  String get themeChristmasTree => 'рождественская ёлка';
+
+  @override
+  String get themeConstellation => 'созвездие';
+
+  @override
+  String get themeKnot => 'узел';
+
+  @override
+  String remainingMovesSemantics(int count) {
+    return 'осталось ходов: $count';
+  }
 
   @override
   String get selectedTheme => 'выбранная тема';
@@ -297,6 +410,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pressAgainToDelete => 'нажмите еще раз, чтобы удалить';
+
+  @override
+  String get profileTileOrder => 'account achievements friends themes plus';
 
   @override
   String get profile => 'профиль';

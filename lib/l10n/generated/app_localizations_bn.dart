@@ -12,6 +12,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get themes => 'থিম';
 
   @override
+  String get shopThemes => 'থিমের দোকান';
+
+  @override
   String get themeDynamic => 'স্বয়ংক্রিয়';
 
   @override
@@ -19,6 +22,114 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get themeDark => 'গাঢ়';
+
+  @override
+  String get themeBlueprint => 'নীলনকশা';
+
+  @override
+  String get plusUpgrade => 'planarity+-এ আপগ্রেড করুন';
+
+  @override
+  String get plusStatus => 'স্থিতি';
+
+  @override
+  String get plusActive => 'সক্রিয়';
+
+  @override
+  String get plusTitle => 'planarity+';
+
+  @override
+  String get plusInactive => 'নিষ্ক্রিয়';
+
+  @override
+  String get plusCancel => 'planarity+ বাতিল করুন';
+
+  @override
+  String plusRenewsOn(String date) {
+    return '$date তারিখে নবায়ন হবে';
+  }
+
+  @override
+  String plusAccessEndsOn(String date) {
+    return '$date তারিখে অ্যাক্সেস শেষ হবে';
+  }
+
+  @override
+  String get plusBillingIssue => 'অ্যাপ স্টোরে আপনার বিলিং তথ্য যাচাই করুন';
+
+  @override
+  String get plusBillingDetails => 'বিলিং তথ্য অ্যাপ স্টোরে দেখুন';
+
+  @override
+  String get plusManage => 'সাবস্ক্রিপশন পরিচালনা করুন';
+
+  @override
+  String get plusAppStore => 'অ্যাপ স্টোর';
+
+  @override
+  String get plusIncluded => 'planarity+ এ যা আছে';
+
+  @override
+  String get plusAdFree => 'বিজ্ঞাপন ছাড়া খেলা';
+
+  @override
+  String get plusBrowseThemes => 'অন্তর্ভুক্ত সব থিম দেখুন';
+
+  @override
+  String get plusAfterCancel => 'বাতিল করলে';
+
+  @override
+  String get plusAfterCancelDescription =>
+      'সুবিধাগুলো সাধারণত বর্তমান সাবস্ক্রিপশনের মেয়াদ শেষ হওয়া পর্যন্ত থাকে। এরপর শুধু planarity+ দিয়ে পাওয়া থিমগুলো আর ব্যবহার করা যাবে না। আলাদাভাবে কেনা থিমগুলো আপনারই থাকবে।';
+
+  @override
+  String get plusStoreUnavailable => 'ios অ্যাপে planarity+ সাবস্ক্রাইব করুন';
+
+  @override
+  String get plusManagementUnavailable => 'সাবস্ক্রিপশনের সেটিংস খোলা যায়নি';
+
+  @override
+  String get purchaseRestore => 'কেনাকাটা পুনরুদ্ধার করুন';
+
+  @override
+  String get purchaseRestored => 'কেনাকাটা পুনরুদ্ধার করা হয়েছে';
+
+  @override
+  String get purchaseNothingToRestore =>
+      'এই অ্যাকাউন্টে পুনরুদ্ধার করার মতো কোনো কেনাকাটা নেই';
+
+  @override
+  String get purchaseRestoreFailed =>
+      'কেনাকাটা পুনরুদ্ধার করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get purchaseUnavailable => 'এখন কেনাকাটা করা যাচ্ছে না।';
+
+  @override
+  String get blueprintBuy => 'থিমটি কিনুন';
+
+  @override
+  String get blueprintOwned => 'কেনা হয়েছে';
+
+  @override
+  String get blueprintIncluded => 'planarity+-এ অন্তর্ভুক্ত';
+
+  @override
+  String get blueprintPurchaseOnIos => 'iOS-এ কেনা যায়';
+
+  @override
+  String get themeChristmasTree => 'ক্রিসমাস ট্রি';
+
+  @override
+  String get themeConstellation => 'নক্ষত্রমণ্ডল';
+
+  @override
+  String get themeKnot => 'গিঁট';
+
+  @override
+  String remainingMovesSemantics(int count) {
+    return 'বাকি চাল: $count';
+  }
 
   @override
   String get selectedTheme => 'নির্বাচিত থিম';
@@ -291,6 +402,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pressAgainToDelete => 'মুছে ফেলার জন্য আবার টিপুন';
+
+  @override
+  String get profileTileOrder => 'achievements account themes friends plus';
 
   @override
   String get profile => 'প্রোফাইল';

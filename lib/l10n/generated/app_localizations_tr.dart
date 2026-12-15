@@ -12,6 +12,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get themes => 'temalar';
 
   @override
+  String get shopThemes => 'tema mağazası';
+
+  @override
   String get themeDynamic => 'dinamik';
 
   @override
@@ -19,6 +22,115 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get themeDark => 'koyu';
+
+  @override
+  String get themeBlueprint => 'teknik çizim';
+
+  @override
+  String get plusUpgrade => 'planarity+’a yükselt';
+
+  @override
+  String get plusStatus => 'durum';
+
+  @override
+  String get plusActive => 'etkin';
+
+  @override
+  String get plusTitle => 'planarity+';
+
+  @override
+  String get plusInactive => 'etkin değil';
+
+  @override
+  String get plusCancel => 'planarity+ aboneliğini iptal et';
+
+  @override
+  String plusRenewsOn(String date) {
+    return '$date tarihinde yenilenir';
+  }
+
+  @override
+  String plusAccessEndsOn(String date) {
+    return 'erişim $date tarihinde sona erer';
+  }
+
+  @override
+  String get plusBillingIssue => 'ödeme bilgilerini app store’da kontrol et';
+
+  @override
+  String get plusBillingDetails =>
+      'ödeme bilgilerini app store’da görebilirsin';
+
+  @override
+  String get plusManage => 'aboneliği yönet';
+
+  @override
+  String get plusAppStore => 'app store';
+
+  @override
+  String get plusIncluded => 'planarity+ ile gelenler';
+
+  @override
+  String get plusAdFree => 'reklamsız oyun';
+
+  @override
+  String get plusBrowseThemes => 'dahil olan tüm temalara göz at';
+
+  @override
+  String get plusAfterCancel => 'iptal edersen';
+
+  @override
+  String get plusAfterCancelDescription =>
+      'avantajlar genellikle mevcut abonelik dönemi bitene kadar devam eder. daha sonra yalnızca planarity+ ile açılan temaları kullanamazsın. ayrı satın aldığın temalar senin kalır.';
+
+  @override
+  String get plusStoreUnavailable => 'ios uygulamasından planarity+ abonesi ol';
+
+  @override
+  String get plusManagementUnavailable => 'abonelik ayarları açılamadı';
+
+  @override
+  String get purchaseRestore => 'satın alımları geri yükle';
+
+  @override
+  String get purchaseRestored => 'satın alımlar geri yüklendi';
+
+  @override
+  String get purchaseNothingToRestore =>
+      'bu hesapta geri yüklenecek satın alım yok';
+
+  @override
+  String get purchaseRestoreFailed =>
+      'satın alımlar geri yüklenemedi. tekrar dene.';
+
+  @override
+  String get purchaseUnavailable => 'şu anda satın alma yapılamıyor.';
+
+  @override
+  String get blueprintBuy => 'temayı satın al';
+
+  @override
+  String get blueprintOwned => 'satın alındı';
+
+  @override
+  String get blueprintIncluded => 'planarity+’a dahil';
+
+  @override
+  String get blueprintPurchaseOnIos => 'iOS’te satın alınabilir';
+
+  @override
+  String get themeChristmasTree => 'noel ağacı';
+
+  @override
+  String get themeConstellation => 'takımyıldız';
+
+  @override
+  String get themeKnot => 'düğüm';
+
+  @override
+  String remainingMovesSemantics(int count) {
+    return 'kalan hamle: $count';
+  }
 
   @override
   String get selectedTheme => 'seçili tema';
@@ -296,6 +408,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pressAgainToDelete => 'silmek için tekrar basın';
+
+  @override
+  String get profileTileOrder => 'friends achievements account plus themes';
 
   @override
   String get profile => 'profil';

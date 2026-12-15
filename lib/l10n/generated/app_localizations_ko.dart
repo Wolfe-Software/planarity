@@ -12,6 +12,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get themes => '테마';
 
   @override
+  String get shopThemes => '테마 상점';
+
+  @override
   String get themeDynamic => '자동';
 
   @override
@@ -19,6 +22,112 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get themeDark => '다크';
+
+  @override
+  String get themeBlueprint => '청사진';
+
+  @override
+  String get plusUpgrade => 'planarity+로 업그레이드';
+
+  @override
+  String get plusStatus => '상태';
+
+  @override
+  String get plusActive => '이용 중';
+
+  @override
+  String get plusTitle => 'planarity+';
+
+  @override
+  String get plusInactive => '이용 중 아님';
+
+  @override
+  String get plusCancel => 'planarity+ 구독 취소';
+
+  @override
+  String plusRenewsOn(String date) {
+    return '$date 갱신';
+  }
+
+  @override
+  String plusAccessEndsOn(String date) {
+    return '$date 이용 종료';
+  }
+
+  @override
+  String get plusBillingIssue => '앱 스토어에서 결제 정보를 확인하세요';
+
+  @override
+  String get plusBillingDetails => '결제 세부 정보는 앱 스토어에서 확인할 수 있습니다';
+
+  @override
+  String get plusManage => '구독 관리';
+
+  @override
+  String get plusAppStore => '앱 스토어';
+
+  @override
+  String get plusIncluded => 'planarity+에 포함된 혜택';
+
+  @override
+  String get plusAdFree => '광고 없이 플레이';
+
+  @override
+  String get plusBrowseThemes => '포함된 모든 테마 둘러보기';
+
+  @override
+  String get plusAfterCancel => '구독을 취소하면';
+
+  @override
+  String get plusAfterCancelDescription =>
+      '혜택은 보통 현재 구독 기간이 끝날 때까지 계속됩니다. 기간이 끝나면 planarity+로만 잠금 해제한 테마는 사용할 수 없습니다. 별도로 구매한 테마는 계속 사용할 수 있습니다.';
+
+  @override
+  String get plusStoreUnavailable => 'ios 앱에서 planarity+를 구독하세요';
+
+  @override
+  String get plusManagementUnavailable => '구독 설정을 열 수 없습니다';
+
+  @override
+  String get purchaseRestore => '구매 복원';
+
+  @override
+  String get purchaseRestored => '구매가 복원되었습니다';
+
+  @override
+  String get purchaseNothingToRestore => '이 계정에서 복원할 구매 내역이 없습니다';
+
+  @override
+  String get purchaseRestoreFailed => '구매를 복원할 수 없습니다. 다시 시도해 주세요.';
+
+  @override
+  String get purchaseUnavailable => '지금은 구매할 수 없습니다.';
+
+  @override
+  String get blueprintBuy => '테마 구매';
+
+  @override
+  String get blueprintOwned => '구매 완료';
+
+  @override
+  String get blueprintIncluded => 'planarity+에 포함';
+
+  @override
+  String get blueprintPurchaseOnIos => 'iOS에서 구매 가능';
+
+  @override
+  String get themeChristmasTree => '크리스마스 트리';
+
+  @override
+  String get themeConstellation => '별자리';
+
+  @override
+  String get themeKnot => '매듭';
+
+  @override
+  String remainingMovesSemantics(int count) {
+    return '남은 이동 횟수: $count회';
+  }
 
   @override
   String get selectedTheme => '선택된 테마';
@@ -283,6 +392,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pressAgainToDelete => '삭제하려면 다시 누르세요.';
+
+  @override
+  String get profileTileOrder => 'account achievements friends themes plus';
 
   @override
   String get profile => '프로필';

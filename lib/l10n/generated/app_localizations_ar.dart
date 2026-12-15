@@ -12,6 +12,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themes => 'السمات';
 
   @override
+  String get shopThemes => 'متجر السمات';
+
+  @override
   String get themeDynamic => 'تلقائي';
 
   @override
@@ -19,6 +22,113 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get themeDark => 'داكن';
+
+  @override
+  String get themeBlueprint => 'مخطط هندسي';
+
+  @override
+  String get plusUpgrade => 'الترقية إلى planarity+';
+
+  @override
+  String get plusStatus => 'الحالة';
+
+  @override
+  String get plusActive => 'نشط';
+
+  @override
+  String get plusTitle => 'planarity+';
+
+  @override
+  String get plusInactive => 'غير نشط';
+
+  @override
+  String get plusCancel => 'إلغاء اشتراك planarity+';
+
+  @override
+  String plusRenewsOn(String date) {
+    return 'يتجدد الاشتراك في $date';
+  }
+
+  @override
+  String plusAccessEndsOn(String date) {
+    return 'ينتهي الوصول في $date';
+  }
+
+  @override
+  String get plusBillingIssue => 'راجع تفاصيل الدفع في متجر التطبيقات';
+
+  @override
+  String get plusBillingDetails => 'اطّلع على تفاصيل الدفع في متجر التطبيقات';
+
+  @override
+  String get plusManage => 'إدارة الاشتراك';
+
+  @override
+  String get plusAppStore => 'متجر التطبيقات';
+
+  @override
+  String get plusIncluded => 'ما يشمله planarity+';
+
+  @override
+  String get plusAdFree => 'اللعب بلا إعلانات';
+
+  @override
+  String get plusBrowseThemes => 'تصفّح كل السمات المشمولة';
+
+  @override
+  String get plusAfterCancel => 'إذا ألغيت الاشتراك';
+
+  @override
+  String get plusAfterCancelDescription =>
+      'تستمر المزايا عادةً حتى نهاية فترة الاشتراك الحالية. بعدها لن تتوفر السمات التي أتاحها planarity+ فقط. وتبقى لك السمات التي اشتريتها بشكل منفصل.';
+
+  @override
+  String get plusStoreUnavailable => 'اشترك في planarity+ عبر التطبيق على ios';
+
+  @override
+  String get plusManagementUnavailable => 'تعذّر فتح إعدادات الاشتراك';
+
+  @override
+  String get purchaseRestore => 'استعادة المشتريات';
+
+  @override
+  String get purchaseRestored => 'تمت استعادة المشتريات';
+
+  @override
+  String get purchaseNothingToRestore =>
+      'لا توجد مشتريات يمكن استعادتها لهذا الحساب';
+
+  @override
+  String get purchaseRestoreFailed => 'تعذرت استعادة المشتريات. حاول مرة أخرى.';
+
+  @override
+  String get purchaseUnavailable => 'عمليات الشراء غير متاحة الآن.';
+
+  @override
+  String get blueprintBuy => 'شراء السمة';
+
+  @override
+  String get blueprintOwned => 'تم الشراء';
+
+  @override
+  String get blueprintIncluded => 'متاحة مع planarity+';
+
+  @override
+  String get blueprintPurchaseOnIos => 'متاحة للشراء على iOS';
+
+  @override
+  String get themeChristmasTree => 'شجرة عيد الميلاد';
+
+  @override
+  String get themeConstellation => 'كوكبة';
+
+  @override
+  String get themeKnot => 'عقدة';
+
+  @override
+  String remainingMovesSemantics(int count) {
+    return 'الحركات المتبقية: $count';
+  }
 
   @override
   String get selectedTheme => 'السمة المحددة';
@@ -302,6 +412,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pressAgainToDelete => 'اضغط مرة أخرى للحذف';
+
+  @override
+  String get profileTileOrder => 'friends achievements account themes plus';
 
   @override
   String get profile => 'الملف الشخصي';

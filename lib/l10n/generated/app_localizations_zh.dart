@@ -12,6 +12,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themes => '主题';
 
   @override
+  String get shopThemes => '主题商店';
+
+  @override
   String get themeDynamic => '自动';
 
   @override
@@ -19,6 +22,112 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get themeDark => '深色';
+
+  @override
+  String get themeBlueprint => '蓝图';
+
+  @override
+  String get plusUpgrade => '升级到 planarity+';
+
+  @override
+  String get plusStatus => '状态';
+
+  @override
+  String get plusActive => '已启用';
+
+  @override
+  String get plusTitle => 'planarity+';
+
+  @override
+  String get plusInactive => '未启用';
+
+  @override
+  String get plusCancel => '取消 planarity+ 订阅';
+
+  @override
+  String plusRenewsOn(String date) {
+    return '将于 $date 续订';
+  }
+
+  @override
+  String plusAccessEndsOn(String date) {
+    return '使用权限将于 $date 结束';
+  }
+
+  @override
+  String get plusBillingIssue => '请在 app store 中检查付款信息';
+
+  @override
+  String get plusBillingDetails => '在 app store 中查看账单详情';
+
+  @override
+  String get plusManage => '管理订阅';
+
+  @override
+  String get plusAppStore => 'app store';
+
+  @override
+  String get plusIncluded => 'planarity+ 包含的权益';
+
+  @override
+  String get plusAdFree => '无广告畅玩';
+
+  @override
+  String get plusBrowseThemes => '浏览所有包含的主题';
+
+  @override
+  String get plusAfterCancel => '取消订阅后';
+
+  @override
+  String get plusAfterCancelDescription =>
+      '权益通常保留到当前订阅周期结束。之后，仅通过 planarity+ 解锁的主题将无法使用。单独购买的主题仍归你所有。';
+
+  @override
+  String get plusStoreUnavailable => '请在 ios 应用中订阅 planarity+';
+
+  @override
+  String get plusManagementUnavailable => '无法打开订阅设置';
+
+  @override
+  String get purchaseRestore => '恢复购买';
+
+  @override
+  String get purchaseRestored => '购买已恢复';
+
+  @override
+  String get purchaseNothingToRestore => '此账户没有可恢复的购买';
+
+  @override
+  String get purchaseRestoreFailed => '无法恢复购买，请重试。';
+
+  @override
+  String get purchaseUnavailable => '暂时无法购买。';
+
+  @override
+  String get blueprintBuy => '购买主题';
+
+  @override
+  String get blueprintOwned => '已购买';
+
+  @override
+  String get blueprintIncluded => '包含在 planarity+ 中';
+
+  @override
+  String get blueprintPurchaseOnIos => '可在 iOS 上购买';
+
+  @override
+  String get themeChristmasTree => '圣诞树';
+
+  @override
+  String get themeConstellation => '星座';
+
+  @override
+  String get themeKnot => '绳结';
+
+  @override
+  String remainingMovesSemantics(int count) {
+    return '还剩$count步';
+  }
 
   @override
   String get selectedTheme => '已选主题';
@@ -281,6 +390,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pressAgainToDelete => '再次按下以删除';
+
+  @override
+  String get profileTileOrder => 'achievements friends account themes plus';
 
   @override
   String get profile => '个人资料';

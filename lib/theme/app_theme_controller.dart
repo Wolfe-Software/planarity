@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -7,39 +8,73 @@ import 'app_icon_service.dart';
 import 'app_theme.dart';
 
 class AppThemeController extends ChangeNotifier with WidgetsBindingObserver {
-  AppThemeController({AppIconService? iconService})
-    : _icons = iconService ?? AppIconService();
+  AppThemeController({AppIconService? iconService, DateTime Function()? now})
+    : _icons = iconService ?? AppIconService(),
+      _now = now ?? DateTime.now;
   static const preferenceKey = 'selected_theme';
+  static const _devAllThemes = bool.fromEnvironment('PLANARITY_DEV_ALL_THEMES');
   final AppIconService _icons;
+  final DateTime Function() _now;
   SharedPreferences? _prefs;
   Future<void>? _initialization;
   Future<void> _saves = Future<void>.value();
+  Timer? _midnightTimer;
+  String? _explicitId;
+  bool _inDecember = false;
   bool _disposed = false;
+  Set<String> _paidThemeAccess = const {};
   bool ready = false;
   AppThemeDefinition selected = AppThemes.available.first;
 
+  Iterable<AppThemeDefinition> get availableThemes => AppThemes.available.where(
+    (theme) => _isAvailable(theme.id, inDecember: _inDecember),
+  );
+
   Future<void> initialize() => _initialization ??= _initialize();
+
+  bool _isAvailable(String id, {required bool inDecember}) =>
+      _devAllThemes || inDecember || id != AppThemes.christmasTreeId;
+
+  bool canUse(String id) =>
+      _devAllThemes ||
+      !AppThemes.paidEntitlements.containsKey(id) ||
+      _paidThemeAccess.contains(id);
+
+  void setPaidThemeAccess(Set<String> allowed) {
+    if (setEquals(_paidThemeAccess, allowed)) return;
+    _paidThemeAccess = Set.unmodifiable(allowed);
+    if (ready) _refresh(_now().toLocal(), accessChanged: true);
+  }
 
   Future<void> _initialize() async {
     try {
       _prefs = await SharedPreferences.getInstance();
-      selected = AppThemes.byId(_prefs!.getString(preferenceKey));
+      final savedId = _prefs!.getString(preferenceKey);
+      final saved = AppThemes.byId(savedId);
+      if (saved.id == savedId) _explicitId = savedId;
     } catch (error) {
       debugPrint('Unable to load theme preference: $error');
     }
     if (_disposed) return;
     ready = true;
     WidgetsBinding.instance.addObserver(this);
-    notifyListeners();
-    unawaited(_icons.synchronize(selected.iconId));
+    _refresh(_now().toLocal(), initial: true);
   }
 
   Future<void> select(String id) async {
     await initialize();
     if (_disposed) return;
-    selected = AppThemes.byId(id);
-    final selection = selected;
-    notifyListeners();
+    final today = _now().toLocal();
+    final selection = AppThemes.byId(id);
+    if (!canUse(selection.id)) return;
+    if (!_isAvailable(
+      selection.id,
+      inDecember: today.month == DateTime.december,
+    )) {
+      _refresh(today);
+      return;
+    }
+    _explicitId = selection.id;
     _saves = _saves.then((_) async {
       try {
         final prefs = _prefs ??= await SharedPreferences.getInstance();
@@ -50,8 +85,44 @@ class AppThemeController extends ChangeNotifier with WidgetsBindingObserver {
         debugPrint('Unable to save theme preference: $error');
       }
     });
-    unawaited(_icons.synchronize(selection.iconId));
+    _refresh(today);
     await _saves;
+  }
+
+  void _refresh(
+    DateTime today, {
+    bool initial = false,
+    bool forceIcon = false,
+    bool accessChanged = false,
+  }) {
+    final december = today.month == DateTime.december;
+    final availabilityChanged = december != _inDecember;
+    _inDecember = december;
+    var activeId = _explicitId;
+    if (activeId != null && !_isAvailable(activeId, inDecember: december)) {
+      activeId = null;
+    }
+    if (activeId == null && december && today.day == 25) {
+      activeId = AppThemes.christmasTreeId;
+    }
+    final next = AppThemes.byId(
+      activeId != null && canUse(activeId) ? activeId : null,
+    );
+    final themeChanged = next != selected;
+    selected = next;
+
+    // Construct the next calendar midnight rather than adding 24 hours.
+    final midnight = DateTime(today.year, today.month, today.day + 1);
+    _midnightTimer?.cancel();
+    _midnightTimer = Timer(midnight.difference(today), () {
+      _refresh(_now().toLocal());
+    });
+    if (initial || themeChanged || forceIcon) {
+      unawaited(_icons.synchronize(next.iconId, force: forceIcon));
+    }
+    if (initial || themeChanged || availabilityChanged || accessChanged) {
+      notifyListeners();
+    }
   }
 
   @override
@@ -61,14 +132,15 @@ class AppThemeController extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && ready) {
-      unawaited(_icons.synchronize(selected.iconId, force: true));
+    if (!_disposed && state == AppLifecycleState.resumed && ready) {
+      _refresh(_now().toLocal(), forceIcon: true);
     }
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _midnightTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

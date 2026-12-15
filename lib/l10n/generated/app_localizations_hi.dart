@@ -12,6 +12,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get themes => 'थीम';
 
   @override
+  String get shopThemes => 'थीम की दुकान';
+
+  @override
   String get themeDynamic => 'स्वचालित';
 
   @override
@@ -19,6 +22,114 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get themeDark => 'गहरी';
+
+  @override
+  String get themeBlueprint => 'नील-नक्शा';
+
+  @override
+  String get plusUpgrade => 'planarity+ में अपग्रेड करें';
+
+  @override
+  String get plusStatus => 'स्थिति';
+
+  @override
+  String get plusActive => 'सक्रिय';
+
+  @override
+  String get plusTitle => 'planarity+';
+
+  @override
+  String get plusInactive => 'निष्क्रिय';
+
+  @override
+  String get plusCancel => 'planarity+ रद्द करें';
+
+  @override
+  String plusRenewsOn(String date) {
+    return '$date को नवीनीकरण होगा';
+  }
+
+  @override
+  String plusAccessEndsOn(String date) {
+    return '$date को ऐक्सेस खत्म होगा';
+  }
+
+  @override
+  String get plusBillingIssue => 'ऐप स्टोर में अपनी बिलिंग की जानकारी जाँचें';
+
+  @override
+  String get plusBillingDetails => 'बिलिंग की जानकारी ऐप स्टोर में देखें';
+
+  @override
+  String get plusManage => 'सदस्यता प्रबंधित करें';
+
+  @override
+  String get plusAppStore => 'ऐप स्टोर';
+
+  @override
+  String get plusIncluded => 'planarity+ में शामिल';
+
+  @override
+  String get plusAdFree => 'बिना विज्ञापन के खेलें';
+
+  @override
+  String get plusBrowseThemes => 'शामिल सभी थीम देखें';
+
+  @override
+  String get plusAfterCancel => 'सदस्यता रद्द करने पर';
+
+  @override
+  String get plusAfterCancelDescription =>
+      'फ़ायदे आम तौर पर सदस्यता की मौजूदा अवधि खत्म होने तक जारी रहते हैं। उसके बाद सिर्फ़ planarity+ से मिली थीम उपलब्ध नहीं होंगी। अलग से खरीदी गई थीम आपकी ही रहेंगी।';
+
+  @override
+  String get plusStoreUnavailable => 'ios ऐप में planarity+ की सदस्यता लें';
+
+  @override
+  String get plusManagementUnavailable => 'सदस्यता की सेटिंग नहीं खुल सकी';
+
+  @override
+  String get purchaseRestore => 'खरीदारियाँ बहाल करें';
+
+  @override
+  String get purchaseRestored => 'खरीदारियाँ बहाल हो गईं';
+
+  @override
+  String get purchaseNothingToRestore =>
+      'इस खाते में बहाल करने के लिए कोई खरीदारी नहीं है';
+
+  @override
+  String get purchaseRestoreFailed =>
+      'खरीदारियाँ बहाल नहीं हो सकीं। फिर से कोशिश करें।';
+
+  @override
+  String get purchaseUnavailable => 'अभी खरीदारी उपलब्ध नहीं है।';
+
+  @override
+  String get blueprintBuy => 'थीम खरीदें';
+
+  @override
+  String get blueprintOwned => 'खरीदा गया';
+
+  @override
+  String get blueprintIncluded => 'planarity+ में शामिल';
+
+  @override
+  String get blueprintPurchaseOnIos => 'iOS पर खरीदने के लिए उपलब्ध';
+
+  @override
+  String get themeChristmasTree => 'क्रिसमस ट्री';
+
+  @override
+  String get themeConstellation => 'तारामंडल';
+
+  @override
+  String get themeKnot => 'गाँठ';
+
+  @override
+  String remainingMovesSemantics(int count) {
+    return 'बाकी चालें: $count';
+  }
 
   @override
   String get selectedTheme => 'चुनी गई थीम';
@@ -292,6 +403,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pressAgainToDelete => 'हटाने के लिए फिर दबाएँ';
+
+  @override
+  String get profileTileOrder => 'achievements account themes friends plus';
 
   @override
   String get profile => 'प्रोफ़ाइल';

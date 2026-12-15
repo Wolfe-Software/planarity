@@ -12,6 +12,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get themes => 'tema';
 
   @override
+  String get shopThemes => 'toko tema';
+
+  @override
   String get themeDynamic => 'dinamis';
 
   @override
@@ -19,6 +22,116 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get themeDark => 'gelap';
+
+  @override
+  String get themeBlueprint => 'cetak biru';
+
+  @override
+  String get plusUpgrade => 'tingkatkan ke planarity+';
+
+  @override
+  String get plusStatus => 'status';
+
+  @override
+  String get plusActive => 'aktif';
+
+  @override
+  String get plusTitle => 'planarity+';
+
+  @override
+  String get plusInactive => 'tidak aktif';
+
+  @override
+  String get plusCancel => 'batalkan planarity+';
+
+  @override
+  String plusRenewsOn(String date) {
+    return 'diperpanjang pada $date';
+  }
+
+  @override
+  String plusAccessEndsOn(String date) {
+    return 'akses berakhir pada $date';
+  }
+
+  @override
+  String get plusBillingIssue => 'periksa informasi tagihanmu di app store';
+
+  @override
+  String get plusBillingDetails => 'lihat informasi tagihan di app store';
+
+  @override
+  String get plusManage => 'kelola langganan';
+
+  @override
+  String get plusAppStore => 'app store';
+
+  @override
+  String get plusIncluded => 'termasuk dalam planarity+';
+
+  @override
+  String get plusAdFree => 'main tanpa iklan';
+
+  @override
+  String get plusBrowseThemes => 'jelajahi semua tema yang disertakan';
+
+  @override
+  String get plusAfterCancel => 'jika kamu membatalkan';
+
+  @override
+  String get plusAfterCancelDescription =>
+      'manfaat biasanya tetap berlaku sampai periode langganan saat ini berakhir. setelah itu tema yang hanya terbuka melalui planarity+ tidak lagi tersedia. tema yang kamu beli secara terpisah tetap menjadi milikmu.';
+
+  @override
+  String get plusStoreUnavailable =>
+      'berlangganan planarity+ lewat aplikasi ios';
+
+  @override
+  String get plusManagementUnavailable =>
+      'setelan langganan tidak dapat dibuka';
+
+  @override
+  String get purchaseRestore => 'pulihkan pembelian';
+
+  @override
+  String get purchaseRestored => 'pembelian dipulihkan';
+
+  @override
+  String get purchaseNothingToRestore =>
+      'tidak ada pembelian yang dapat dipulihkan untuk akun ini';
+
+  @override
+  String get purchaseRestoreFailed =>
+      'pembelian tidak dapat dipulihkan. coba lagi.';
+
+  @override
+  String get purchaseUnavailable => 'pembelian tidak tersedia saat ini.';
+
+  @override
+  String get blueprintBuy => 'beli tema';
+
+  @override
+  String get blueprintOwned => 'sudah dibeli';
+
+  @override
+  String get blueprintIncluded => 'termasuk dalam planarity+';
+
+  @override
+  String get blueprintPurchaseOnIos => 'tersedia untuk dibeli di iOS';
+
+  @override
+  String get themeChristmasTree => 'pohon Natal';
+
+  @override
+  String get themeConstellation => 'rasi bintang';
+
+  @override
+  String get themeKnot => 'simpul';
+
+  @override
+  String remainingMovesSemantics(int count) {
+    return 'sisa langkah: $count';
+  }
 
   @override
   String get selectedTheme => 'tema dipilih';
@@ -292,6 +405,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pressAgainToDelete => 'tekan lagi untuk menghapus';
+
+  @override
+  String get profileTileOrder => 'account achievements plus themes friends';
 
   @override
   String get profile => 'profil';
