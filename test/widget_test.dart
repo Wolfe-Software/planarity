@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart' show User;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/link.dart';
 
 import 'package:planarity/l10n/app_localizations.dart';
 import 'package:planarity/l10n/generated/app_localizations_en.dart';
@@ -479,6 +482,222 @@ void main() {
     await tester.tap(find.text('first step'));
     await tester.pumpAndSettle();
     expect(find.text('solve your first graph'), findsNothing);
+  });
+
+  testWidgets('About opens as a page and Back returns home', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await _pumpPlanarityApp(tester);
+
+    await tester.tap(find.byTooltip('about'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final about = find.text('what is planarity');
+    expect(about, findsOneWidget);
+    expect(
+      ModalRoute.of(tester.element(about)),
+      isA<MaterialPageRoute<void>>(),
+    );
+    expect(find.byType(Dialog), findsNothing);
+    expect(tester.getSize(find.byType(Scaffold)), const Size(800, 600));
+    final barTitle = tester.getCenter(find.text('about'));
+    expect(barTitle.dx, closeTo(400, 0.01));
+    expect(
+      barTitle.dy,
+      closeTo(tester.getCenter(find.byType(BackButton)).dy, 0.01),
+    );
+    expect(
+      find.text(
+        'edge - an unordered pair of distinct vertices which we choose to '
+        'represent as a line segment',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    final definition = tester.widget<Text>(
+      find.textContaining('graph - a set of vertices'),
+    );
+    final spans = (definition.textSpan! as TextSpan).children!;
+    expect((spans.first as TextSpan).text, 'graph');
+    expect(spans.first.style?.fontWeight, FontWeight.bold);
+    expect(spans.last.style?.fontWeight, isNull);
+    expect(find.text('leave out an edge that crosses another'), findsOneWidget);
+    final generation = find.text('how the game builds planar graphs');
+    final solution = find.text('why every planar graph is solvable');
+    final wikipedia = find.text(AppLocalizationsEn().planarGraphWikipedia);
+    expect(find.textContaining('endpoints alternate'), findsOneWidget);
+    expect(find.textContaining('the theorem of fáry'), findsOneWidget);
+    expect(
+      tester.getTopLeft(generation).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(
+              find.textContaining('planarity - the ability to draw'),
+            )
+            .dy,
+      ),
+    );
+    expect(
+      tester.getTopLeft(solution).dy,
+      greaterThan(tester.getTopLeft(generation).dy),
+    );
+    expect(
+      tester.getTopLeft(wikipedia).dy,
+      greaterThan(
+        tester.getBottomLeft(find.byKey(const Key('about-practice-board'))).dy,
+      ),
+    );
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(about, findsNothing);
+    expect(find.byTooltip('about'), findsOneWidget);
+  });
+
+  for (final (locale, expectedUrl) in [
+    (const Locale('fr', 'CA'), 'https://fr.wikipedia.org/wiki/Graphe_planaire'),
+    (const Locale('hi', 'IN'), 'https://en.wikipedia.org/wiki/Planar_graph'),
+  ]) {
+    testWidgets('About opens the expected Wikipedia article for $locale', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.platformDispatcher.localesTestValue = [locale];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      const channel = MethodChannel('plugins.flutter.io/url_launcher');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final launches = <MethodCall>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        launches.add(call);
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      await _pumpPlanarityApp(tester);
+      final appLocale = Locale(locale.languageCode);
+      final l10n = await AppLocalizations.delegate.load(appLocale);
+      await tester.tap(find.byTooltip(l10n.about));
+      await tester.pumpAndSettle();
+
+      final link = find.text(l10n.planarGraphWikipedia);
+      await tester.ensureVisible(link);
+      await tester.tap(link);
+      await tester.pump();
+
+      expect(launches.single.method, 'launch');
+      expect(launches.single.arguments['url'], expectedUrl);
+    });
+  }
+
+  testWidgets('About practice moves vertices without changing edges', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await _pumpPlanarityApp(tester);
+    await tester.tap(find.byTooltip('about'));
+    await tester.pumpAndSettle();
+
+    final board = find.byKey(const Key('about-practice-board'));
+    await tester.ensureVisible(board);
+    await tester.pumpAndSettle();
+    final paint = find.descendant(
+      of: board,
+      matching: find.byWidgetPredicate(
+        (widget) => widget is CustomPaint && widget.painter is GraphPainter,
+      ),
+    );
+
+    GraphPainter graph() =>
+        tester.widget<CustomPaint>(paint).painter! as GraphPainter;
+
+    final tangled = graph();
+    expect(tangled.edges, hasLength(5));
+    expect(tangled.intersectingEdges, hasLength(2));
+    final origin = tester.getTopLeft(paint);
+    final move = await tester.startGesture(origin + tangled.nodes[2]);
+    // A drag starting on a vertex should move it even in a scrollable page.
+    await move.moveBy(const Offset(0, -30));
+    await tester.pump();
+    expect(graph().nodes[2], isNot(tangled.nodes[2]));
+    await move.moveBy(const Offset(185, -10));
+    await tester.pump();
+    expect(graph().intersectingEdges, isEmpty);
+    await move.up();
+    await tester.pumpAndSettle();
+    final untangled = graph();
+    expect(untangled.edges, orderedEquals(tangled.edges));
+    expect(find.text('no crossings'), findsOneWidget);
+
+    final overlap = await tester.startGesture(origin + untangled.nodes[2]);
+    await overlap.moveBy(untangled.nodes[3] - untangled.nodes[2]);
+    await overlap.up();
+    await tester.pumpAndSettle();
+    expect(graph().intersectingEdges, isEmpty);
+    expect(
+      find.text('separate overlapping vertices and edges'),
+      findsOneWidget,
+    );
+    expect(find.text('no crossings'), findsNothing);
+
+    final restart = find.byTooltip('restart');
+    await tester.ensureVisible(restart);
+    await tester.tap(restart);
+    await tester.pumpAndSettle();
+    expect(graph().nodes, orderedEquals(tangled.nodes));
+    expect(graph().intersectingEdges, hasLength(2));
+
+    // Start traversal at the route, then pass Back and Restart.
+    FocusManager.instance.primaryFocus?.unfocus();
+    for (var i = 0; i < 3; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+    }
+    final beforeKey = graph();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(graph().nodes.first.dx, greaterThan(beforeKey.nodes.first.dx));
+    expect(graph().edges, orderedEquals(tangled.edges));
+  });
+
+  testWidgets('About is readable in Arabic at large text on a narrow screen', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 740);
+    tester.platformDispatcher.localesTestValue = const [Locale('ar')];
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await _pumpPlanarityApp(tester);
+    await tester.tap(find.byTooltip('حول'));
+    await tester.pumpAndSettle();
+    final title = find.text('ما معنى قابلية الرسم على المستوى');
+    final context = tester.element(title);
+    final l10n = context.l10n;
+    expect(Directionality.of(context), TextDirection.rtl);
+    final back = tester.getCenter(find.byType(BackButton));
+    final barTitle = tester.getCenter(find.text(l10n.about));
+    expect(barTitle.dx, closeTo(180, 0.01));
+    expect(barTitle.dy, closeTo(back.dy, 0.01));
+    expect(back.dx, greaterThan(barTitle.dx));
+
+    expect(find.byType(ExpansionTile), findsNothing);
+    expect(find.text(l10n.aboutGenerationRule), findsOneWidget);
+    expect(find.text(l10n.aboutSolutionDescription), findsOneWidget);
+
+    final wikipedia = find.widgetWithText(
+      TextButton,
+      l10n.planarGraphWikipedia,
+    );
+    await tester.ensureVisible(wikipedia);
+    await tester.pumpAndSettle();
+    expect(wikipedia.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('auth mode switch resets the form on the same page', (
@@ -1230,7 +1449,7 @@ void main() {
     );
   });
 
-  testWidgets('Home page shows mobile leaderboard with global default', (
+  testWidgets('Guest home replaces the leaderboard with sign up', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -1239,18 +1458,29 @@ void main() {
     expect(find.text('planarity'), findsAtLeastNWidgets(1));
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
     expect(find.text('start'), findsNothing);
-    expect(find.text('leaderboard'), findsOneWidget);
-    expect(find.text('global'), findsOneWidget);
-    expect(find.text('no global scores yet'), findsOneWidget);
-    expect(find.text('daily score'), findsOneWidget);
-    expect(find.text('0'), findsNWidgets(2));
+    expect(find.text('leaderboard'), findsNothing);
+    expect(find.text('global'), findsNothing);
+    expect(find.text('see where you rank'), findsOneWidget);
     expect(
-      find.byKey(const ValueKey('guest-global-leaderboard-row')),
+      find.text(
+        'create a free account to compete with players across the world',
+      ),
       findsOneWidget,
     );
+    expect(find.text('daily score'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('guest-global-leaderboard-row')),
+      findsNothing,
+    );
+    final signUp = find.widgetWithText(FilledButton, 'sign up');
+    await tester.ensureVisible(signUp);
+    await tester.tap(signUp);
+    await tester.pumpAndSettle();
+    expect(find.byType(AuthScreen), findsOneWidget);
   });
 
-  testWidgets('Home page shows leaderboard alongside hero on wide screens', (
+  testWidgets('Guest home shows sign up alongside the hero on wide screens', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(1600, 1200);
@@ -1261,7 +1491,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await _pumpPlanarityApp(tester);
 
-    expect(find.text('leaderboard'), findsOneWidget);
+    expect(find.text('leaderboard'), findsNothing);
+    expect(find.text('see where you rank'), findsOneWidget);
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
     expect(find.text('start'), findsNothing);
     expect(find.text('daily score'), findsOneWidget);
@@ -1279,7 +1510,7 @@ void main() {
     await _pumpPlanarityApp(tester);
 
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
-    expect(find.text('leaderboard'), findsOneWidget);
+    expect(find.text('see where you rank'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1311,7 +1542,7 @@ void main() {
     await _pumpPlanarityApp(tester);
 
     expect(find.bySemanticsLabel('download on the App Store'), findsOneWidget);
-  });
+  }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
 
   testWidgets('Home page can show privacy options button', (
     WidgetTester tester,
@@ -1338,11 +1569,143 @@ void main() {
 
     expect(find.text('planarity'), findsAtLeastNWidgets(1));
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
-    expect(find.text('clasificación'), findsOneWidget);
-    expect(find.text('global'), findsOneWidget);
+    expect(find.text('mira tu puesto'), findsOneWidget);
     expect(find.text('puntuación diaria'), findsOneWidget);
-    expect(find.text('aún no hay puntuaciones globales'), findsOneWidget);
   });
+
+  testWidgets(
+    'Home promotions are exclusive on Android, iOS, and desktop web',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await _pumpPlanarityApp(tester);
+
+      final shouldShow =
+          kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      expect(
+        find.text('planarity is coming to android'),
+        shouldShow ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.bySemanticsLabel('download on the App Store'),
+        kIsWeb && !shouldShow ? findsOneWidget : findsNothing,
+      );
+      final signupUri = Uri.parse('https://forms.gle/W5rjqF8Q8JvMyw5W9');
+      final link = find.byWidgetPredicate(
+        (widget) => widget is Link && widget.uri == signupUri,
+      );
+      expect(link, shouldShow ? findsOneWidget : findsNothing);
+      if (shouldShow) {
+        expect(find.text('help by becoming an early tester'), findsOneWidget);
+        expect(
+          find.descendant(of: link, matching: find.text('join')),
+          findsOneWidget,
+        );
+        expect(tester.widget<Link>(link).target, LinkTarget.blank);
+      }
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+    }),
+  );
+
+  for (final themeId in ['light', 'dark', 'blueprint']) {
+    testWidgets(
+      'Android tester banner uses the $themeId theme with square corners',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({
+          AppThemeController.preferenceKey: themeId,
+        });
+        final themes = AppThemeController()
+          ..setPaidThemeAccess(const {'blueprint'});
+        try {
+          await tester.pumpWidget(PlanarityApp(themeController: themes));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+
+          expect(themes.selected.id, themeId);
+          final heading = find.text('planarity is coming to android');
+          final colors = Theme.of(tester.element(heading)).colorScheme;
+          final panel = tester.widget<Material>(
+            find.ancestor(of: heading, matching: find.byType(Material)).first,
+          );
+          final shape = panel.shape! as RoundedRectangleBorder;
+          expect(shape.borderRadius, BorderRadius.zero);
+          expect(shape.side.color, colors.outline);
+          expect(shape.side.width, greaterThan(0));
+          expect(panel.color, colors.surface);
+          expect(tester.widget<Text>(heading).style?.color, colors.onSurface);
+
+          final join = find.text('join');
+          final button = tester.widget<Material>(
+            find.ancestor(of: join, matching: find.byType(Material)).first,
+          );
+          expect(
+            (button.shape! as RoundedRectangleBorder).borderRadius,
+            BorderRadius.zero,
+          );
+          expect(button.color, colors.primary);
+        } finally {
+          await tester.pumpWidget(const SizedBox.shrink());
+          themes.dispose();
+        }
+      },
+      skip: !kIsWeb,
+      variant: const TargetPlatformVariant({TargetPlatform.android}),
+    );
+  }
+
+  testWidgets(
+    'Android tester banner keeps the Spanish copy lowercase',
+    (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('es')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      SharedPreferences.setMockInitialValues({});
+      await _pumpPlanarityApp(tester);
+
+      expect(find.text('planarity llega a android'), findsOneWidget);
+      expect(
+        find.text('ayúdanos a probar la app antes de su lanzamiento'),
+        findsOneWidget,
+      );
+      expect(find.text('únete'), findsOneWidget);
+    },
+    skip: !kIsWeb,
+    variant: const TargetPlatformVariant({TargetPlatform.android}),
+  );
+
+  testWidgets(
+    'Android tester banner fits a narrow RTL layout with large text',
+    (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('ar')];
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      await tester.binding.setSurfaceSize(const Size(320, 640));
+      addTearDown(() async {
+        tester.platformDispatcher.clearLocalesTestValue();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+        await tester.binding.setSurfaceSize(null);
+      });
+
+      SharedPreferences.setMockInitialValues({});
+      await _pumpPlanarityApp(tester);
+
+      final heading = find.text('بلاناريتي قادمة إلى أندرويد');
+      final join = find.text('انضم');
+      expect(heading, findsOneWidget);
+      expect(find.text('ساعدنا بأن تصبح من أوائل المختبرين'), findsOneWidget);
+      expect(join, findsOneWidget);
+      expect(Directionality.of(tester.element(heading)), TextDirection.rtl);
+      await tester.ensureVisible(join);
+      await tester.pump();
+      expect(join.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+    skip: !kIsWeb,
+    variant: const TargetPlatformVariant({TargetPlatform.android}),
+  );
 
   testWidgets('App Store badge shows its localized visible label', (
     WidgetTester tester,
@@ -1359,7 +1722,7 @@ void main() {
 
     expect(find.text('descargar en App Store'), findsOneWidget);
     expect(find.text('Download on the'), findsNothing);
-  });
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
   testWidgets('App Store badge supports a right-to-left locale', (
     WidgetTester tester,
@@ -1377,7 +1740,7 @@ void main() {
     final label = find.text('تنزيل من App Store');
     expect(label, findsOneWidget);
     expect(Directionality.of(tester.element(label)), TextDirection.rtl);
-  });
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
   testWidgets('Home page follows a Chinese system locale', (
     WidgetTester tester,
@@ -1390,10 +1753,8 @@ void main() {
 
     expect(find.text('planarity'), findsAtLeastNWidgets(1));
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
-    expect(find.text('排行榜'), findsOneWidget);
-    expect(find.text('全球'), findsOneWidget);
+    expect(find.text('看看你的排名'), findsOneWidget);
     expect(find.text('每日得分'), findsOneWidget);
-    expect(find.text('还没有全球得分'), findsOneWidget);
   });
 
   testWidgets('Home page follows a Hindi system locale', (
@@ -1407,10 +1768,8 @@ void main() {
 
     expect(find.text('planarity'), findsAtLeastNWidgets(1));
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
-    expect(find.text('लीडरबोर्ड'), findsOneWidget);
-    expect(find.text('वैश्विक'), findsOneWidget);
+    expect(find.text('अपनी रैंक देखें'), findsOneWidget);
     expect(find.text('दैनिक स्कोर'), findsOneWidget);
-    expect(find.text('अभी कोई वैश्विक स्कोर नहीं है'), findsOneWidget);
   });
 
   testWidgets('Home page follows additional major system locales', (
@@ -1418,85 +1777,19 @@ void main() {
   ) async {
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
     const localizedExpectations = <String, List<String>>{
-      'ar': [
-        'ابدأ',
-        'لوحة الصدارة',
-        'عالمي',
-        'نتيجة اليوم',
-        'لا توجد نتائج عالمية بعد',
-      ],
-      'bn': [
-        'শুরু',
-        'লিডারবোর্ড',
-        'বিশ্বব্যাপী',
-        'দৈনিক স্কোর',
-        'এখনও কোনো বিশ্বব্যাপী স্কোর নেই',
-      ],
-      'de': [
-        'starten',
-        'rangliste',
-        'global',
-        'tagesscore',
-        'noch keine globalen scores',
-      ],
-      'fr': [
-        'commencer',
-        'classement',
-        'mondial',
-        'score du jour',
-        'aucun score mondial pour le moment',
-      ],
-      'id': [
-        'mulai',
-        'papan peringkat',
-        'global',
-        'skor harian',
-        'belum ada skor global',
-      ],
-      'it': [
-        'inizia',
-        'classifica',
-        'globale',
-        'punteggio giornaliero',
-        'nessun punteggio globale ancora',
-      ],
-      'ja': ['開始', 'ランキング', 'グローバル', 'デイリースコア', 'グローバルスコアはまだありません'],
-      'ko': ['시작', '순위표', '글로벌', '일일 점수', '아직 글로벌 점수가 없습니다'],
-      'pt': [
-        'começar',
-        'classificação',
-        'global',
-        'pontuação diária',
-        'ainda não há pontuações globais',
-      ],
-      'ru': [
-        'начать',
-        'таблица лидеров',
-        'глобально',
-        'дневной счет',
-        'глобальных результатов пока нет',
-      ],
-      'tr': [
-        'başla',
-        'liderlik tablosu',
-        'global',
-        'günlük skor',
-        'henüz global skor yok',
-      ],
-      'ur': [
-        'شروع کریں',
-        'لیڈر بورڈ',
-        'عالمی',
-        'روزانہ اسکور',
-        'ابھی کوئی عالمی اسکور نہیں',
-      ],
-      'vi': [
-        'bắt đầu',
-        'bảng xếp hạng',
-        'toàn cầu',
-        'điểm hằng ngày',
-        'chưa có điểm toàn cầu',
-      ],
+      'ar': ['اعرف ترتيبك', 'نتيجة اليوم'],
+      'bn': ['র‍্যাঙ্কিংয়ে আপনার অবস্থান দেখুন', 'দৈনিক স্কোর'],
+      'de': ['sieh deinen rang', 'tagesscore'],
+      'fr': ['découvre ton classement', 'score du jour'],
+      'id': ['lihat peringkatmu', 'skor harian'],
+      'it': ['scopri la tua posizione', 'punteggio giornaliero'],
+      'ja': ['ランキングを確認', 'デイリースコア'],
+      'ko': ['내 순위 확인', '일일 점수'],
+      'pt': ['veja sua posição', 'pontuação diária'],
+      'ru': ['узнай своё место', 'дневной счет'],
+      'tr': ['sıralamadaki yerini gör', 'günlük skor'],
+      'ur': ['اپنی درجہ بندی دیکھیں', 'روزانہ اسکور'],
+      'vi': ['xem thứ hạng của bạn', 'điểm hằng ngày'],
     };
 
     for (final entry in localizedExpectations.entries) {
@@ -1512,7 +1805,7 @@ void main() {
         findsAtLeastNWidgets(1),
         reason: 'expected ${entry.key} to show the app name',
       );
-      for (final expectedText in entry.value.skip(1)) {
+      for (final expectedText in entry.value) {
         expect(
           find.text(expectedText),
           findsOneWidget,
@@ -1537,7 +1830,7 @@ void main() {
     await _pumpPlanarityApp(tester);
 
     expect(find.text('daily score'), findsOneWidget);
-    expect(find.text('7'), findsNWidgets(2));
+    expect(find.text('7'), findsOneWidget);
     final dailyScoreLabel = tester.widget<Text>(find.text('daily score'));
     final dailyScoreValue = tester
         .widgetList<Text>(find.text('7'))
@@ -1548,7 +1841,7 @@ void main() {
     expect(find.text('continue'), findsNothing);
   });
 
-  testWidgets('Guest daily score appears in the global leaderboard offline', (
+  testWidgets('Guest keeps their daily score without a leaderboard row', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({
@@ -1563,24 +1856,9 @@ void main() {
     await _pumpPlanarityApp(tester);
 
     final guestRow = find.byKey(const ValueKey('guest-global-leaderboard-row'));
-    expect(guestRow, findsOneWidget);
-    expect(
-      find.descendant(of: guestRow, matching: find.text('you')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: guestRow, matching: find.text('7')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: guestRow, matching: find.text('#--')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: guestRow, matching: find.byType(FaIcon)),
-      findsNothing,
-    );
-    expect(find.text('your global position'), findsOneWidget);
+    expect(guestRow, findsNothing);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('see where you rank'), findsOneWidget);
   });
 
   testWidgets('Home page lists today solved graphs with replay details', (
@@ -1816,7 +2094,7 @@ void main() {
     await _pumpPlanarityApp(tester);
 
     expect(find.text('daily score'), findsOneWidget);
-    expect(find.text('0'), findsNWidgets(2));
+    expect(find.text('0'), findsOneWidget);
     expect(find.byIcon(FontAwesomeIcons.lock.data), findsNothing);
     expect(find.byKey(const ValueKey('graph-tile-1')), findsOneWidget);
     expect(find.text('start'), findsNothing);

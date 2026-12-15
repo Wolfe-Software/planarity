@@ -254,6 +254,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get downloadOnAppStore => 'App Store से डाउनलोड करें';
 
   @override
+  String get androidTesterBannerTitle => 'प्लैनैरिटी android पर आ रहा है';
+
+  @override
+  String get androidTesterBannerBody =>
+      'ऐप को रिलीज़ से पहले आज़माकर हमारी मदद करें';
+
+  @override
+  String get androidTesterBannerJoin => 'शामिल हों';
+
+  @override
   String get email => 'ईमेल';
 
   @override
@@ -468,6 +478,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get signOut => 'साइन आउट';
 
   @override
+  String get guestRankTitle => 'अपनी रैंक देखें';
+
+  @override
+  String get guestRankDescription =>
+      'दुनिया भर के खिलाड़ियों से मुकाबला करने के लिए मुफ़्त खाता बनाएँ';
+
+  @override
   String get signUp => 'साइन अप';
 
   @override
@@ -558,6 +575,120 @@ class AppLocalizationsHi extends AppLocalizations {
   String get about => 'परिचय';
 
   @override
+  String get aboutPlanarityTitle => 'समतलीयता क्या है';
+
+  @override
+  String get aboutDefinitions => 'परिभाषाएँ';
+
+  @override
+  String get aboutGraphTerm => 'ग्राफ़';
+
+  @override
+  String get aboutGraphDefinition =>
+      'शीर्षों का एक समुच्चय और उन शीर्षों के बीच के किनारों का एक समुच्चय';
+
+  @override
+  String get aboutVertexTerm => 'शीर्ष';
+
+  @override
+  String get aboutVertexDefinition =>
+      'उन वस्तुओं में से एक जिन्हें हम बिंदु के रूप में दिखाना चुनते हैं';
+
+  @override
+  String get aboutEdgeTerm => 'किनारा';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'दो अलग शीर्षों की एक जोड़ी जिसमें क्रम मायने नहीं रखता और जिसे हम रेखाखंड के रूप में दिखाना चुनते हैं';
+
+  @override
+  String get aboutPlanarityTerm => 'समतलीयता';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'ग्राफ़ को समतल पर इस तरह बनाने की क्षमता कि हर शीर्ष अलग बिंदु पर हो और किनारे सिर्फ़ साझा सिरों पर मिलें और किसी दूसरे शीर्ष से न गुज़रें';
+
+  @override
+  String get aboutSharedVertex => 'साझा सिरा';
+
+  @override
+  String get aboutCrossing => 'किनारों का प्रतिच्छेद';
+
+  @override
+  String get aboutPlanarTitle => 'एक चक्र समतलीय है';
+
+  @override
+  String get aboutPlanarDescription =>
+      'चक्र कम से कम तीन किनारों के साथ चलता है और किसी अन्य शीर्ष को दोहराए बिना पहले शीर्ष पर लौटता है। उसके शीर्षों को क्रम से किसी बहुभुज के चारों ओर रखें और किनारों को उसकी भुजाओं पर बनाएँ। कोई किनारा दूसरे को नहीं काटेगा। वर्ग चार शीर्षों का उदाहरण है।';
+
+  @override
+  String get aboutSquare => 'बिना प्रतिच्छेद का एक चित्र';
+
+  @override
+  String get aboutPractice => 'उसी ग्राफ़ को सुलझाने के लिए शीर्षों को खींचें';
+
+  @override
+  String get aboutNoCrossings => 'कोई प्रतिच्छेद नहीं';
+
+  @override
+  String get aboutCrossingsRemain => 'अब भी प्रतिच्छेद हैं';
+
+  @override
+  String get aboutSeparateVertices =>
+      'एक-दूसरे पर आए शीर्षों और किनारों को अलग करें';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'शीर्ष $numberString';
+  }
+
+  @override
+  String get aboutVertexHint =>
+      'इस शीर्ष को हिलाने के लिए तीर वाली कुंजियों का उपयोग करें';
+
+  @override
+  String get aboutStartPolygon => 'बहुभुज के चारों ओर पास-पास के शीर्ष जोड़ें';
+
+  @override
+  String get aboutKeepEdge => 'जो किनारा किसी और को न काटे उसे रखें';
+
+  @override
+  String get aboutRejectEdge => 'जो किनारा किसी और को काटे उसे छोड़ दें';
+
+  @override
+  String get aboutGenerationTitle => 'खेल समतलीय ग्राफ़ कैसे बनाता है';
+
+  @override
+  String get aboutGenerationStart =>
+      'शीर्षों को वर्ग जैसे किसी उत्तल बहुभुज के कोनों पर रखें। पड़ोसी शीर्षों को बहुभुज की भुजाओं के साथ जोड़ने पर किनारे एक दूसरे को नहीं काटते।';
+
+  @override
+  String get aboutGenerationRule =>
+      'फिर विकर्ण जोड़ने की कोशिश करें। साझा सिरा न रखने वाले दो विकर्ण ठीक तभी एक दूसरे को काटते हैं जब उनके सिरे बहुभुज के चारों ओर बारी बारी से आते हैं। इस नियम से खेल हर उस विकर्ण को छोड़ देता है जो पहले से चुने गए किसी किनारे को काटता।';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'हर किनारा जोड़ने के बाद भी कोई किनारा दूसरे को नहीं काटता। इसलिए बना हुआ ग्राफ़ समतलीय है। फिर खेल किनारे बदले बिना शीर्षों को बिखेरता है। मूल व्यवस्था अब भी काम करती है।\n\nपहले तीन स्तर एक बिंदु, एक किनारे और एक त्रिभुज से शुरू होते हैं। तीनों के चित्र में किनारे पहले से ही एक दूसरे को नहीं काटते।';
+
+  @override
+  String get aboutImpossibleTitle => 'कुछ ग्राफ़ समतलीय नहीं हैं';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'छह शीर्षों को तीन-तीन के दो समूहों में बाँटें। एक समूह के हर शीर्ष को दूसरे समूह के हर शीर्ष से जोड़ें। इससे नौ किनारे बनते हैं। यह ग्राफ़ समतलीय नहीं है।';
+
+  @override
+  String get aboutWhy => 'प्रमाण';
+
+  @override
+  String get aboutImpossibleProof =>
+      'मान लें कि ग्राफ़ बिना प्रतिच्छेद के बनाया जा सकता है। ऑयलर के सूत्र से इस छह शीर्षों और नौ किनारों वाले संयोजित ग्राफ़ में बाहरी क्षेत्र समेत पाँच क्षेत्र होंगे।\n\nहर किनारा किसी चक्र में है और हर चक्र दोनों समूहों से बारी-बारी गुज़रता है। इसलिए हर क्षेत्र की सीमा को किनारों के कम से कम चार पार्श्व चाहिए और पाँच क्षेत्रों को कम से कम बीस। मगर नौ किनारों के केवल अठारह पार्श्व हैं। यह एक विरोधाभास है।';
+
+  @override
   String get goal => 'लक्ष्य';
 
   @override
@@ -565,7 +696,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'हर दिन कम से कम चालों में जितने हो सकें उतने ग्राफ हल करें';
 
   @override
-  String get whyEveryPuzzleIsSolvable => 'हर पहेली हल क्यों हो सकती है';
+  String get aboutPuzzleTitle => 'हर समतलीय ग्राफ़ का हल क्यों है';
+
+  @override
+  String get aboutSolutionDescription =>
+      'समतल चित्र में किनारे घुमावदार हो सकते हैं। खेल में किनारे सीधे होते हैं। फारी के प्रमेय के अनुसार हर परिमित सरल समतलीय ग्राफ़ को सीधे किनारों से भी इस तरह बना सकते हैं कि कोई किनारा दूसरे को न काटे।\n\nचित्र का आकार बोर्ड के अनुसार बदलें और हर शीर्ष को उसकी जगह ले जाएँ। किनारे वही रहते हैं लेकिन अब वे एक दूसरे को नहीं काटते और पहेली हल हो जाती है।';
 
   @override
   String get planarGraphDescription =>

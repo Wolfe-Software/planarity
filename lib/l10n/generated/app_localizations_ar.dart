@@ -263,6 +263,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get downloadOnAppStore => 'تنزيل من App Store';
 
   @override
+  String get androidTesterBannerTitle => 'بلاناريتي قادمة إلى أندرويد';
+
+  @override
+  String get androidTesterBannerBody => 'ساعدنا بأن تصبح من أوائل المختبرين';
+
+  @override
+  String get androidTesterBannerJoin => 'انضم';
+
+  @override
   String get email => 'البريد الإلكتروني';
 
   @override
@@ -474,6 +483,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOut => 'تسجيل الخروج';
 
   @override
+  String get guestRankTitle => 'اعرف ترتيبك';
+
+  @override
+  String get guestRankDescription =>
+      'أنشئ حسابًا مجانيًا لتنافس لاعبين من حول العالم';
+
+  @override
   String get signUp => 'إنشاء حساب';
 
   @override
@@ -563,6 +579,117 @@ class AppLocalizationsAr extends AppLocalizations {
   String get about => 'حول';
 
   @override
+  String get aboutPlanarityTitle => 'ما معنى قابلية الرسم على المستوى';
+
+  @override
+  String get aboutDefinitions => 'تعريفات';
+
+  @override
+  String get aboutGraphTerm => 'الرسم البياني';
+
+  @override
+  String get aboutGraphDefinition =>
+      'مجموعة من الرؤوس ومجموعة من الحوافّ بينها';
+
+  @override
+  String get aboutVertexTerm => 'الرأس';
+
+  @override
+  String get aboutVertexDefinition => 'أحد العناصر التي نختار تمثيلها بنقطة';
+
+  @override
+  String get aboutEdgeTerm => 'الحافة';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'زوج غير مرتب من رأسين مختلفين نختار تمثيله بقطعة مستقيمة';
+
+  @override
+  String get aboutPlanarityTerm => 'الاستوائية';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'إمكانية رسم الرسم البياني على المستوى بحيث يكون كل رأس في نقطة مختلفة ولا تلتقي الحوافّ إلا عند أطراف مشتركة ولا تمرّ بأي رأس آخر';
+
+  @override
+  String get aboutSharedVertex => 'طرف مشترك';
+
+  @override
+  String get aboutCrossing => 'تقاطع حافتين';
+
+  @override
+  String get aboutPlanarTitle => 'الدورة قابلة للرسم على المستوى';
+
+  @override
+  String get aboutPlanarDescription =>
+      'تتبع الدورة ثلاث حوافّ على الأقل حتى تعود إلى الرأس الأول دون تكرار أي رأس آخر. ضع الرؤوس بالترتيب حول مضلّع وارسم الحوافّ على أضلاعه. لا تتقاطع الحوافّ. يوضّح المربّع حالة أربعة رؤوس.';
+
+  @override
+  String get aboutSquare => 'رسم بلا تقاطعات';
+
+  @override
+  String get aboutPractice => 'اسحب الرؤوس لفكّ تشابك الرسم البياني نفسه';
+
+  @override
+  String get aboutNoCrossings => 'بلا تقاطعات';
+
+  @override
+  String get aboutCrossingsRemain => 'لا تزال هناك تقاطعات';
+
+  @override
+  String get aboutSeparateVertices => 'افصل الرؤوس والحوافّ المتراكبة';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'الرأس $numberString';
+  }
+
+  @override
+  String get aboutVertexHint => 'استخدم مفاتيح الأسهم لتحريك هذا الرأس';
+
+  @override
+  String get aboutStartPolygon => 'صِل الرؤوس المتجاورة حول مضلّع';
+
+  @override
+  String get aboutKeepEdge => 'احتفظ بالحافة التي لا تتقاطع مع غيرها';
+
+  @override
+  String get aboutRejectEdge => 'استبعد الحافة التي تتقاطع مع حافة أخرى';
+
+  @override
+  String get aboutGenerationTitle => 'كيف تنشئ اللعبة رسومًا بيانية مستوية';
+
+  @override
+  String get aboutGenerationStart =>
+      'نضع الرؤوس حول مضلع محدب مثل المربع. نصل الرؤوس المتجاورة بأضلاعه فنحصل على رسم بلا تقاطعات.';
+
+  @override
+  String get aboutGenerationRule =>
+      'ثم نجرّب إضافة أقطار. يتقاطع قطران لا يشتركان في طرف إذا وفقط إذا تعاقبت أطرافهما حول المضلع. تستبعد اللعبة بهذه القاعدة كل قطر يتقاطع مع حافة سبق اختيارها.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'تبقى كل رسمة بلا تقاطعات بعد إضافة أي حافة مقبولة ولذلك يكون الرسم البياني الناتج مستويًا. ثم تبعثر اللعبة الرؤوس دون تغيير الحوافّ فيظل الترتيب الأصلي صالحًا.\n\nتبدأ المستويات الثلاثة الأولى بنقطة ثم حافة واحدة ثم مثلث. ولكل منها رسم بلا تقاطعات.';
+
+  @override
+  String get aboutImpossibleTitle => 'ليست كل الرسوم البيانية مستوية';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'قسّم ستة رؤوس إلى مجموعتين في كل منهما ثلاثة رؤوس. صِل كل رأس من إحدى المجموعتين بكل رأس من المجموعة الأخرى. ينتج عن ذلك تسع حوافّ. هذا الرسم البياني غير مستوٍ.';
+
+  @override
+  String get aboutWhy => 'البرهان';
+
+  @override
+  String get aboutImpossibleProof =>
+      'لنفترض أن الرسم ممكن بلا تقاطعات. بحسب صيغة أويلر، لهذا الرسم البياني المتّصل ذي الرؤوس الستة والحوافّ التسع خمسة أوجه بما فيها الوجه الخارجي.\n\nتقع كل حافة ضمن دورة وتتعاقب المجموعتان في كل دورة. لذا يحتاج كل وجه إلى أربعة جوانب من الحوافّ على الأقل، وتحتاج الأوجه الخمسة إلى عشرين على الأقل. لكن الحوافّ التسع لا تعطي سوى ثمانية عشر جانبًا. وهذا تناقض.';
+
+  @override
   String get goal => 'الهدف';
 
   @override
@@ -570,7 +697,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'حل أكبر عدد ممكن من الرسوم البيانية كل يوم بأقل عدد ممكن من الحركات';
 
   @override
-  String get whyEveryPuzzleIsSolvable => 'لماذا كل لغز قابل للحل';
+  String get aboutPuzzleTitle => 'لماذا يمكن حل كل رسم بياني مستوٍ';
+
+  @override
+  String get aboutSolutionDescription =>
+      'قد تكون حوافّ الرسم المستوي منحنية لكن اللعبة ترسمها مستقيمة. تقول مبرهنة فاري إن لكل رسم بياني مستوٍ بسيط ومنتهٍ رسمًا بحوافّ مستقيمة بلا تقاطعات.\n\nنضبط حجم الرسم ليلائم اللوحة وننقل كل رأس إلى موضعه فيه. تبقى الحوافّ نفسها من دون تقاطعات فيُحل اللغز.';
 
   @override
   String get planarGraphDescription =>

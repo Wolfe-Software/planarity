@@ -257,6 +257,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get downloadOnAppStore => 'tải về trên App Store';
 
   @override
+  String get androidTesterBannerTitle => 'planarity sắp có mặt trên android';
+
+  @override
+  String get androidTesterBannerBody =>
+      'hãy giúp chúng tôi thử nghiệm ứng dụng trước khi ra mắt';
+
+  @override
+  String get androidTesterBannerJoin => 'tham gia';
+
+  @override
   String get email => 'email';
 
   @override
@@ -473,6 +483,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get signOut => 'đăng xuất';
 
   @override
+  String get guestRankTitle => 'xem thứ hạng của bạn';
+
+  @override
+  String get guestRankDescription =>
+      'tạo tài khoản miễn phí để so tài với người chơi khắp thế giới';
+
+  @override
   String get signUp => 'đăng ký';
 
   @override
@@ -569,6 +586,118 @@ class AppLocalizationsVi extends AppLocalizations {
   String get about => 'Về';
 
   @override
+  String get aboutPlanarityTitle => 'tính phẳng là gì';
+
+  @override
+  String get aboutDefinitions => 'định nghĩa';
+
+  @override
+  String get aboutGraphTerm => 'đồ thị';
+
+  @override
+  String get aboutGraphDefinition =>
+      'một tập hợp các đỉnh cùng với một tập hợp các cạnh giữa những đỉnh đó';
+
+  @override
+  String get aboutVertexTerm => 'đỉnh';
+
+  @override
+  String get aboutVertexDefinition =>
+      'một trong các đối tượng được chọn để biểu diễn bằng một điểm';
+
+  @override
+  String get aboutEdgeTerm => 'cạnh';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'một cặp không có thứ tự gồm hai đỉnh khác nhau mà ta chọn biểu diễn bằng một đoạn thẳng';
+
+  @override
+  String get aboutPlanarityTerm => 'tính phẳng';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'khả năng vẽ đồ thị trên mặt phẳng sao cho mỗi đỉnh ở một điểm riêng và các cạnh chỉ gặp nhau ở đầu mút chung mà không đi qua đỉnh nào khác';
+
+  @override
+  String get aboutSharedVertex => 'đầu mút chung';
+
+  @override
+  String get aboutCrossing => 'các cạnh cắt nhau';
+
+  @override
+  String get aboutPlanarTitle => 'chu trình là đồ thị phẳng';
+
+  @override
+  String get aboutPlanarDescription =>
+      'chu trình đi theo ít nhất ba cạnh để trở về đỉnh đầu tiên mà không lặp lại đỉnh nào khác. đặt các đỉnh theo thứ tự quanh một đa giác rồi vẽ các cạnh dọc theo các cạnh đa giác. không có cạnh nào cắt nhau. hình vuông minh họa trường hợp bốn đỉnh.';
+
+  @override
+  String get aboutSquare => 'hình vẽ không có cạnh cắt nhau';
+
+  @override
+  String get aboutPractice => 'kéo các đỉnh để gỡ rối cùng một đồ thị';
+
+  @override
+  String get aboutNoCrossings => 'không có cạnh cắt nhau';
+
+  @override
+  String get aboutCrossingsRemain => 'vẫn còn cạnh cắt nhau';
+
+  @override
+  String get aboutSeparateVertices => 'tách các đỉnh và cạnh bị chồng lên nhau';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'đỉnh $numberString';
+  }
+
+  @override
+  String get aboutVertexHint => 'dùng các phím mũi tên để di chuyển đỉnh này';
+
+  @override
+  String get aboutStartPolygon => 'nối các đỉnh kề nhau quanh một đa giác';
+
+  @override
+  String get aboutKeepEdge => 'giữ cạnh không cắt cạnh nào khác';
+
+  @override
+  String get aboutRejectEdge => 'bỏ cạnh cắt một cạnh khác';
+
+  @override
+  String get aboutGenerationTitle => 'cách trò chơi tạo đồ thị phẳng';
+
+  @override
+  String get aboutGenerationStart =>
+      'đặt các đỉnh ở các góc của một đa giác lồi như hình vuông. nối các đỉnh kề nhau dọc theo các cạnh đa giác để được hình vẽ không có giao cắt.';
+
+  @override
+  String get aboutGenerationRule =>
+      'sau đó thử thêm đường chéo. hai đường chéo không có đầu mút chung cắt nhau khi và chỉ khi các đầu mút của chúng xen kẽ quanh đa giác. trò chơi dùng quy tắc này để bỏ qua đường chéo sẽ cắt một cạnh đã chọn.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'mỗi cạnh được thêm vào vẫn giữ cho hình vẽ không có giao cắt nên đồ thị cuối cùng là đồ thị phẳng. sau đó trò chơi xáo trộn các đỉnh mà không đổi cạnh. cách xếp ban đầu vẫn dùng được.\n\nba màn đầu lần lượt bắt đầu với một điểm, một cạnh và một tam giác. cả ba đều có sẵn hình vẽ không giao cắt.';
+
+  @override
+  String get aboutImpossibleTitle => 'không phải đồ thị nào cũng phẳng';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'chia sáu đỉnh thành hai nhóm, mỗi nhóm ba đỉnh. nối mỗi đỉnh trong một nhóm với mọi đỉnh của nhóm kia. ta được chín cạnh. đồ thị này không phẳng.';
+
+  @override
+  String get aboutWhy => 'chứng minh';
+
+  @override
+  String get aboutImpossibleProof =>
+      'giả sử có thể vẽ đồ thị mà không có cạnh cắt nhau. theo công thức euler, đồ thị liên thông này với sáu đỉnh và chín cạnh sẽ có năm miền kể cả miền ngoài.\n\nmỗi cạnh thuộc một chu trình và mọi chu trình đều đi xen kẽ giữa hai nhóm. mỗi miền cần ít nhất bốn cạnh trên biên nên năm miền cần ít nhất hai mươi lượt cạnh. nhưng chín cạnh chỉ cung cấp mười tám lượt vì mỗi cạnh có hai phía. đây là mâu thuẫn.';
+
+  @override
   String get goal => 'mục tiêu';
 
   @override
@@ -576,8 +705,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'giải càng nhiều đồ thị càng tốt mỗi ngày với càng ít bước di chuyển càng tốt';
 
   @override
-  String get whyEveryPuzzleIsSolvable =>
-      'tại sao mọi câu đố đều có thể giải được';
+  String get aboutPuzzleTitle => 'vì sao mọi đồ thị phẳng đều có lời giải';
+
+  @override
+  String get aboutSolutionDescription =>
+      'hình vẽ phẳng có thể dùng cạnh cong. trò chơi dùng cạnh thẳng. định lý fáry cho biết mọi đồ thị phẳng đơn hữu hạn đều có thể vẽ bằng cạnh thẳng mà không có giao cắt.\n\nđổi tỉ lệ hình vẽ cho vừa bảng rồi di chuyển mỗi đỉnh đến đúng vị trí. các cạnh vẫn như cũ nhưng không còn cắt nhau nên câu đố đã được giải.';
 
   @override
   String get planarGraphDescription =>

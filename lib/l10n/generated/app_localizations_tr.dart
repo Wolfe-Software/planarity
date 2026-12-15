@@ -257,6 +257,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get downloadOnAppStore => 'App Store\'dan indir';
 
   @override
+  String get androidTesterBannerTitle => 'planarity android’e geliyor';
+
+  @override
+  String get androidTesterBannerBody =>
+      'uygulamayı herkesten önce deneyerek bize yardımcı ol';
+
+  @override
+  String get androidTesterBannerJoin => 'katıl';
+
+  @override
   String get email => 'e-posta';
 
   @override
@@ -474,6 +484,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get signOut => 'çıkış yap';
 
   @override
+  String get guestRankTitle => 'sıralamadaki yerini gör';
+
+  @override
+  String get guestRankDescription =>
+      'dünyanın dört bir yanından oyuncularla yarışmak için ücretsiz bir hesap oluştur';
+
+  @override
   String get signUp => 'kaydol';
 
   @override
@@ -567,6 +584,120 @@ class AppLocalizationsTr extends AppLocalizations {
   String get about => 'hakkında';
 
   @override
+  String get aboutPlanarityTitle => 'düzlemsellik nedir';
+
+  @override
+  String get aboutDefinitions => 'tanımlar';
+
+  @override
+  String get aboutGraphTerm => 'çizge';
+
+  @override
+  String get aboutGraphDefinition =>
+      'bir köşe kümesi ve bu köşeler arasındaki kenarların kümesi';
+
+  @override
+  String get aboutVertexTerm => 'köşe';
+
+  @override
+  String get aboutVertexDefinition =>
+      'noktayla göstermeyi seçtiğimiz nesnelerden biri';
+
+  @override
+  String get aboutEdgeTerm => 'kenar';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'birbirinden farklı iki köşeden oluşan ve doğru parçasıyla göstermeyi seçtiğimiz sırasız bir çift';
+
+  @override
+  String get aboutPlanarityTerm => 'düzlemsellik';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'bir çizgeyi her köşe ayrı bir noktada olacak ve kenarlar sadece ortak uçlarda buluşup başka hiçbir köşeden geçmeyecek şekilde düzlemde çizebilme';
+
+  @override
+  String get aboutSharedVertex => 'ortak uç';
+
+  @override
+  String get aboutCrossing => 'kenar kesişmesi';
+
+  @override
+  String get aboutPlanarTitle => 'bir çevrim düzlemseldir';
+
+  @override
+  String get aboutPlanarDescription =>
+      'bir çevrim, başka hiçbir köşeyi tekrarlamadan en az üç kenar üzerinden ilk köşesine döner. köşeleri bir çokgenin çevresine sırayla yerleştir ve kenarları çokgenin kenarları boyunca çiz. kesişme olmaz. kare bunu dört köşe için gösterir.';
+
+  @override
+  String get aboutSquare => 'kesişmesiz bir çizim';
+
+  @override
+  String get aboutPractice => 'aynı çizgeyi çözmek için köşeleri sürükle';
+
+  @override
+  String get aboutNoCrossings => 'kesişme yok';
+
+  @override
+  String get aboutCrossingsRemain => 'kesişmeler var';
+
+  @override
+  String get aboutSeparateVertices =>
+      'üst üste gelen köşeleri ve kenarları ayır';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'köşe $numberString';
+  }
+
+  @override
+  String get aboutVertexHint => 'bu köşeyi taşımak için ok tuşlarını kullan';
+
+  @override
+  String get aboutStartPolygon =>
+      'bir çokgenin çevresindeki komşu köşeleri birleştir';
+
+  @override
+  String get aboutKeepEdge => 'başka bir kenarı kesmeyen kenarı tut';
+
+  @override
+  String get aboutRejectEdge => 'başka bir kenarı kesen kenarı ekleme';
+
+  @override
+  String get aboutGenerationTitle => 'oyun düzlemsel çizgeleri nasıl oluşturur';
+
+  @override
+  String get aboutGenerationStart =>
+      'köşeleri kare gibi dışbükey bir çokgenin köşelerine yerleştir. komşuları çokgenin kenarları boyunca birleştirince kesişmesiz bir çizim elde edersin.';
+
+  @override
+  String get aboutGenerationRule =>
+      'sonra köşegen eklemeyi dene. ortak ucu olmayan iki köşegen ancak ve ancak uçları çokgenin çevresinde dönüşümlü sıralanırsa kesişir. oyun bu kuralla daha önce seçilmiş bir kenarı kesecek köşegenleri eler.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'eklenen her kenardan sonra çizim kesişmesiz kalır. bu yüzden ortaya çıkan çizge düzlemseldir. oyun sonra kenarları değiştirmeden köşeleri dağıtır. başlangıçtaki düzen hâlâ geçerlidir.\n\nilk üç seviye sırasıyla bir nokta, tek bir kenar ve bir üçgenle başlar. üçünün de zaten kesişmesiz bir çizimi vardır.';
+
+  @override
+  String get aboutImpossibleTitle => 'bazı çizgeler düzlemsel değildir';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'altı köşeyi üçer kişilik iki gruba ayır. bir gruptaki her köşeyi diğer gruptaki her köşeye bağla. dokuz kenar oluşur. bu çizge düzlemsel değildir.';
+
+  @override
+  String get aboutWhy => 'ispat';
+
+  @override
+  String get aboutImpossibleProof =>
+      'çizgenin kesişme olmadan çizilebildiğini varsayalım. euler formülüne göre altı köşeli ve dokuz kenarlı bu bağlantılı çizgenin dış bölgeyle birlikte beş bölgesi olurdu.\n\nher kenar bir çevrime aittir ve her çevrim gruplar arasında gidip gelir. dolayısıyla her bölge en az dört kenar yanı, beş bölge ise en az yirmi kenar yanı gerektirir. oysa dokuz kenarın toplam on sekiz yanı vardır. bu bir çelişkidir.';
+
+  @override
   String get goal => 'hedef';
 
   @override
@@ -574,7 +705,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'mümkün olduğunca az hamle ile her gün mümkün olduğunca çok grafik çözün';
 
   @override
-  String get whyEveryPuzzleIsSolvable => 'neden her bulmaca çözülebilir';
+  String get aboutPuzzleTitle => 'her düzlemsel çizge neden çözülebilir';
+
+  @override
+  String get aboutSolutionDescription =>
+      'düzlemsel bir çizimde kenarlar eğri olabilir. oyun düz kenarlar kullanır. fáry teoremine göre her sonlu basit düzlemsel çizge düz kenarlarla ve kesişme olmadan da çizilebilir.\n\nçizimi oyun alanına sığacak şekilde ölçekle ve her köşeyi yerine taşı. aynı kenarlar artık kesişmediği için bulmaca çözülür.';
 
   @override
   String get planarGraphDescription =>

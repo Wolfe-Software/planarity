@@ -261,6 +261,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get downloadOnAppStore => 'descargar en App Store';
 
   @override
+  String get androidTesterBannerTitle => 'planarity llega a android';
+
+  @override
+  String get androidTesterBannerBody =>
+      'ayúdanos a probar la app antes de su lanzamiento';
+
+  @override
+  String get androidTesterBannerJoin => 'únete';
+
+  @override
   String get email => 'correo';
 
   @override
@@ -477,6 +487,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signOut => 'cerrar sesión';
 
   @override
+  String get guestRankTitle => 'mira tu puesto';
+
+  @override
+  String get guestRankDescription =>
+      'crea una cuenta gratis para competir con jugadores de todo el mundo';
+
+  @override
   String get signUp => 'registrarse';
 
   @override
@@ -575,6 +592,121 @@ class AppLocalizationsEs extends AppLocalizations {
   String get about => 'acerca de';
 
   @override
+  String get aboutPlanarityTitle => 'qué es la planaridad';
+
+  @override
+  String get aboutDefinitions => 'definiciones';
+
+  @override
+  String get aboutGraphTerm => 'grafo';
+
+  @override
+  String get aboutGraphDefinition =>
+      'un conjunto de vértices junto con un conjunto de aristas entre ellos';
+
+  @override
+  String get aboutVertexTerm => 'vértice';
+
+  @override
+  String get aboutVertexDefinition =>
+      'uno de los objetos que elegimos representar con un punto';
+
+  @override
+  String get aboutEdgeTerm => 'arista';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'un par no ordenado de vértices distintos que elegimos representar con un segmento de recta';
+
+  @override
+  String get aboutPlanarityTerm => 'planaridad';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'la posibilidad de dibujar un grafo en el plano con cada vértice en un punto distinto y con aristas que solo se tocan en extremos comunes y no pasan por ningún otro vértice';
+
+  @override
+  String get aboutSharedVertex => 'extremo común';
+
+  @override
+  String get aboutCrossing => 'cruce de aristas';
+
+  @override
+  String get aboutPlanarTitle => 'un ciclo es plano';
+
+  @override
+  String get aboutPlanarDescription =>
+      'un ciclo recorre al menos tres aristas hasta volver al primer vértice sin repetir otro. coloca sus vértices en orden alrededor de un polígono y dibuja las aristas sobre sus lados. no hay cruces. el cuadrado lo muestra para cuatro vértices.';
+
+  @override
+  String get aboutSquare => 'un dibujo sin cruces';
+
+  @override
+  String get aboutPractice =>
+      'arrastra los vértices para desenredar el mismo grafo';
+
+  @override
+  String get aboutNoCrossings => 'sin cruces';
+
+  @override
+  String get aboutCrossingsRemain => 'quedan cruces';
+
+  @override
+  String get aboutSeparateVertices =>
+      'separa los vértices y las aristas superpuestos';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'vértice $numberString';
+  }
+
+  @override
+  String get aboutVertexHint => 'usa las flechas para mover este vértice';
+
+  @override
+  String get aboutStartPolygon =>
+      'une los vértices vecinos alrededor de un polígono';
+
+  @override
+  String get aboutKeepEdge => 'conserva una arista si no cruza otra';
+
+  @override
+  String get aboutRejectEdge => 'descarta una arista si cruza otra';
+
+  @override
+  String get aboutGenerationTitle => 'cómo crea grafos planos el juego';
+
+  @override
+  String get aboutGenerationStart =>
+      'colocamos los vértices en las esquinas de un polígono convexo como un cuadrado. unimos los vecinos por los lados para obtener un dibujo sin cruces.';
+
+  @override
+  String get aboutGenerationRule =>
+      'luego probamos distintas diagonales. dos diagonales sin un extremo común se cruzan exactamente cuando sus extremos se alternan alrededor del polígono. con esta regla el juego descarta toda diagonal que cruzaría una arista ya elegida.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'cada arista añadida mantiene el dibujo sin cruces. por eso el grafo final es plano. luego el juego dispersa los vértices sin cambiar las aristas y la disposición original sigue funcionando.\n\nlos tres primeros niveles empiezan con un punto, una sola arista y un triángulo. los tres ya se pueden dibujar sin cruces.';
+
+  @override
+  String get aboutImpossibleTitle => 'algunos grafos no son planos';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'divide seis vértices en dos grupos de tres. une cada vértice de un grupo con cada vértice del otro. obtienes nueve aristas. el grafo no es plano.';
+
+  @override
+  String get aboutWhy => 'demostración';
+
+  @override
+  String get aboutImpossibleProof =>
+      'supón que el grafo puede dibujarse sin cruces. por la fórmula de euler, este grafo conexo con seis vértices y nueve aristas tendría cinco caras incluida la exterior.\n\ncada arista pertenece a un ciclo y los ciclos alternan entre los dos grupos. cada cara necesita por tanto al menos cuatro lados de arista y cinco caras necesitan al menos veinte. pero las nueve aristas solo aportan dieciocho lados. esto es una contradicción.';
+
+  @override
   String get goal => 'objetivo';
 
   @override
@@ -582,8 +714,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'resuelve tantos grafos como puedas cada día con la menor cantidad de movimientos posible';
 
   @override
-  String get whyEveryPuzzleIsSolvable =>
-      'por qué cada rompecabezas tiene solución';
+  String get aboutPuzzleTitle => 'por qué todo grafo plano tiene solución';
+
+  @override
+  String get aboutSolutionDescription =>
+      'un dibujo plano puede tener aristas curvas. el juego las dibuja rectas. el teorema de fáry dice que todo grafo plano simple y finito también tiene un dibujo con aristas rectas y sin cruces.\n\najusta el tamaño del dibujo al tablero y mueve cada vértice a su lugar. las mismas aristas quedan sin cruces y el rompecabezas está resuelto.';
 
   @override
   String get planarGraphDescription =>

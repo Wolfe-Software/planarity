@@ -572,6 +572,24 @@ abstract class AppLocalizations {
   /// **'download on the App Store'**
   String get downloadOnAppStore;
 
+  /// No description provided for @androidTesterBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'planarity is coming to android'**
+  String get androidTesterBannerTitle;
+
+  /// No description provided for @androidTesterBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'help by becoming an early tester'**
+  String get androidTesterBannerBody;
+
+  /// No description provided for @androidTesterBannerJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'join'**
+  String get androidTesterBannerJoin;
+
   /// No description provided for @email.
   ///
   /// In en, this message translates to:
@@ -942,6 +960,18 @@ abstract class AppLocalizations {
   /// **'sign out'**
   String get signOut;
 
+  /// No description provided for @guestRankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'see where you rank'**
+  String get guestRankTitle;
+
+  /// No description provided for @guestRankDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'create a free account to compete with players across the world'**
+  String get guestRankDescription;
+
   /// No description provided for @signUp.
   ///
   /// In en, this message translates to:
@@ -1110,6 +1140,198 @@ abstract class AppLocalizations {
   /// **'about'**
   String get about;
 
+  /// No description provided for @aboutPlanarityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'what is planarity'**
+  String get aboutPlanarityTitle;
+
+  /// No description provided for @aboutDefinitions.
+  ///
+  /// In en, this message translates to:
+  /// **'definitions'**
+  String get aboutDefinitions;
+
+  /// No description provided for @aboutGraphTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'graph'**
+  String get aboutGraphTerm;
+
+  /// No description provided for @aboutGraphDefinition.
+  ///
+  /// In en, this message translates to:
+  /// **'a set of vertices together with a set of edges between them'**
+  String get aboutGraphDefinition;
+
+  /// No description provided for @aboutVertexTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'vertex'**
+  String get aboutVertexTerm;
+
+  /// No description provided for @aboutVertexDefinition.
+  ///
+  /// In en, this message translates to:
+  /// **'one of the objects we choose to represent as a dot'**
+  String get aboutVertexDefinition;
+
+  /// No description provided for @aboutEdgeTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'edge'**
+  String get aboutEdgeTerm;
+
+  /// No description provided for @aboutEdgeDefinition.
+  ///
+  /// In en, this message translates to:
+  /// **'an unordered pair of distinct vertices which we choose to represent as a line segment'**
+  String get aboutEdgeDefinition;
+
+  /// No description provided for @aboutPlanarityTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'planarity'**
+  String get aboutPlanarityTerm;
+
+  /// No description provided for @aboutPlanarityDefinition.
+  ///
+  /// In en, this message translates to:
+  /// **'the ability to draw a graph in the plane with vertices at distinct points and edges that meet only at shared endpoints and never pass through another vertex'**
+  String get aboutPlanarityDefinition;
+
+  /// No description provided for @aboutSharedVertex.
+  ///
+  /// In en, this message translates to:
+  /// **'shared endpoint'**
+  String get aboutSharedVertex;
+
+  /// No description provided for @aboutCrossing.
+  ///
+  /// In en, this message translates to:
+  /// **'edge crossing'**
+  String get aboutCrossing;
+
+  /// No description provided for @aboutPlanarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'a cycle is planar'**
+  String get aboutPlanarTitle;
+
+  /// No description provided for @aboutPlanarDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'a cycle follows at least three edges back to its first vertex without repeating any other vertex. put its vertices in order around a polygon and draw its edges along the sides. no edges cross. the square shows this for four vertices.'**
+  String get aboutPlanarDescription;
+
+  /// No description provided for @aboutSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'a drawing with no crossings'**
+  String get aboutSquare;
+
+  /// No description provided for @aboutPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'drag the vertices to untangle the same graph'**
+  String get aboutPractice;
+
+  /// No description provided for @aboutNoCrossings.
+  ///
+  /// In en, this message translates to:
+  /// **'no crossings'**
+  String get aboutNoCrossings;
+
+  /// No description provided for @aboutCrossingsRemain.
+  ///
+  /// In en, this message translates to:
+  /// **'crossings remain'**
+  String get aboutCrossingsRemain;
+
+  /// No description provided for @aboutSeparateVertices.
+  ///
+  /// In en, this message translates to:
+  /// **'separate overlapping vertices and edges'**
+  String get aboutSeparateVertices;
+
+  /// No description provided for @aboutVertex.
+  ///
+  /// In en, this message translates to:
+  /// **'vertex {number}'**
+  String aboutVertex(int number);
+
+  /// No description provided for @aboutVertexHint.
+  ///
+  /// In en, this message translates to:
+  /// **'use the arrow keys to move this vertex'**
+  String get aboutVertexHint;
+
+  /// No description provided for @aboutStartPolygon.
+  ///
+  /// In en, this message translates to:
+  /// **'join neighbors around a polygon'**
+  String get aboutStartPolygon;
+
+  /// No description provided for @aboutKeepEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'keep an edge that does not cross another'**
+  String get aboutKeepEdge;
+
+  /// No description provided for @aboutRejectEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'leave out an edge that crosses another'**
+  String get aboutRejectEdge;
+
+  /// No description provided for @aboutGenerationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'how the game builds planar graphs'**
+  String get aboutGenerationTitle;
+
+  /// No description provided for @aboutGenerationStart.
+  ///
+  /// In en, this message translates to:
+  /// **'start with the vertices around a convex polygon such as a square. join neighbors along the sides to get a drawing with no crossings.'**
+  String get aboutGenerationStart;
+
+  /// No description provided for @aboutGenerationRule.
+  ///
+  /// In en, this message translates to:
+  /// **'then try adding diagonals. two diagonals with no shared endpoint cross exactly when their endpoints alternate around the polygon. the game uses this rule to skip any diagonal that would cross an edge it already kept.'**
+  String get aboutGenerationRule;
+
+  /// No description provided for @aboutPuzzleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'each added edge keeps the drawing free of crossings so the finished graph is planar. the game then scatters the vertices without changing the edges. the original arrangement still works.\n\nthe first three levels start with a dot, a single edge and a triangle. each already has a drawing with no crossings.'**
+  String get aboutPuzzleDescription;
+
+  /// No description provided for @aboutImpossibleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'some graphs are not planar'**
+  String get aboutImpossibleTitle;
+
+  /// No description provided for @aboutImpossibleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'split six vertices into two groups of three. join every vertex in one group to every vertex in the other. this gives nine edges. the graph is not planar.'**
+  String get aboutImpossibleDescription;
+
+  /// No description provided for @aboutWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'proof'**
+  String get aboutWhy;
+
+  /// No description provided for @aboutImpossibleProof.
+  ///
+  /// In en, this message translates to:
+  /// **'suppose the graph had a drawing with no crossings. euler’s formula says that six vertices and nine edges in this connected graph give five faces including the outside.\n\nevery edge lies on a cycle and every cycle alternates between the two groups. so each face needs at least four edge sides and five faces need at least twenty. but each edge supplies two sides and nine edges supply only eighteen. this is a contradiction.'**
+  String get aboutImpossibleProof;
+
   /// No description provided for @goal.
   ///
   /// In en, this message translates to:
@@ -1122,11 +1344,17 @@ abstract class AppLocalizations {
   /// **'solve as many graphs as you can each day with as few moves as possible'**
   String get goalDescription;
 
-  /// No description provided for @whyEveryPuzzleIsSolvable.
+  /// No description provided for @aboutPuzzleTitle.
   ///
   /// In en, this message translates to:
-  /// **'why every puzzle is solvable'**
-  String get whyEveryPuzzleIsSolvable;
+  /// **'why every planar graph is solvable'**
+  String get aboutPuzzleTitle;
+
+  /// No description provided for @aboutSolutionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'a planar drawing can use curved edges. the game uses straight ones. the theorem of fáry says every finite simple planar graph also has a drawing with straight edges and no crossings.\n\nscale that drawing to fit the board and move each vertex to its place. the same edges now have no crossings so the puzzle is solved.'**
+  String get aboutSolutionDescription;
 
   /// No description provided for @planarGraphDescription.
   ///

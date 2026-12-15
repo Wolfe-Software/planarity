@@ -260,6 +260,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get downloadOnAppStore => 'télécharger sur l\'App Store';
 
   @override
+  String get androidTesterBannerTitle => 'planarity arrive sur android';
+
+  @override
+  String get androidTesterBannerBody =>
+      'aide-nous en testant l’appli en avant-première';
+
+  @override
+  String get androidTesterBannerJoin => 'participer';
+
+  @override
   String get email => 'e-mail';
 
   @override
@@ -479,6 +489,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signOut => 'se déconnecter';
 
   @override
+  String get guestRankTitle => 'découvre ton classement';
+
+  @override
+  String get guestRankDescription =>
+      'crée un compte gratuit pour te mesurer à des joueurs du monde entier';
+
+  @override
   String get signUp => 's\'inscrire';
 
   @override
@@ -577,6 +594,123 @@ class AppLocalizationsFr extends AppLocalizations {
   String get about => 'à propos';
 
   @override
+  String get aboutPlanarityTitle => 'la planarité';
+
+  @override
+  String get aboutDefinitions => 'définitions';
+
+  @override
+  String get aboutGraphTerm => 'graphe';
+
+  @override
+  String get aboutGraphDefinition =>
+      'un ensemble de sommets accompagné d’un ensemble d’arêtes entre eux';
+
+  @override
+  String get aboutVertexTerm => 'sommet';
+
+  @override
+  String get aboutVertexDefinition =>
+      'un des objets que l’on choisit de représenter par un point';
+
+  @override
+  String get aboutEdgeTerm => 'arête';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'une paire non ordonnée de sommets distincts que l’on choisit de représenter par un segment de droite';
+
+  @override
+  String get aboutPlanarityTerm => 'planarité';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'la possibilité de dessiner un graphe dans le plan avec chaque sommet en un point distinct et des arêtes qui se rencontrent seulement à leurs extrémités communes et ne passent par aucun autre sommet';
+
+  @override
+  String get aboutSharedVertex => 'extrémité commune';
+
+  @override
+  String get aboutCrossing => 'croisement d’arêtes';
+
+  @override
+  String get aboutPlanarTitle => 'un cycle est planaire';
+
+  @override
+  String get aboutPlanarDescription =>
+      'un cycle suit au moins trois arêtes et revient au premier sommet sans repasser par un autre sommet. place ses sommets dans l’ordre autour d’un polygone et dessine les arêtes sur les côtés. aucune arête ne se croise. le carré l’illustre pour quatre sommets.';
+
+  @override
+  String get aboutSquare => 'un dessin sans croisement';
+
+  @override
+  String get aboutPractice => 'déplace les sommets pour démêler le même graphe';
+
+  @override
+  String get aboutNoCrossings => 'aucun croisement';
+
+  @override
+  String get aboutCrossingsRemain => 'il reste des croisements';
+
+  @override
+  String get aboutSeparateVertices =>
+      'sépare les sommets et les arêtes qui se chevauchent';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'sommet $numberString';
+  }
+
+  @override
+  String get aboutVertexHint =>
+      'utilise les touches fléchées pour déplacer ce sommet';
+
+  @override
+  String get aboutStartPolygon =>
+      'relie les sommets voisins autour d’un polygone';
+
+  @override
+  String get aboutKeepEdge =>
+      'garde une arête si elle n’en croise aucune autre';
+
+  @override
+  String get aboutRejectEdge => 'écarte une arête si elle en croise une autre';
+
+  @override
+  String get aboutGenerationTitle =>
+      'comment le jeu construit des graphes planaires';
+
+  @override
+  String get aboutGenerationStart =>
+      'on place les sommets aux coins d’un polygone convexe comme un carré. on relie les voisins le long des côtés pour obtenir un dessin sans croisement.';
+
+  @override
+  String get aboutGenerationRule =>
+      'on essaie ensuite d’ajouter des diagonales. deux diagonales sans extrémité commune se croisent exactement quand leurs extrémités alternent autour du polygone. avec cette règle le jeu écarte toute diagonale qui croiserait une arête déjà retenue.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'chaque arête ajoutée laisse le dessin sans croisement. le graphe final est donc planaire. le jeu disperse ensuite les sommets sans modifier les arêtes. la disposition de départ reste valable.\n\nles trois premiers niveaux commencent par un point, une seule arête et un triangle. tous trois ont déjà un dessin sans croisement.';
+
+  @override
+  String get aboutImpossibleTitle => 'certains graphes ne sont pas planaires';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'sépare six sommets en deux groupes de trois. relie chaque sommet d’un groupe à chacun des sommets de l’autre. on obtient neuf arêtes. ce graphe n’est pas planaire.';
+
+  @override
+  String get aboutWhy => 'démonstration';
+
+  @override
+  String get aboutImpossibleProof =>
+      'supposons qu’on puisse dessiner ce graphe sans croisement. selon la formule d’euler, ce graphe connexe à six sommets et neuf arêtes aurait cinq faces en comptant l’extérieur.\n\nchaque arête appartient à un cycle et les cycles alternent entre les groupes. chaque face exige donc au moins quatre côtés d’arête et cinq faces en exigent au moins vingt. or les neuf arêtes ne fournissent que dix-huit côtés. c’est une contradiction.';
+
+  @override
   String get goal => 'but';
 
   @override
@@ -584,8 +718,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'résolvez autant de graphiques que possible chaque jour avec le moins de mouvements possible';
 
   @override
-  String get whyEveryPuzzleIsSolvable =>
-      'pourquoi chaque puzzle peut être résolu';
+  String get aboutPuzzleTitle => 'pourquoi tout graphe planaire a une solution';
+
+  @override
+  String get aboutSolutionDescription =>
+      'un dessin planaire peut avoir des arêtes courbes. le jeu utilise des arêtes droites. le théorème de fáry dit que tout graphe planaire simple et fini admet aussi un dessin avec des arêtes droites et sans croisement.\n\nadapte la taille du dessin au plateau et déplace chaque sommet à sa place. les mêmes arêtes ne se croisent plus et le puzzle est résolu.';
 
   @override
   String get planarGraphDescription =>

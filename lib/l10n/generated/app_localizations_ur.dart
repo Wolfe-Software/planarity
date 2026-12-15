@@ -254,6 +254,16 @@ class AppLocalizationsUr extends AppLocalizations {
   String get downloadOnAppStore => 'App Store سے ڈاؤن لوڈ کریں';
 
   @override
+  String get androidTesterBannerTitle => 'پلینیرٹی اینڈرائیڈ پر آ رہی ہے';
+
+  @override
+  String get androidTesterBannerBody =>
+      'ایپ کو ریلیز سے پہلے آزما کر ہماری مدد کریں';
+
+  @override
+  String get androidTesterBannerJoin => 'شامل ہوں';
+
+  @override
   String get email => 'ای میل';
 
   @override
@@ -469,6 +479,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get signOut => 'سائن آؤٹ';
 
   @override
+  String get guestRankTitle => 'اپنی درجہ بندی دیکھیں';
+
+  @override
+  String get guestRankDescription =>
+      'دنیا بھر کے کھلاڑیوں سے مقابلہ کرنے کے لیے مفت اکاؤنٹ بنائیں';
+
+  @override
   String get signUp => 'سائن اپ';
 
   @override
@@ -562,6 +579,120 @@ class AppLocalizationsUr extends AppLocalizations {
   String get about => 'بارے میں';
 
   @override
+  String get aboutPlanarityTitle => 'گراف کی سطحیت کیا ہے';
+
+  @override
+  String get aboutDefinitions => 'تعریفیں';
+
+  @override
+  String get aboutGraphTerm => 'گراف';
+
+  @override
+  String get aboutGraphDefinition =>
+      'راسوں کا ایک مجموعہ اور ان راسوں کے درمیان کناروں کا ایک مجموعہ';
+
+  @override
+  String get aboutVertexTerm => 'راس';
+
+  @override
+  String get aboutVertexDefinition =>
+      'ان چیزوں میں سے ایک جنہیں ہم نقطے سے ظاہر کرتے ہیں';
+
+  @override
+  String get aboutEdgeTerm => 'کنارہ';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'دو مختلف راسوں کا جوڑا جس میں ترتیب کی اہمیت نہیں اور جسے ہم خط کے ایک قطعے سے ظاہر کرنے کا انتخاب کرتے ہیں';
+
+  @override
+  String get aboutPlanarityTerm => 'سطحیت';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'گراف کو مستوی پر یوں بنانے کی صلاحیت کہ ہر راس الگ نقطے پر ہو اور کنارے صرف مشترک سروں پر ملیں اور کسی دوسرے راس سے نہ گزریں';
+
+  @override
+  String get aboutSharedVertex => 'مشترک سرا';
+
+  @override
+  String get aboutCrossing => 'کناروں کا تقاطع';
+
+  @override
+  String get aboutPlanarTitle => 'چکر سطحی ہوتا ہے';
+
+  @override
+  String get aboutPlanarDescription =>
+      'ایک چکر کم از کم تین کناروں پر چلتے ہوئے کسی اور راس کو دہرائے بغیر پہلے راس پر لوٹ آتا ہے۔ راسوں کو ترتیب سے ایک کثیرالاضلاع کے گرد رکھیں اور کنارے اس کے اضلاع کے ساتھ بنائیں۔ کوئی تقاطع نہیں ہوگا۔ مربع چار راسوں کی مثال ہے۔';
+
+  @override
+  String get aboutSquare => 'تقاطع کے بغیر ایک شکل';
+
+  @override
+  String get aboutPractice => 'اسی گراف کو سلجھانے کے لیے راس کھینچیں';
+
+  @override
+  String get aboutNoCrossings => 'کوئی تقاطع نہیں';
+
+  @override
+  String get aboutCrossingsRemain => 'ابھی تقاطع باقی ہیں';
+
+  @override
+  String get aboutSeparateVertices =>
+      'ایک دوسرے پر آئے ہوئے راس اور کنارے الگ کریں';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'راس $numberString';
+  }
+
+  @override
+  String get aboutVertexHint =>
+      'اس راس کو منتقل کرنے کے لیے تیر والی کلیدیں استعمال کریں';
+
+  @override
+  String get aboutStartPolygon => 'کثیرالاضلاع کے گرد ساتھ والے راس ملائیں';
+
+  @override
+  String get aboutKeepEdge => 'جو کنارہ کسی اور کنارے کو نہ کاٹے اسے رکھیں';
+
+  @override
+  String get aboutRejectEdge => 'جو کنارہ کسی اور کنارے کو کاٹے اسے چھوڑ دیں';
+
+  @override
+  String get aboutGenerationTitle => 'کھیل سطحی گراف کیسے بناتا ہے';
+
+  @override
+  String get aboutGenerationStart =>
+      'راسوں کو مربع جیسے محدب کثیرالاضلاع کے کونوں پر رکھیں۔ پڑوسی راسوں کو اضلاع کے ساتھ ملانے سے تقاطع کے بغیر شکل بنتی ہے۔';
+
+  @override
+  String get aboutGenerationRule =>
+      'پھر وتر شامل کرنے کی کوشش کریں۔ مشترک سرے کے بغیر دو وتر عین اس وقت ایک دوسرے کو کاٹتے ہیں جب ان کے سرے کثیرالاضلاع کے گرد باری باری آتے ہیں۔ کھیل اس اصول سے وہ وتر چھوڑ دیتا ہے جو پہلے سے چنے گئے کنارے کو کاٹے۔';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'ہر کنارہ شامل کرنے کے بعد بھی کوئی تقاطع نہیں ہوتا اس لیے تیار گراف سطحی ہے۔ پھر کھیل کنارے بدلے بغیر راس بکھیر دیتا ہے۔ اصل ترتیب اب بھی کارآمد ہے۔\n\nپہلے تین مرحلے ایک نقطے، ایک کنارے اور ایک مثلث سے شروع ہوتے ہیں۔ تینوں کی شکل پہلے سے تقاطع کے بغیر ہے۔';
+
+  @override
+  String get aboutImpossibleTitle => 'کچھ گراف سطحی نہیں ہوتے';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'چھ راسوں کو تین تین کے دو گروہوں میں بانٹیں۔ ایک گروہ کے ہر راس کو دوسرے کے ہر راس سے جوڑیں۔ نو کنارے بنیں گے۔ یہ گراف سطحی نہیں ہے۔';
+
+  @override
+  String get aboutWhy => 'ثبوت';
+
+  @override
+  String get aboutImpossibleProof =>
+      'فرض کریں کہ گراف کو تقاطع کے بغیر بنایا جا سکتا ہے۔ اویلر کے فارمولے کے مطابق اس مربوط گراف میں چھ راسوں اور نو کناروں سے پانچ خطے بنیں گے جن میں بیرونی خطہ بھی شامل ہے۔\n\nہر کنارہ کسی چکر میں ہے اور ہر چکر میں دونوں گروہ باری باری آتے ہیں۔ اس لیے ہر خطے کو کناروں کی کم از کم چار جانبیں اور پانچ خطوں کو کم از کم بیس جانبیں درکار ہیں۔ مگر نو کناروں کی کل اٹھارہ جانبیں ہیں۔ یہ ایک تضاد ہے۔';
+
+  @override
   String get goal => 'ہدف';
 
   @override
@@ -569,7 +700,11 @@ class AppLocalizationsUr extends AppLocalizations {
       'زیادہ سے زیادہ گراف حل کریں جتنا آپ ہر دن کر سکتے ہیں زیادہ سے زیادہ چند چالوں کے ساتھ';
 
   @override
-  String get whyEveryPuzzleIsSolvable => 'کیوں ہر پہیلی حل کرنے کے قابل ہے';
+  String get aboutPuzzleTitle => 'ہر سطحی گراف کا حل کیوں ہے';
+
+  @override
+  String get aboutSolutionDescription =>
+      'سطحی شکل میں کنارے خم دار ہو سکتے ہیں۔ کھیل میں کنارے سیدھے ہوتے ہیں۔ فاری کے قضیے کے مطابق ہر متناہی سادہ سطحی گراف سیدھے کناروں سے بھی تقاطع کے بغیر بنایا جا سکتا ہے۔\n\nشکل کا پیمانہ بورڈ کے مطابق کریں اور ہر راس اس کی جگہ پر لے جائیں۔ کنارے وہی ہیں لیکن اب ایک دوسرے کو نہیں کاٹتے اور پہیلی حل ہو جاتی ہے۔';
 
   @override
   String get planarGraphDescription =>

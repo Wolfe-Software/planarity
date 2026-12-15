@@ -248,6 +248,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downloadOnAppStore => '在 App Store 下载';
 
   @override
+  String get androidTesterBannerTitle => 'planarity 即将登陆安卓';
+
+  @override
+  String get androidTesterBannerBody => '欢迎加入早期测试，帮助我们改进应用';
+
+  @override
+  String get androidTesterBannerJoin => '加入';
+
+  @override
   String get email => '邮箱';
 
   @override
@@ -451,6 +460,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signOut => '退出登录';
 
   @override
+  String get guestRankTitle => '看看你的排名';
+
+  @override
+  String get guestRankDescription => '创建免费账户，与世界各地的玩家一较高下';
+
+  @override
   String get signUp => '注册';
 
   @override
@@ -537,13 +552,126 @@ class AppLocalizationsZh extends AppLocalizations {
   String get about => '关于';
 
   @override
+  String get aboutPlanarityTitle => '什么是平面性';
+
+  @override
+  String get aboutDefinitions => '定义';
+
+  @override
+  String get aboutGraphTerm => '图';
+
+  @override
+  String get aboutGraphDefinition => '一个顶点集合和一个连接这些顶点的边集合';
+
+  @override
+  String get aboutVertexTerm => '顶点';
+
+  @override
+  String get aboutVertexDefinition => '选来用点表示的一个对象';
+
+  @override
+  String get aboutEdgeTerm => '边';
+
+  @override
+  String get aboutEdgeDefinition => '由两个不同顶点组成的无序对，我们选择用一条线段来表示它';
+
+  @override
+  String get aboutPlanarityTerm => '平面性';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      '能把图画在平面上，每个顶点的位置都不同，各条边只在共同端点处相遇，也不经过其他顶点';
+
+  @override
+  String get aboutSharedVertex => '共同端点';
+
+  @override
+  String get aboutCrossing => '边相交';
+
+  @override
+  String get aboutPlanarTitle => '环是平面图';
+
+  @override
+  String get aboutPlanarDescription =>
+      '从一个顶点出发，经过至少三条边，回到起点且不重复经过其他顶点，就形成一个环。把顶点按顺序放在多边形上，沿多边形的边画线，就不会相交。正方形展示了四个顶点的情形。';
+
+  @override
+  String get aboutSquare => '一种没有交叉的画法';
+
+  @override
+  String get aboutPractice => '拖动顶点来解开同一个图';
+
+  @override
+  String get aboutNoCrossings => '没有交叉';
+
+  @override
+  String get aboutCrossingsRemain => '还有交叉';
+
+  @override
+  String get aboutSeparateVertices => '分开重叠的顶点和边';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return '顶点 $numberString';
+  }
+
+  @override
+  String get aboutVertexHint => '使用方向键移动这个顶点';
+
+  @override
+  String get aboutStartPolygon => '连接多边形上相邻的顶点';
+
+  @override
+  String get aboutKeepEdge => '保留不与其他边交叉的边';
+
+  @override
+  String get aboutRejectEdge => '舍去与其他边交叉的边';
+
+  @override
+  String get aboutGenerationTitle => '游戏如何生成平面图';
+
+  @override
+  String get aboutGenerationStart =>
+      '把顶点放在凸多边形的各个角上，比如正方形。沿多边形的边连接相邻顶点，就得到一个没有交叉的画法。';
+
+  @override
+  String get aboutGenerationRule =>
+      '接着尝试添加对角线。没有共同端点的两条对角线相交，当且仅当它们的端点沿多边形边界交替出现。游戏用这条规则跳过会与已保留的边相交的对角线。';
+
+  @override
+  String get aboutPuzzleDescription =>
+      '每次添加边之后，画法仍然没有交叉，所以最终得到的是平面图。接下来游戏打散顶点，但不改变边的连接关系。原来的摆法仍然有效。\n\n前三关分别从一个点、一条边和一个三角形开始。它们本来就没有交叉。';
+
+  @override
+  String get aboutImpossibleTitle => '有些图不是平面图';
+
+  @override
+  String get aboutImpossibleDescription =>
+      '把六个顶点分成两组，每组三个。将一组的每个顶点与另一组的每个顶点相连。这样得到九条边。这个图不是平面图。';
+
+  @override
+  String get aboutWhy => '证明';
+
+  @override
+  String get aboutImpossibleProof =>
+      '假设这个图能画成没有交叉的样子。按欧拉公式，这个有六个顶点和九条边的连通图会有五个面，包括外部的面。\n\n每条边都属于一个环，而每个环都在两组之间交替经过顶点。因此每个面的边界至少需要四个边侧，五个面至少需要二十个。但每条边只有两个侧，九条边总共只有十八个。这就产生了矛盾。';
+
+  @override
   String get goal => '目标';
 
   @override
   String get goalDescription => '每天用尽可能少的步数解决尽可能多的图形';
 
   @override
-  String get whyEveryPuzzleIsSolvable => '为什么每个谜题都有解';
+  String get aboutPuzzleTitle => '为什么每个平面图都有解';
+
+  @override
+  String get aboutSolutionDescription =>
+      '平面图的边可以画成曲线，但游戏用直线段。法里定理说明，每个有限简单平面图也可以用直线段画出，且没有交叉。\n\n把这张图缩放到棋盘内，再把每个顶点移到图中对应的位置。边的连接关系不变，而交叉消失了，谜题就解开了。';
 
   @override
   String get planarGraphDescription =>

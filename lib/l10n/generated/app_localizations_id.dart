@@ -256,6 +256,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get downloadOnAppStore => 'unduh di App Store';
 
   @override
+  String get androidTesterBannerTitle => 'planarity akan hadir di android';
+
+  @override
+  String get androidTesterBannerBody =>
+      'bantu kami dengan mencoba aplikasi sebelum rilis';
+
+  @override
+  String get androidTesterBannerJoin => 'gabung';
+
+  @override
   String get email => 'email';
 
   @override
@@ -469,6 +479,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get signOut => 'keluar';
 
   @override
+  String get guestRankTitle => 'lihat peringkatmu';
+
+  @override
+  String get guestRankDescription =>
+      'buat akun gratis untuk bersaing dengan pemain dari seluruh dunia';
+
+  @override
   String get signUp => 'daftar';
 
   @override
@@ -566,6 +583,121 @@ class AppLocalizationsId extends AppLocalizations {
   String get about => 'tentang';
 
   @override
+  String get aboutPlanarityTitle => 'apa itu planaritas';
+
+  @override
+  String get aboutDefinitions => 'definisi';
+
+  @override
+  String get aboutGraphTerm => 'graf';
+
+  @override
+  String get aboutGraphDefinition =>
+      'himpunan simpul beserta himpunan sisi di antara simpul tersebut';
+
+  @override
+  String get aboutVertexTerm => 'simpul';
+
+  @override
+  String get aboutVertexDefinition =>
+      'salah satu objek yang kita pilih untuk diwakili oleh sebuah titik';
+
+  @override
+  String get aboutEdgeTerm => 'sisi';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'pasangan tak berurutan dari dua simpul yang berbeda, yang kita pilih untuk digambarkan sebagai ruas garis';
+
+  @override
+  String get aboutPlanarityTerm => 'planaritas';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'kemungkinan menggambar graf pada bidang dengan setiap simpul di titik yang berbeda dan sisi yang hanya bertemu di ujung bersama serta tidak melewati simpul lain';
+
+  @override
+  String get aboutSharedVertex => 'ujung bersama';
+
+  @override
+  String get aboutCrossing => 'persilangan sisi';
+
+  @override
+  String get aboutPlanarTitle => 'siklus bersifat planar';
+
+  @override
+  String get aboutPlanarDescription =>
+      'siklus mengikuti minimal tiga sisi hingga kembali ke simpul pertama tanpa mengulangi simpul lain. susun simpul secara berurutan mengelilingi poligon dan gambar sisi graf sepanjang sisi poligon. tidak ada yang bersilangan. persegi menunjukkan ini untuk empat simpul.';
+
+  @override
+  String get aboutSquare => 'gambar tanpa persilangan';
+
+  @override
+  String get aboutPractice => 'seret simpul untuk mengurai graf yang sama';
+
+  @override
+  String get aboutNoCrossings => 'tanpa persilangan';
+
+  @override
+  String get aboutCrossingsRemain => 'masih ada persilangan';
+
+  @override
+  String get aboutSeparateVertices =>
+      'pisahkan simpul dan sisi yang bertumpang tindih';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'simpul $numberString';
+  }
+
+  @override
+  String get aboutVertexHint =>
+      'gunakan tombol panah untuk memindahkan simpul ini';
+
+  @override
+  String get aboutStartPolygon =>
+      'hubungkan simpul yang bersebelahan di sekeliling poligon';
+
+  @override
+  String get aboutKeepEdge => 'pertahankan sisi yang tidak memotong sisi lain';
+
+  @override
+  String get aboutRejectEdge => 'abaikan sisi yang memotong sisi lain';
+
+  @override
+  String get aboutGenerationTitle => 'cara permainan membuat graf planar';
+
+  @override
+  String get aboutGenerationStart =>
+      'letakkan simpul di sudut poligon cembung seperti persegi. hubungkan simpul yang bertetangga di sepanjang sisi poligon agar gambarnya tidak memiliki persilangan.';
+
+  @override
+  String get aboutGenerationRule =>
+      'lalu coba tambahkan diagonal. dua diagonal tanpa ujung bersama bersilangan tepat ketika ujungnya berselang-seling mengelilingi poligon. permainan memakai aturan ini untuk melewati diagonal yang akan bersilangan dengan sisi yang sudah dipilih.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'setiap sisi yang ditambahkan mempertahankan gambar tanpa persilangan sehingga graf akhirnya planar. lalu permainan menyebar simpul tanpa mengubah sisi. susunan awal masih berlaku.\n\ntiga level pertama dimulai dengan satu titik, satu sisi, dan sebuah segitiga. ketiganya sudah punya gambar tanpa persilangan.';
+
+  @override
+  String get aboutImpossibleTitle => 'ada graf yang tidak planar';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'bagi enam simpul menjadi dua kelompok berisi tiga simpul. hubungkan setiap simpul di satu kelompok ke setiap simpul di kelompok lain. hasilnya sembilan sisi. graf ini tidak planar.';
+
+  @override
+  String get aboutWhy => 'bukti';
+
+  @override
+  String get aboutImpossibleProof =>
+      'andaikan graf dapat digambar tanpa persilangan. menurut rumus euler, graf terhubung dengan enam simpul dan sembilan sisi ini akan memiliki lima wilayah termasuk wilayah luar.\n\nsetiap sisi berada dalam suatu siklus dan setiap siklus melewati kedua kelompok secara bergantian. setiap wilayah memerlukan minimal empat sisi batas dan lima wilayah memerlukan minimal dua puluh. tetapi sembilan sisi graf hanya menyediakan delapan belas sisi batas. ini kontradiksi.';
+
+  @override
   String get goal => 'sasaran';
 
   @override
@@ -573,8 +705,11 @@ class AppLocalizationsId extends AppLocalizations {
       'selesaikan grafik sebanyak yang Anda bisa setiap hari dengan gerakan sesedikit mungkin';
 
   @override
-  String get whyEveryPuzzleIsSolvable =>
-      'mengapa setiap teka-teki bisa dipecahkan';
+  String get aboutPuzzleTitle => 'mengapa setiap graf planar punya solusi';
+
+  @override
+  String get aboutSolutionDescription =>
+      'gambar planar boleh memakai sisi melengkung. permainan memakai sisi lurus. teorema fáry menyatakan setiap graf planar sederhana berhingga juga dapat digambar dengan sisi lurus tanpa persilangan.\n\nsesuaikan ukuran gambar agar muat di papan dan pindahkan setiap simpul ke tempatnya. sisi yang sama kini tidak bersilangan dan teka-teki selesai.';
 
   @override
   String get planarGraphDescription =>

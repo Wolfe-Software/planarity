@@ -248,6 +248,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get downloadOnAppStore => 'App Storeでダウンロード';
 
   @override
+  String get androidTesterBannerTitle => 'planarityがandroidに登場予定';
+
+  @override
+  String get androidTesterBannerBody => '先行テストに参加してご協力ください';
+
+  @override
+  String get androidTesterBannerJoin => '参加する';
+
+  @override
   String get email => 'メール';
 
   @override
@@ -452,6 +461,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get signOut => 'ログアウト';
 
   @override
+  String get guestRankTitle => 'ランキングを確認';
+
+  @override
+  String get guestRankDescription => '無料アカウントを作って世界中のプレイヤーと競いましょう';
+
+  @override
   String get signUp => '登録';
 
   @override
@@ -538,13 +553,126 @@ class AppLocalizationsJa extends AppLocalizations {
   String get about => '説明';
 
   @override
+  String get aboutPlanarityTitle => '平面性とは';
+
+  @override
+  String get aboutDefinitions => '定義';
+
+  @override
+  String get aboutGraphTerm => 'グラフ';
+
+  @override
+  String get aboutGraphDefinition => '頂点の集合と、それらの間の辺の集合';
+
+  @override
+  String get aboutVertexTerm => '頂点';
+
+  @override
+  String get aboutVertexDefinition => '点で表すことにした対象の一つ';
+
+  @override
+  String get aboutEdgeTerm => '辺';
+
+  @override
+  String get aboutEdgeDefinition => '異なる二つの頂点からなる順序のない組で、ここでは線分で表すことにしたもの';
+
+  @override
+  String get aboutPlanarityTerm => '平面性';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      '頂点を別々の点に置き、辺は共通の端点でのみ接し、ほかの頂点を通らないようにグラフを平面上に描けること';
+
+  @override
+  String get aboutSharedVertex => '共通の端点';
+
+  @override
+  String get aboutCrossing => '辺の交差';
+
+  @override
+  String get aboutPlanarTitle => 'サイクルは平面的';
+
+  @override
+  String get aboutPlanarDescription =>
+      'サイクルは少なくとも3本の辺をたどり、ほかの頂点を繰り返さずに最初の頂点へ戻る道です。頂点を順番に多角形の周りに置き、辺を多角形の辺に沿って描きます。交差はありません。正方形は頂点が4つの場合です。';
+
+  @override
+  String get aboutSquare => '交差のない描き方';
+
+  @override
+  String get aboutPractice => '頂点をドラッグして同じグラフの交差をなくす';
+
+  @override
+  String get aboutNoCrossings => '交差なし';
+
+  @override
+  String get aboutCrossingsRemain => '交差あり';
+
+  @override
+  String get aboutSeparateVertices => '重なっている頂点や辺を離す';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return '頂点 $numberString';
+  }
+
+  @override
+  String get aboutVertexHint => '矢印キーでこの頂点を動かす';
+
+  @override
+  String get aboutStartPolygon => '多角形の周りで隣り合う頂点を結ぶ';
+
+  @override
+  String get aboutKeepEdge => 'ほかの辺と交差しない辺を残す';
+
+  @override
+  String get aboutRejectEdge => 'ほかの辺と交差する辺は加えない';
+
+  @override
+  String get aboutGenerationTitle => 'ゲームが平面グラフを作るしくみ';
+
+  @override
+  String get aboutGenerationStart =>
+      '正方形などの凸多角形の角に頂点を置きます。隣り合う頂点を多角形の辺に沿って結ぶと、交差のない図になります。';
+
+  @override
+  String get aboutGenerationRule =>
+      '次に対角線を加えてみます。共通の端点を持たない二本の対角線が交差するのは、二本の端点が多角形に沿って交互に並ぶときだけで、そのときは必ず交差します。ゲームはこの規則を使い、すでにある辺と交差する対角線を除きます。';
+
+  @override
+  String get aboutPuzzleDescription =>
+      '辺を加えるたびに交差のない図が保たれるので、できあがったグラフは平面的です。そのあとゲームは辺を変えずに頂点を散らします。元の配置はそのまま使えます。\n\n最初の三つのレベルは一点、一本の辺、三角形から始まります。どれも最初から交差なしで描けます。';
+
+  @override
+  String get aboutImpossibleTitle => '平面的でないグラフもある';
+
+  @override
+  String get aboutImpossibleDescription =>
+      '6つの頂点を3つずつ2組に分けます。一方の組の各頂点を他方の組のすべての頂点と結びます。辺は9本です。このグラフは平面的ではありません。';
+
+  @override
+  String get aboutWhy => '証明';
+
+  @override
+  String get aboutImpossibleProof =>
+      '交差なしで描けると仮定します。オイラーの公式によると、頂点が6つで辺が9本のこの連結グラフには外側を含めて5つの面があります。\n\n各辺はサイクルに属し、どのサイクルも2組の頂点を交互に通ります。したがって各面の境界には少なくとも4つの辺の側が必要で、5つの面には少なくとも20必要です。しかし辺は1本につき2側しかなく、9本では18です。これは矛盾です。';
+
+  @override
   String get goal => '目標';
 
   @override
   String get goalDescription => 'できるだけ少ない動きで毎日できるだけ多くのグラフを解く';
 
   @override
-  String get whyEveryPuzzleIsSolvable => 'すべてのパズルが解決可能な理由';
+  String get aboutPuzzleTitle => 'どの平面グラフにも解がある理由';
+
+  @override
+  String get aboutSolutionDescription =>
+      '平面グラフを描くときは曲線も使えますが、このゲームでは辺は直線です。ファーリの定理によると、有限な単純平面グラフはすべて、辺を直線で交差なしに描けます。\n\nその図を盤面に収まる大きさにして、各頂点を対応する場所に移します。同じ辺の交差がなくなり、パズルが解けます。';
 
   @override
   String get planarGraphDescription =>

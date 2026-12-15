@@ -260,6 +260,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get downloadOnAppStore => 'scarica su App Store';
 
   @override
+  String get androidTesterBannerTitle => 'planarity arriva su android';
+
+  @override
+  String get androidTesterBannerBody => 'aiutaci provando l’app in anteprima';
+
+  @override
+  String get androidTesterBannerJoin => 'partecipa';
+
+  @override
   String get email => 'email';
 
   @override
@@ -478,6 +487,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get signOut => 'esci';
 
   @override
+  String get guestRankTitle => 'scopri la tua posizione';
+
+  @override
+  String get guestRankDescription =>
+      'crea un account gratuito per competere con giocatori di tutto il mondo';
+
+  @override
   String get signUp => 'registrati';
 
   @override
@@ -576,6 +592,122 @@ class AppLocalizationsIt extends AppLocalizations {
   String get about => 'Di';
 
   @override
+  String get aboutPlanarityTitle => 'che cos’è la planarità';
+
+  @override
+  String get aboutDefinitions => 'definizioni';
+
+  @override
+  String get aboutGraphTerm => 'grafo';
+
+  @override
+  String get aboutGraphDefinition =>
+      'un insieme di vertici insieme a un insieme di archi tra di loro';
+
+  @override
+  String get aboutVertexTerm => 'vertice';
+
+  @override
+  String get aboutVertexDefinition =>
+      'uno degli oggetti che scegliamo di rappresentare con un punto';
+
+  @override
+  String get aboutEdgeTerm => 'arco';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'una coppia non ordinata di vertici distinti che scegliamo di rappresentare con un segmento';
+
+  @override
+  String get aboutPlanarityTerm => 'planarità';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'la possibilità di disegnare un grafo nel piano con ogni vertice in un punto distinto e con archi che si incontrano solo agli estremi comuni e non passano per nessun altro vertice';
+
+  @override
+  String get aboutSharedVertex => 'estremo comune';
+
+  @override
+  String get aboutCrossing => 'incrocio tra archi';
+
+  @override
+  String get aboutPlanarTitle => 'un ciclo è planare';
+
+  @override
+  String get aboutPlanarDescription =>
+      'un ciclo segue almeno tre archi e torna al primo vertice senza ripeterne altri. disponi i vertici in ordine attorno a un poligono e traccia gli archi sui lati. gli archi non si incrociano. il quadrato lo mostra per quattro vertici.';
+
+  @override
+  String get aboutSquare => 'un disegno senza incroci';
+
+  @override
+  String get aboutPractice =>
+      'trascina i vertici per districare lo stesso grafo';
+
+  @override
+  String get aboutNoCrossings => 'nessun incrocio';
+
+  @override
+  String get aboutCrossingsRemain => 'ci sono ancora incroci';
+
+  @override
+  String get aboutSeparateVertices =>
+      'separa i vertici e gli archi sovrapposti';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'vertice $numberString';
+  }
+
+  @override
+  String get aboutVertexHint =>
+      'usa i tasti freccia per spostare questo vertice';
+
+  @override
+  String get aboutStartPolygon =>
+      'collega i vertici vicini attorno a un poligono';
+
+  @override
+  String get aboutKeepEdge => 'tieni un arco se non ne incrocia un altro';
+
+  @override
+  String get aboutRejectEdge => 'scarta un arco se ne incrocia un altro';
+
+  @override
+  String get aboutGenerationTitle => 'come il gioco costruisce grafi planari';
+
+  @override
+  String get aboutGenerationStart =>
+      'disponiamo i vertici agli angoli di un poligono convesso come un quadrato. uniamo i vicini lungo i lati per ottenere un disegno senza incroci.';
+
+  @override
+  String get aboutGenerationRule =>
+      'poi proviamo ad aggiungere diagonali. due diagonali senza estremi in comune si incrociano esattamente quando i loro estremi si alternano lungo il perimetro del poligono. con questa regola il gioco scarta ogni diagonale che incrocerebbe un arco già scelto.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'ogni arco aggiunto lascia il disegno senza incroci. quindi il grafo finale è planare. poi il gioco sparpaglia i vertici senza cambiare gli archi. la disposizione originale resta valida.\n\ni primi tre livelli partono da un punto, un solo arco e un triangolo. tutti e tre hanno già un disegno senza incroci.';
+
+  @override
+  String get aboutImpossibleTitle => 'alcuni grafi non sono planari';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'dividi sei vertici in due gruppi di tre. unisci ogni vertice di un gruppo a tutti i vertici dell’altro. ottieni nove archi. il grafo non è planare.';
+
+  @override
+  String get aboutWhy => 'dimostrazione';
+
+  @override
+  String get aboutImpossibleProof =>
+      'supponiamo di poter disegnare il grafo senza incroci. per la formula di eulero, questo grafo connesso con sei vertici e nove archi avrebbe cinque facce contando quella esterna.\n\nogni arco appartiene a un ciclo e ogni ciclo alterna i due gruppi. ogni faccia richiede almeno quattro lati di arco e cinque facce ne richiedono almeno venti. ma nove archi forniscono solo diciotto lati. è una contraddizione.';
+
+  @override
   String get goal => 'obiettivo';
 
   @override
@@ -583,7 +715,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'risolvi quanti più grafici puoi ogni giorno con il minor numero di mosse possibile';
 
   @override
-  String get whyEveryPuzzleIsSolvable => 'perché ogni enigma è risolvibile';
+  String get aboutPuzzleTitle => 'perché ogni grafo planare è risolvibile';
+
+  @override
+  String get aboutSolutionDescription =>
+      'un disegno planare può avere archi curvi. il gioco usa segmenti retti. il teorema di fáry dice che ogni grafo planare semplice e finito ha anche un disegno con segmenti retti e senza incroci.\n\nadatta la scala del disegno alla tavola e sposta ogni vertice al suo posto. gli stessi archi non si incrociano più e il rompicapo è risolto.';
 
   @override
   String get planarGraphDescription =>

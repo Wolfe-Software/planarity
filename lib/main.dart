@@ -21,6 +21,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import 'package:url_launcher/link.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'firebase_options.dart';
@@ -499,9 +500,6 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
   static final Uri _originalGameUri = Uri.parse('http://johntantalo.com/');
   static final Uri _appStoreUri = Uri.parse(
     'https://apps.apple.com/us/app/planarity-daily-graph-puzzle/id6762309242',
-  );
-  static final Uri _planarGraphInfoUri = Uri.parse(
-    'https://en.wikipedia.org/wiki/Planar_graph',
   );
   static const _tutorialStartLevel = 1;
   static const _normalStartLevel = 4;
@@ -3034,81 +3032,10 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
     return cleanedDisplayName;
   }
 
-  Future<void> _showAboutModal() async {
-    await showThemedDialog<void>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-
-        return AppThemeDialog(
-          backgroundColor: theme.colorScheme.surface,
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.zero,
-            side: BorderSide(
-              color: theme.colorScheme.onSurface.withOpacity(0.35),
-            ),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _l10n.about,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    _l10n.goal,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    _l10n.goalDescription,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    _l10n.whyEveryPuzzleIsSolvable,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    _l10n.planarGraphDescription,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  InkWell(
-                    onTap: () async {
-                      await launchUrl(
-                        _planarGraphInfoUri,
-                        mode: LaunchMode.externalApplication,
-                      );
-                    },
-                    child: Text(
-                      _l10n.planarGraphWikipedia,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
+  Future<void> _showAboutScreen() async {
+    await Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => const _AboutScreen()));
     _refreshLeaderboard();
   }
 
@@ -3216,12 +3143,25 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
 
     final mediaSize = MediaQuery.sizeOf(context);
     final isWide = mediaSize.width >= 900 && mediaSize.height >= 700;
-    final leaderboardKey = ValueKey(
-      'leaderboard-${user?.uid ?? 'guest'}-$_leaderboardRefreshTick',
-    );
-    final selectedLeaderboardTab =
-        _selectedLeaderboardTab ??
-        (user != null ? _LeaderboardTab.friends : _LeaderboardTab.global);
+    final homePanel = user == null
+        ? _HomeSignUp(onPressed: () => _showAuthScreen(isSignIn: false))
+        : _LeaderboardCard(
+            key: ValueKey('leaderboard-${user.uid}-$_leaderboardRefreshTick'),
+            user: user,
+            guestScore: _score,
+            guestLocked: _blockedLevel > 0,
+            refreshToken: _leaderboardRefreshTick,
+            onSignUpTap: () => _showAuthScreen(isSignIn: false),
+            onReportUser: _showReportUserDialog,
+            reportedUserIds: _reportedUserIdsThisSession,
+            hiddenDisplayNameUserIds: _hiddenDisplayNameUserIds,
+            onToggleHiddenDisplayName: _toggleHiddenDisplayName,
+            previousDayFriendWinnerIds: _previousDayFriendWinnerIds,
+            previousDayGlobalWinnerIds: _previousDayGlobalWinnerIds,
+            selectedTab: _selectedLeaderboardTab ?? _LeaderboardTab.friends,
+            onTabSelected: (tab) =>
+                setState(() => _selectedLeaderboardTab = tab),
+          );
     final homeContent = _HomeHeroContent(
       scoreLabel: '$_score',
       currentLevel: _currentLevel,
@@ -3235,27 +3175,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
       onAppStoreTap: () async {
         await launchUrl(_appStoreUri, mode: LaunchMode.externalApplication);
       },
-      showLeaderboardBelowButton: !isWide,
-      leaderboard: _LeaderboardCard(
-        key: leaderboardKey,
-        user: user,
-        guestScore: _score,
-        guestLocked: _blockedLevel > 0,
-        refreshToken: _leaderboardRefreshTick,
-        onSignUpTap: () => _showAuthScreen(isSignIn: false),
-        onReportUser: _showReportUserDialog,
-        reportedUserIds: _reportedUserIdsThisSession,
-        hiddenDisplayNameUserIds: _hiddenDisplayNameUserIds,
-        onToggleHiddenDisplayName: _toggleHiddenDisplayName,
-        previousDayFriendWinnerIds: _previousDayFriendWinnerIds,
-        previousDayGlobalWinnerIds: _previousDayGlobalWinnerIds,
-        selectedTab: selectedLeaderboardTab,
-        onTabSelected: (_LeaderboardTab tab) {
-          setState(() {
-            _selectedLeaderboardTab = tab;
-          });
-        },
-      ),
+      panel: isWide ? null : homePanel,
       onPortfolioTap: () async {
         await launchUrl(_portfolioUri, mode: LaunchMode.externalApplication);
       },
@@ -3279,35 +3199,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
                               children: [
                                 Expanded(flex: 11, child: homeContent),
                                 const SizedBox(width: 40),
-                                Expanded(
-                                  flex: 9,
-                                  child: _LeaderboardCard(
-                                    key: leaderboardKey,
-                                    user: user,
-                                    guestScore: _score,
-                                    guestLocked: _blockedLevel > 0,
-                                    refreshToken: _leaderboardRefreshTick,
-                                    onSignUpTap: () =>
-                                        _showAuthScreen(isSignIn: false),
-                                    onReportUser: _showReportUserDialog,
-                                    reportedUserIds:
-                                        _reportedUserIdsThisSession,
-                                    hiddenDisplayNameUserIds:
-                                        _hiddenDisplayNameUserIds,
-                                    onToggleHiddenDisplayName:
-                                        _toggleHiddenDisplayName,
-                                    previousDayFriendWinnerIds:
-                                        _previousDayFriendWinnerIds,
-                                    previousDayGlobalWinnerIds:
-                                        _previousDayGlobalWinnerIds,
-                                    selectedTab: selectedLeaderboardTab,
-                                    onTabSelected: (_LeaderboardTab tab) {
-                                      setState(() {
-                                        _selectedLeaderboardTab = tab;
-                                      });
-                                    },
-                                  ),
-                                ),
+                                Expanded(flex: 9, child: homePanel),
                               ],
                             )
                           : homeContent,
@@ -3316,7 +3208,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
                   Align(
                     alignment: Alignment.topLeft,
                     child: IconButton(
-                      onPressed: _showAboutModal,
+                      onPressed: _showAboutScreen,
                       icon: const FaIcon(
                         FontAwesomeIcons.circleQuestion,
                         size: 22,
@@ -3385,6 +3277,53 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
   }
 }
 
+class _HomeSignUp extends StatelessWidget {
+  const _HomeSignUp({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.guestRankTitle,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(l10n.guestRankDescription, style: theme.textTheme.bodyLarge),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: onPressed,
+                  child: Text(l10n.signUp),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _HomeHeroContent extends StatelessWidget {
   const _HomeHeroContent({
     required this.scoreLabel,
@@ -3397,8 +3336,7 @@ class _HomeHeroContent extends StatelessWidget {
     required this.onReplayPressed,
     required this.showAppStoreDownloadButton,
     required this.onAppStoreTap,
-    required this.showLeaderboardBelowButton,
-    required this.leaderboard,
+    required this.panel,
     required this.onPortfolioTap,
     required this.onOriginalGameTap,
   });
@@ -3413,8 +3351,7 @@ class _HomeHeroContent extends StatelessWidget {
   final ValueChanged<DailyLevelResult> onReplayPressed;
   final bool showAppStoreDownloadButton;
   final VoidCallback onAppStoreTap;
-  final bool showLeaderboardBelowButton;
-  final Widget leaderboard;
+  final Widget? panel;
   final VoidCallback onPortfolioTap;
   final VoidCallback onOriginalGameTap;
 
@@ -3475,17 +3412,17 @@ class _HomeHeroContent extends StatelessWidget {
               onPlayPressed: onPlayPressed,
               onReplayPressed: onReplayPressed,
             ),
-            if (showAppStoreDownloadButton) ...[
+            if (kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+              const SizedBox(height: 12),
+              const _AndroidTesterBanner(),
+            ] else if (showAppStoreDownloadButton) ...[
               const SizedBox(height: 12),
               _AppStoreBadge(
                 label: l10n.downloadOnAppStore,
                 onTap: onAppStoreTap,
               ),
             ],
-            if (showLeaderboardBelowButton) ...[
-              const SizedBox(height: 28),
-              leaderboard,
-            ],
+            if (panel case final panel?) ...[const SizedBox(height: 28), panel],
             if (hasBoundedHeight)
               const Spacer()
             else
@@ -3799,6 +3736,539 @@ class _GraphCarouselEntry {
   final int level;
   final DailyLevelResult? result;
   final bool isActionable;
+}
+
+class _AboutScreen extends StatelessWidget {
+  const _AboutScreen();
+
+  static final Uri _planarGraphInfoUri = Uri.parse(
+    'https://en.wikipedia.org/wiki/Planar_graph',
+  );
+
+  // Article titles from Wikipedia's interlanguage links for Planar graph.
+  static const _planarGraphArticleTitles = {
+    'ar': 'بيان_مستو',
+    'de': 'Planarer_Graph',
+    'es': 'Grafo_plano',
+    'fr': 'Graphe_planaire',
+    'it': 'Grafo_planare',
+    'ja': '平面グラフ',
+    'ko': '평면_그래프',
+    'pt': 'Grafo_planar',
+    'ru': 'Планарный_граф',
+    'ur': 'مسطح_گراف',
+    'vi': 'Đồ_thị_phẳng',
+    'zh': '平面图_(图论)',
+  };
+
+  static const _loop = [Edge(0, 1), Edge(1, 2), Edge(2, 3), Edge(3, 0)];
+  static const _puzzleEdges = [..._loop, Edge(0, 2)];
+  static const _square = [
+    Offset(.20, .20),
+    Offset(.80, .20),
+    Offset(.80, .80),
+    Offset(.20, .80),
+  ];
+  static const _sharedVertex = [
+    Offset(.25, .25),
+    Offset(.50, .73),
+    Offset(.75, .25),
+  ];
+  static const _crossing = [
+    Offset(.25, .25),
+    Offset(.75, .75),
+    Offset(.75, .25),
+    Offset(.25, .75),
+  ];
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    return ContentScreen(
+      maxWidth: 680,
+      title: l10n.about,
+      child: Column(
+        spacing: 28,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.aboutPlanarityTitle,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          _AboutSection(
+            title: l10n.aboutDefinitions,
+            illustration: Column(
+              spacing: 8,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (term, definition) in [
+                  (l10n.aboutVertexTerm, l10n.aboutVertexDefinition),
+                  (l10n.aboutEdgeTerm, l10n.aboutEdgeDefinition),
+                  (l10n.aboutGraphTerm, l10n.aboutGraphDefinition),
+                  (l10n.aboutPlanarityTerm, l10n.aboutPlanarityDefinition),
+                ])
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: term,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        TextSpan(text: ' - $definition'),
+                      ],
+                    ),
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                _AboutPair(
+                  first: _AboutExample(
+                    caption: l10n.aboutSharedVertex,
+                    diagram: const _AboutDiagram(
+                      nodes: _sharedVertex,
+                      edges: [Edge(0, 1), Edge(1, 2)],
+                    ),
+                  ),
+                  second: _AboutExample(
+                    caption: l10n.aboutCrossing,
+                    diagram: const _AboutDiagram(
+                      nodes: _crossing,
+                      edges: [Edge(0, 1), Edge(2, 3)],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _AboutSection(
+            title: l10n.aboutGenerationTitle,
+            description: l10n.aboutGenerationStart,
+            illustration: Column(
+              spacing: 16,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _AboutExample(
+                  caption: l10n.aboutStartPolygon,
+                  diagram: const _AboutDiagram(
+                    nodes: _square,
+                    edges: _loop,
+                    height: 120,
+                    maxWidth: 120,
+                  ),
+                ),
+                Text(
+                  l10n.aboutGenerationRule,
+                  style: theme.textTheme.bodyLarge,
+                ),
+                _AboutPair(
+                  first: _AboutExample(
+                    caption: l10n.aboutKeepEdge,
+                    diagram: const _AboutDiagram(
+                      nodes: _square,
+                      edges: _puzzleEdges,
+                      height: 120,
+                      maxWidth: 120,
+                    ),
+                  ),
+                  second: _AboutExample(
+                    caption: l10n.aboutRejectEdge,
+                    diagram: const _AboutDiagram(
+                      nodes: _square,
+                      edges: [..._puzzleEdges, Edge(1, 3)],
+                      height: 120,
+                      maxWidth: 120,
+                    ),
+                  ),
+                ),
+                Text(
+                  l10n.aboutPuzzleDescription,
+                  style: theme.textTheme.bodyLarge,
+                ),
+              ],
+            ),
+          ),
+          _AboutSection(
+            title: l10n.aboutPuzzleTitle,
+            description: l10n.aboutSolutionDescription,
+            illustration: const _AboutPractice(edges: _puzzleEdges),
+          ),
+          Semantics(
+            link: true,
+            child: TextButton.icon(
+              onPressed: () async {
+                final language = Localizations.localeOf(context).languageCode;
+                final articleTitle = _planarGraphArticleTitles[language];
+                await launchUrl(
+                  articleTitle == null
+                      ? _planarGraphInfoUri
+                      : Uri.https(
+                          '$language.wikipedia.org',
+                          '/wiki/$articleTitle',
+                        ),
+                  mode: LaunchMode.externalApplication,
+                );
+              },
+              icon: const Icon(Icons.open_in_new, size: 18),
+              label: Text(l10n.planarGraphWikipedia),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AboutSection extends StatelessWidget {
+  const _AboutSection({
+    required this.title,
+    this.description,
+    this.illustration,
+  });
+
+  final String title;
+  final String? description;
+  final Widget? illustration;
+
+  @override
+  Widget build(BuildContext context) {
+    final typography = Theme.of(context).textTheme;
+    return Column(
+      spacing: 10,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: typography.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+        if (description case final description?)
+          Text(description, style: typography.bodyLarge),
+        ?illustration,
+      ],
+    );
+  }
+}
+
+class _AboutPair extends StatelessWidget {
+  const _AboutPair({required this.first, required this.second});
+
+  final Widget first;
+  final Widget second;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        final itemWidth = maxWidth >= 460 ? (maxWidth - 12) / 2 : maxWidth;
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            SizedBox(width: itemWidth, child: first),
+            SizedBox(width: itemWidth, child: second),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _AboutExample extends StatelessWidget {
+  const _AboutExample({required this.caption, required this.diagram});
+
+  final String caption;
+  final Widget diagram;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        diagram,
+        Text(
+          caption,
+          style: Theme.of(context).textTheme.labelLarge,
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+}
+
+class _AboutPractice extends StatefulWidget {
+  const _AboutPractice({required this.edges});
+
+  final List<Edge> edges;
+
+  @override
+  State<_AboutPractice> createState() => _AboutPracticeState();
+}
+
+class _AboutPracticeState extends State<_AboutPractice> {
+  static const _start = [
+    Offset(.23, .25),
+    Offset(.77, .25),
+    Offset(.23, .75),
+    Offset(.70, .75),
+  ];
+  static const _targetSize = 40.0;
+  List<Offset> _nodes = [..._start];
+  int? _focusedVertex;
+
+  Offset _positionOnBoard(Offset normalized, Size size) => _clampGraphVertex(
+    Offset(normalized.dx * size.width, normalized.dy * size.height),
+    size,
+  );
+
+  void _move(int index, Offset delta, Size size) {
+    final position = _positionOnBoard(_nodes[index], size);
+    final next = _clampGraphVertex(position + delta, size);
+    setState(() {
+      _nodes[index] = Offset(next.dx / size.width, next.dy / size.height);
+    });
+  }
+
+  // The game detects proper crossings. A mathematical drawing also rules
+  // out coincident vertices and edges that run through another vertex.
+  bool _hasOverlaps(List<Offset> points) {
+    const tolerance = 0.5;
+    for (final (index, point) in points.indexed) {
+      for (final other in points.skip(index + 1)) {
+        if ((point - other).distance <= tolerance) return true;
+      }
+      for (final edge in widget.edges) {
+        if (edge.a == index || edge.b == index) continue;
+        final a = points[edge.a];
+        final b = points[edge.b];
+        if (Rect.fromPoints(a, b).inflate(tolerance).contains(point) &&
+            _orientation(a, b, point).abs() <= tolerance * (b - a).distance) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.aboutPractice,
+                style: theme.textTheme.labelLarge,
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.restart,
+              icon: const Icon(Icons.restart_alt),
+              onPressed: () => setState(() => _nodes = [..._start]),
+            ),
+          ],
+        ),
+        FocusTraversalGroup(
+          policy: WidgetOrderTraversalPolicy(),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final size = Size(min(constraints.maxWidth, 360), 156);
+              final points = [
+                for (final node in _nodes) _positionOnBoard(node, size),
+              ];
+              final crossings = _findIntersectingEdges(points, widget.edges);
+              final status = crossings.isNotEmpty
+                  ? l10n.aboutCrossingsRemain
+                  : _hasOverlaps(points)
+                  ? l10n.aboutSeparateVertices
+                  : l10n.aboutNoCrossings;
+              return Column(
+                spacing: 8,
+                children: [
+                  SizedBox.fromSize(
+                    key: const Key('about-practice-board'),
+                    size: size,
+                    child: Stack(
+                      children: [
+                        CustomPaint(
+                          size: size,
+                          painter: GraphPainter(
+                            nodes: points,
+                            edges: widget.edges,
+                            intersectingEdges: crossings,
+                            appearance: AppThemeTokens.of(context),
+                            drawNodes: true,
+                            nodeRadius: 10,
+                          ),
+                        ),
+                        for (final (index, point) in points.indexed)
+                          Positioned(
+                            left: point.dx - _targetSize / 2,
+                            top: point.dy - _targetSize / 2,
+                            child: Semantics(
+                              label: l10n.aboutVertex(index + 1),
+                              hint: l10n.aboutVertexHint,
+                              child: Focus(
+                                onFocusChange: (focused) => setState(() {
+                                  if (focused) {
+                                    _focusedVertex = index;
+                                  } else if (_focusedVertex == index) {
+                                    _focusedVertex = null;
+                                  }
+                                }),
+                                onKeyEvent: (_, event) {
+                                  if (event is! KeyDownEvent &&
+                                      event is! KeyRepeatEvent) {
+                                    return KeyEventResult.ignored;
+                                  }
+                                  final delta = switch (event.logicalKey) {
+                                    LogicalKeyboardKey.arrowLeft =>
+                                      const Offset(-8, 0),
+                                    LogicalKeyboardKey.arrowRight =>
+                                      const Offset(8, 0),
+                                    LogicalKeyboardKey.arrowUp => const Offset(
+                                      0,
+                                      -8,
+                                    ),
+                                    LogicalKeyboardKey.arrowDown =>
+                                      const Offset(0, 8),
+                                    _ => null,
+                                  };
+                                  if (delta == null) {
+                                    return KeyEventResult.ignored;
+                                  }
+                                  _move(index, delta, size);
+                                  return KeyEventResult.handled;
+                                },
+                                child: _GraphVertexTarget(
+                                  size: _targetSize,
+                                  insideScrollView: true,
+                                  onPanUpdate: (details) =>
+                                      _move(index, details.delta, size),
+                                  child: _focusedVertex == index
+                                      ? DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: theme.colorScheme.primary,
+                                              width: 2,
+                                            ),
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      status,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelLarge,
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AboutDiagram extends StatelessWidget {
+  const _AboutDiagram({
+    required this.nodes,
+    required this.edges,
+    this.height = 100,
+    this.maxWidth = 360,
+  });
+
+  final List<Offset> nodes;
+  final List<Edge> edges;
+  final double height;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final appearance = AppThemeTokens.of(context);
+    // The adjoining localized text describes each illustration.
+    return ExcludeSemantics(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: SizedBox(
+            height: height,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final points = [
+                  for (final node in nodes)
+                    Offset(node.dx * constraints.maxWidth, node.dy * height),
+                ];
+                final crossingEdges = _findIntersectingEdges(points, edges);
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CustomPaint(
+                      painter: GraphPainter(
+                        nodes: points,
+                        edges: edges,
+                        intersectingEdges: crossingEdges,
+                        appearance: appearance,
+                        drawNodes: true,
+                        nodeRadius: 5,
+                      ),
+                    ),
+                    if (crossingEdges.length == 2)
+                      Positioned.fromRect(
+                        rect: Rect.fromCenter(
+                          center: _crossingPoint(points, crossingEdges),
+                          width: 19,
+                          height: 19,
+                        ),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: appearance.crossingEdge),
+                          ),
+                          child: Icon(
+                            Icons.close,
+                            size: 13,
+                            color: appearance.crossingEdge,
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Offset _crossingPoint(List<Offset> points, Set<Edge> crossingEdges) {
+    final first = crossingEdges.first;
+    final second = crossingEdges.last;
+    final start = points[first.a];
+    final end = points[first.b];
+    final sideA = _orientation(points[second.a], points[second.b], start);
+    final sideB = _orientation(points[second.a], points[second.b], end);
+    return Offset.lerp(start, end, sideA / (sideA - sideB))!;
+  }
 }
 
 class AuthSubmissionResult {
@@ -8210,24 +8680,66 @@ class _GraphVertexTarget extends StatelessWidget {
     required this.onPanUpdate,
     this.onPanStart,
     this.onPanEnd,
+    this.size = 20,
+    this.insideScrollView = false,
+    this.child,
   });
 
   final GestureDragUpdateCallback onPanUpdate;
   final GestureDragStartCallback? onPanStart;
   final VoidCallback? onPanEnd;
+  final double size;
+  final bool insideScrollView;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
+    final target = SizedBox(width: size, height: size, child: child);
     final GestureDragEndCallback? end = onPanEnd == null
         ? null
         : (_) => onPanEnd!();
-    return GestureDetector(
+    if (!insideScrollView) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onPanStart: onPanStart,
+        onPanUpdate: onPanUpdate,
+        onPanEnd: end,
+        child: target,
+      );
+    }
+    return RawGestureDetector(
       behavior: HitTestBehavior.opaque,
-      onPanStart: onPanStart,
-      onPanUpdate: onPanUpdate,
-      onPanEnd: end,
-      child: const SizedBox(width: 20, height: 20),
+      gestures: {
+        _ScrollViewVertexPanRecognizer:
+            GestureRecognizerFactoryWithHandlers<
+              _ScrollViewVertexPanRecognizer
+            >(_ScrollViewVertexPanRecognizer.new, (recognizer) {
+              recognizer
+                ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
+                ..multitouchDragStrategy = ScrollConfiguration.of(
+                  context,
+                ).getMultitouchDragStrategy(context)
+                ..dragStartBehavior = DragStartBehavior.down
+                ..onStart = onPanStart
+                ..onUpdate = onPanUpdate
+                ..onEnd = end;
+            }),
+      },
+      child: target,
     );
+  }
+}
+
+class _ScrollViewVertexPanRecognizer extends PanGestureRecognizer {
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) {
+    // A drag that starts on a practice vertex should claim the gesture at
+    // the scroll view's threshold, even when the drag is purely vertical.
+    return globalDistanceMoved.abs() >
+        computeHitSlop(pointerDeviceKind, gestureSettings);
   }
 }
 
@@ -8413,6 +8925,66 @@ class _MoveCounter extends StatelessWidget {
                 : null,
           );
         }),
+      ),
+    );
+  }
+}
+
+class _AndroidTesterBanner extends StatelessWidget {
+  const _AndroidTesterBanner();
+
+  static final _signupUri = Uri.parse('https://forms.gle/W5rjqF8Q8JvMyw5W9');
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final l10n = context.l10n;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 360),
+      child: Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(side: BorderSide(color: colors.outline)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.androidTesterBannerTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.androidTesterBannerBody,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurface,
+                ),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Link(
+                  uri: _signupUri,
+                  target: LinkTarget.blank,
+                  builder: (context, followLink) => FilledButton(
+                    onPressed: followLink,
+                    style: FilledButton.styleFrom(
+                      shape: const RoundedRectangleBorder(),
+                    ),
+                    child: Text(l10n.androidTesterBannerJoin),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

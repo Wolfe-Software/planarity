@@ -262,6 +262,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get downloadOnAppStore => 'im App Store laden';
 
   @override
+  String get androidTesterBannerTitle => 'planarity kommt für android';
+
+  @override
+  String get androidTesterBannerBody =>
+      'hilf uns, indem du die App vorab testest';
+
+  @override
+  String get androidTesterBannerJoin => 'mitmachen';
+
+  @override
   String get email => 'e-mail';
 
   @override
@@ -482,6 +492,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signOut => 'abmelden';
 
   @override
+  String get guestRankTitle => 'sieh deinen rang';
+
+  @override
+  String get guestRankDescription =>
+      'erstelle ein kostenloses konto und tritt gegen spieler aus aller welt an';
+
+  @override
   String get signUp => 'registrieren';
 
   @override
@@ -582,6 +599,121 @@ class AppLocalizationsDe extends AppLocalizations {
   String get about => 'um';
 
   @override
+  String get aboutPlanarityTitle => 'was ist planarität';
+
+  @override
+  String get aboutDefinitions => 'definitionen';
+
+  @override
+  String get aboutGraphTerm => 'graph';
+
+  @override
+  String get aboutGraphDefinition =>
+      'eine menge von knoten zusammen mit einer menge von kanten zwischen ihnen';
+
+  @override
+  String get aboutVertexTerm => 'knoten';
+
+  @override
+  String get aboutVertexDefinition =>
+      'eines der objekte die wir als punkt darstellen';
+
+  @override
+  String get aboutEdgeTerm => 'kante';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'ein ungeordnetes Paar aus zwei verschiedenen Knoten, das wir als Strecke darstellen';
+
+  @override
+  String get aboutPlanarityTerm => 'planarität';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'die möglichkeit, einen graphen in der ebene zu zeichnen, sodass jeder knoten einen eigenen punkt hat und sich kanten nur an gemeinsamen endpunkten treffen und durch keinen anderen knoten laufen';
+
+  @override
+  String get aboutSharedVertex => 'gemeinsamer endpunkt';
+
+  @override
+  String get aboutCrossing => 'kantenkreuzung';
+
+  @override
+  String get aboutPlanarTitle => 'ein kreis ist planar';
+
+  @override
+  String get aboutPlanarDescription =>
+      'ein kreis führt über mindestens drei kanten zurück zum ersten knoten, ohne einen anderen knoten zu wiederholen. ordne seine knoten der reihe nach um ein vieleck an und zeichne die kanten entlang der seiten. keine kante kreuzt eine andere. das quadrat zeigt das für vier knoten.';
+
+  @override
+  String get aboutSquare => 'eine zeichnung ohne kreuzungen';
+
+  @override
+  String get aboutPractice =>
+      'ziehe die knoten, um denselben graphen zu entwirren';
+
+  @override
+  String get aboutNoCrossings => 'keine kreuzungen';
+
+  @override
+  String get aboutCrossingsRemain => 'es gibt noch kreuzungen';
+
+  @override
+  String get aboutSeparateVertices => 'trenne überlappende knoten und kanten';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'knoten $numberString';
+  }
+
+  @override
+  String get aboutVertexHint => 'verschiebe diesen knoten mit den pfeiltasten';
+
+  @override
+  String get aboutStartPolygon =>
+      'verbinde benachbarte knoten entlang eines vielecks';
+
+  @override
+  String get aboutKeepEdge => 'behalte eine kante ohne kreuzung';
+
+  @override
+  String get aboutRejectEdge =>
+      'lass eine kante weg, wenn sie eine andere kreuzt';
+
+  @override
+  String get aboutGenerationTitle => 'wie das spiel planare graphen erzeugt';
+
+  @override
+  String get aboutGenerationStart =>
+      'die knoten liegen zunächst auf den ecken eines konvexen vielecks wie eines quadrats. die seiten verbinden benachbarte knoten ohne kreuzungen.';
+
+  @override
+  String get aboutGenerationRule =>
+      'dann prüft das spiel mögliche diagonalen. zwei diagonalen ohne gemeinsamen endpunkt kreuzen sich genau dann, wenn ihre endpunkte rund um das vieleck abwechseln. so lässt das spiel jede diagonale weg, die eine bereits gewählte kante kreuzen würde.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'jede hinzugefügte kante lässt die zeichnung kreuzungsfrei und deshalb ist der fertige graph planar. dann verteilt das spiel die knoten, ohne die kanten zu ändern. die ursprüngliche anordnung funktioniert weiterhin.\n\ndie ersten drei stufen beginnen mit einem punkt, einer einzelnen kante und einem dreieck. alle drei haben schon eine zeichnung ohne kreuzungen.';
+
+  @override
+  String get aboutImpossibleTitle => 'manche graphen sind nicht planar';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'teile sechs knoten in zwei dreiergruppen. verbinde jeden knoten der einen gruppe mit jedem knoten der anderen. so entstehen neun kanten. der graph ist nicht planar.';
+
+  @override
+  String get aboutWhy => 'beweis';
+
+  @override
+  String get aboutImpossibleProof =>
+      'angenommen, der graph lässt sich ohne kreuzungen zeichnen. nach der eulerschen formel hätte dieser zusammenhängende graph mit sechs knoten und neun kanten fünf gebiete einschließlich des außengebiets.\n\njede kante liegt auf einem kreis und in jedem kreis wechseln sich die gruppen ab. jedes gebiet braucht also mindestens vier kantenseiten und fünf gebiete brauchen mindestens zwanzig. die neun kanten liefern aber nur achtzehn seiten. das ist ein widerspruch.';
+
+  @override
   String get goal => 'Ziel';
 
   @override
@@ -589,7 +721,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lösen Sie jeden Tag so viele Diagramme wie möglich mit möglichst wenigen Zügen';
 
   @override
-  String get whyEveryPuzzleIsSolvable => 'warum jedes Rätsel lösbar ist';
+  String get aboutPuzzleTitle => 'warum jeder planare graph lösbar ist';
+
+  @override
+  String get aboutSolutionDescription =>
+      'eine planare zeichnung darf gekrümmte kanten haben. im spiel sind die kanten gerade. nach dem satz von fáry hat jeder endliche einfache planare graph auch eine zeichnung mit geraden kanten ohne kreuzungen.\n\npasse die zeichnung an das spielfeld an und verschiebe jeden knoten an seinen platz darin. dieselben kanten sind jetzt kreuzungsfrei und das rätsel ist gelöst.';
 
   @override
   String get planarGraphDescription =>

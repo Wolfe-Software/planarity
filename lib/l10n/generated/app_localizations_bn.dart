@@ -253,6 +253,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get downloadOnAppStore => 'App Store থেকে ডাউনলোড করুন';
 
   @override
+  String get androidTesterBannerTitle => 'প্ল্যানারিটি অ্যান্ড্রয়েডে আসছে';
+
+  @override
+  String get androidTesterBannerBody =>
+      'প্রথম দিকের একজন পরীক্ষক হয়ে সাহায্য করুন';
+
+  @override
+  String get androidTesterBannerJoin => 'যোগ দিন';
+
+  @override
   String get email => 'ইমেল';
 
   @override
@@ -467,6 +477,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get signOut => 'সাইন আউট';
 
   @override
+  String get guestRankTitle => 'র‍্যাঙ্কিংয়ে আপনার অবস্থান দেখুন';
+
+  @override
+  String get guestRankDescription =>
+      'বিশ্বজুড়ে খেলোয়াড়দের সঙ্গে প্রতিযোগিতা করতে একটি বিনামূল্যের অ্যাকাউন্ট তৈরি করুন';
+
+  @override
   String get signUp => 'সাইন আপ';
 
   @override
@@ -561,6 +578,121 @@ class AppLocalizationsBn extends AppLocalizations {
   String get about => 'সম্পর্কে';
 
   @override
+  String get aboutPlanarityTitle => 'গ্রাফের সমতলীয়তা কী';
+
+  @override
+  String get aboutDefinitions => 'সংজ্ঞা';
+
+  @override
+  String get aboutGraphTerm => 'গ্রাফ';
+
+  @override
+  String get aboutGraphDefinition =>
+      'শীর্ষবিন্দুর একটি সেট এবং সেই শীর্ষবিন্দুগুলোর মধ্যকার ধারের একটি সেট';
+
+  @override
+  String get aboutVertexTerm => 'শীর্ষবিন্দু';
+
+  @override
+  String get aboutVertexDefinition =>
+      'যেসব বস্তুকে বিন্দু দিয়ে দেখানোর জন্য বেছে নিই সেগুলোর একটি';
+
+  @override
+  String get aboutEdgeTerm => 'ধার';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'দুটি আলাদা শীর্ষবিন্দুর একটি জোড়া, যেখানে ক্রমের গুরুত্ব নেই এবং যেটিকে আমরা রেখাংশ দিয়ে দেখানোর জন্য বেছে নিই';
+
+  @override
+  String get aboutPlanarityTerm => 'সমতলীয়তা';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'গ্রাফকে সমতলে এমনভাবে আঁকার সামর্থ্য যাতে প্রতিটি শীর্ষবিন্দু আলাদা জায়গায় থাকে এবং ধারগুলো শুধু অভিন্ন প্রান্তবিন্দুতে মেলে ও অন্য কোনো শীর্ষবিন্দুর মধ্য দিয়ে যায় না';
+
+  @override
+  String get aboutSharedVertex => 'সাধারণ প্রান্তবিন্দু';
+
+  @override
+  String get aboutCrossing => 'ধারের ছেদ';
+
+  @override
+  String get aboutPlanarTitle => 'চক্র সমতলীয়';
+
+  @override
+  String get aboutPlanarDescription =>
+      'একটি চক্র অন্তত তিনটি ধার ধরে চলে অন্য কোনো শীর্ষবিন্দু না ঘুরে আবার প্রথম শীর্ষবিন্দুতে ফেরে। শীর্ষবিন্দুগুলো একটি বহুভুজের চারপাশে ক্রমে বসিয়ে তার বাহু বরাবর ধার আঁকুন। কোনো ছেদ হবে না। বর্গটি চারটি শীর্ষবিন্দুর উদাহরণ।';
+
+  @override
+  String get aboutSquare => 'ছেদহীন একটি আঁকা';
+
+  @override
+  String get aboutPractice => 'একই গ্রাফের জট খুলতে শীর্ষবিন্দুগুলো টানুন';
+
+  @override
+  String get aboutNoCrossings => 'কোনো ছেদ নেই';
+
+  @override
+  String get aboutCrossingsRemain => 'এখনও ছেদ আছে';
+
+  @override
+  String get aboutSeparateVertices =>
+      'ওপর ওপর থাকা শীর্ষবিন্দু ও ধার আলাদা করুন';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'শীর্ষবিন্দু $numberString';
+  }
+
+  @override
+  String get aboutVertexHint =>
+      'এই শীর্ষবিন্দু সরাতে তিরচিহ্নের কী ব্যবহার করুন';
+
+  @override
+  String get aboutStartPolygon =>
+      'বহুভুজের চারপাশে পাশের শীর্ষবিন্দুগুলো যুক্ত করুন';
+
+  @override
+  String get aboutKeepEdge => 'অন্য কোনো ধারকে না কাটলে ধারটি রাখুন';
+
+  @override
+  String get aboutRejectEdge => 'অন্য ধারকে কাটলে ধারটি বাদ দিন';
+
+  @override
+  String get aboutGenerationTitle => 'খেলা যেভাবে সমতলীয় গ্রাফ তৈরি করে';
+
+  @override
+  String get aboutGenerationStart =>
+      'বর্গের মতো একটি উত্তল বহুভুজের কোণে শীর্ষবিন্দুগুলো রাখি। বহুভুজের বাহু ধরে পাশের শীর্ষবিন্দুগুলো যোগ করলে ছেদহীন চিত্র পাওয়া যায়।';
+
+  @override
+  String get aboutGenerationRule =>
+      'তারপর কর্ণ যোগ করার চেষ্টা করি। অভিন্ন প্রান্ত নেই এমন দুটি কর্ণ ঠিক তখনই কাটাকাটি করে যখন বহুভুজের চারপাশে তাদের প্রান্তগুলো পালা করে আসে। এই নিয়মে খেলা আগে বেছে নেওয়া কোনো ধারকে কাটবে এমন কর্ণ বাদ দেয়।';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'প্রতিটি ধার যোগ করার পরেও চিত্রে কোনো ছেদ থাকে না। তাই তৈরি গ্রাফটি সমতলীয়। তারপর খেলা ধার না বদলে শীর্ষবিন্দুগুলো ছড়িয়ে দেয়। আগের বিন্যাস এখনও কাজ করে।\n\nপ্রথম তিনটি স্তর একটি বিন্দু, একটি ধার ও একটি ত্রিভুজ দিয়ে শুরু হয়। তিনটিরই ছেদহীন চিত্র আগে থেকেই আছে।';
+
+  @override
+  String get aboutImpossibleTitle => 'কিছু গ্রাফ সমতলীয় নয়';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'ছয়টি শীর্ষবিন্দুকে তিনটি করে দুই দলে ভাগ করুন। এক দলের প্রতিটি শীর্ষবিন্দুকে অন্য দলের প্রতিটির সঙ্গে যুক্ত করুন। নয়টি ধার হবে। এই গ্রাফটি সমতলীয় নয়।';
+
+  @override
+  String get aboutWhy => 'প্রমাণ';
+
+  @override
+  String get aboutImpossibleProof =>
+      'ধরা যাক গ্রাফটি ছেদহীনভাবে আঁকা যায়। অয়লারের সূত্র অনুযায়ী ছয়টি শীর্ষবিন্দু ও নয়টি ধারবিশিষ্ট এই সংযুক্ত গ্রাফে বাইরেরটিসহ পাঁচটি অঞ্চল হবে।\n\nপ্রতিটি ধার কোনো চক্রে আছে এবং প্রতিটি চক্রে দল দুটি পালা করে আসে। তাই প্রতি অঞ্চলের সীমানায় অন্তত চারটি ধারের পাশ লাগে এবং পাঁচটি অঞ্চলে অন্তত বিশটি লাগে। কিন্তু নয়টি ধারের পাশ মোট আঠারোটি। এটি একটি বিরোধ।';
+
+  @override
   String get goal => 'লক্ষ্য';
 
   @override
@@ -568,7 +700,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'যতটা সম্ভব কম চাল দিয়ে আপনি প্রতিদিন যত গ্রাফ সমাধান করতে পারেন';
 
   @override
-  String get whyEveryPuzzleIsSolvable => 'কেন প্রতিটি ধাঁধা সমাধানযোগ্য';
+  String get aboutPuzzleTitle => 'প্রতিটি সমতলীয় গ্রাফের সমাধান কেন আছে';
+
+  @override
+  String get aboutSolutionDescription =>
+      'সমতল চিত্রে ধার বাঁকা হতে পারে। খেলায় ধার সোজা। ফারির উপপাদ্য বলে প্রতিটি সসীম সরল সমতলীয় গ্রাফকে সোজা ধার দিয়েও ছেদ ছাড়া আঁকা যায়।\n\nচিত্রটির আকার বোর্ডের সঙ্গে মিলিয়ে প্রতিটি শীর্ষবিন্দুকে তার জায়গায় সরাও। একই ধারগুলো আর একে অন্যকে কাটে না তাই ধাঁধার সমাধান হয়ে যায়।';
 
   @override
   String get planarGraphDescription =>

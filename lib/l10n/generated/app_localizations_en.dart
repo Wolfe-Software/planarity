@@ -266,6 +266,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadOnAppStore => 'download on the App Store';
 
   @override
+  String get androidTesterBannerTitle => 'planarity is coming to android';
+
+  @override
+  String get androidTesterBannerBody => 'help by becoming an early tester';
+
+  @override
+  String get androidTesterBannerJoin => 'join';
+
+  @override
   String get email => 'email';
 
   @override
@@ -479,6 +488,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'sign out';
 
   @override
+  String get guestRankTitle => 'see where you rank';
+
+  @override
+  String get guestRankDescription =>
+      'create a free account to compete with players across the world';
+
+  @override
   String get signUp => 'sign up';
 
   @override
@@ -573,6 +589,118 @@ class AppLocalizationsEn extends AppLocalizations {
   String get about => 'about';
 
   @override
+  String get aboutPlanarityTitle => 'what is planarity';
+
+  @override
+  String get aboutDefinitions => 'definitions';
+
+  @override
+  String get aboutGraphTerm => 'graph';
+
+  @override
+  String get aboutGraphDefinition =>
+      'a set of vertices together with a set of edges between them';
+
+  @override
+  String get aboutVertexTerm => 'vertex';
+
+  @override
+  String get aboutVertexDefinition =>
+      'one of the objects we choose to represent as a dot';
+
+  @override
+  String get aboutEdgeTerm => 'edge';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'an unordered pair of distinct vertices which we choose to represent as a line segment';
+
+  @override
+  String get aboutPlanarityTerm => 'planarity';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'the ability to draw a graph in the plane with vertices at distinct points and edges that meet only at shared endpoints and never pass through another vertex';
+
+  @override
+  String get aboutSharedVertex => 'shared endpoint';
+
+  @override
+  String get aboutCrossing => 'edge crossing';
+
+  @override
+  String get aboutPlanarTitle => 'a cycle is planar';
+
+  @override
+  String get aboutPlanarDescription =>
+      'a cycle follows at least three edges back to its first vertex without repeating any other vertex. put its vertices in order around a polygon and draw its edges along the sides. no edges cross. the square shows this for four vertices.';
+
+  @override
+  String get aboutSquare => 'a drawing with no crossings';
+
+  @override
+  String get aboutPractice => 'drag the vertices to untangle the same graph';
+
+  @override
+  String get aboutNoCrossings => 'no crossings';
+
+  @override
+  String get aboutCrossingsRemain => 'crossings remain';
+
+  @override
+  String get aboutSeparateVertices => 'separate overlapping vertices and edges';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'vertex $numberString';
+  }
+
+  @override
+  String get aboutVertexHint => 'use the arrow keys to move this vertex';
+
+  @override
+  String get aboutStartPolygon => 'join neighbors around a polygon';
+
+  @override
+  String get aboutKeepEdge => 'keep an edge that does not cross another';
+
+  @override
+  String get aboutRejectEdge => 'leave out an edge that crosses another';
+
+  @override
+  String get aboutGenerationTitle => 'how the game builds planar graphs';
+
+  @override
+  String get aboutGenerationStart =>
+      'start with the vertices around a convex polygon such as a square. join neighbors along the sides to get a drawing with no crossings.';
+
+  @override
+  String get aboutGenerationRule =>
+      'then try adding diagonals. two diagonals with no shared endpoint cross exactly when their endpoints alternate around the polygon. the game uses this rule to skip any diagonal that would cross an edge it already kept.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'each added edge keeps the drawing free of crossings so the finished graph is planar. the game then scatters the vertices without changing the edges. the original arrangement still works.\n\nthe first three levels start with a dot, a single edge and a triangle. each already has a drawing with no crossings.';
+
+  @override
+  String get aboutImpossibleTitle => 'some graphs are not planar';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'split six vertices into two groups of three. join every vertex in one group to every vertex in the other. this gives nine edges. the graph is not planar.';
+
+  @override
+  String get aboutWhy => 'proof';
+
+  @override
+  String get aboutImpossibleProof =>
+      'suppose the graph had a drawing with no crossings. euler’s formula says that six vertices and nine edges in this connected graph give five faces including the outside.\n\nevery edge lies on a cycle and every cycle alternates between the two groups. so each face needs at least four edge sides and five faces need at least twenty. but each edge supplies two sides and nine edges supply only eighteen. this is a contradiction.';
+
+  @override
   String get goal => 'goal';
 
   @override
@@ -580,7 +708,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'solve as many graphs as you can each day with as few moves as possible';
 
   @override
-  String get whyEveryPuzzleIsSolvable => 'why every puzzle is solvable';
+  String get aboutPuzzleTitle => 'why every planar graph is solvable';
+
+  @override
+  String get aboutSolutionDescription =>
+      'a planar drawing can use curved edges. the game uses straight ones. the theorem of fáry says every finite simple planar graph also has a drawing with straight edges and no crossings.\n\nscale that drawing to fit the board and move each vertex to its place. the same edges now have no crossings so the puzzle is solved.';
 
   @override
   String get planarGraphDescription =>

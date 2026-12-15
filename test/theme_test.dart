@@ -391,6 +391,74 @@ void main() {
     );
   });
 
+  testWidgets('an open About page follows app theme changes', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final controller = AppThemeController(
+      now: () => DateTime(2026, 12, 10),
+      iconService: AppIconService(apply: (_) async {}),
+    );
+    await tester.pumpWidget(PlanarityApp(themeController: controller));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(find.byTooltip('about'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final context = tester.element(find.text('what is planarity'));
+    final route = ModalRoute.of(context);
+    final initialSurface = Theme.of(context).colorScheme.surface;
+    expect(AppThemeTokens.of(context).surfaceTexture, isNull);
+    final graphs = find.byWidgetPredicate(
+      (widget) => widget is CustomPaint && widget.painter is GraphPainter,
+    );
+    final initialGraphTheme =
+        (tester.widget<CustomPaint>(graphs.first).painter! as GraphPainter)
+            .appearance;
+
+    await controller.select('christmas-tree');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final updatedContext = tester.element(find.text('what is planarity'));
+    final updatedSurface = Theme.of(updatedContext).colorScheme.surface;
+    final texture = AppThemeTokens.of(updatedContext).surfaceTexture;
+    expect(ModalRoute.of(updatedContext), same(route));
+    expect(updatedSurface, isNot(initialSurface));
+    for (final graph in tester.widgetList<CustomPaint>(graphs)) {
+      final painter = graph.painter! as GraphPainter;
+      expect(painter.appearance, AppThemeTokens.of(updatedContext));
+      expect(painter.appearance, isNot(initialGraphTheme));
+    }
+    expect(
+      find.ancestor(
+        of: graphs,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Material &&
+              widget.color ==
+                  Theme.of(updatedContext).colorScheme.surfaceContainerLow,
+        ),
+      ),
+      findsNothing,
+    );
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      updatedSurface,
+    );
+    expect(texture, isNotNull);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is DecoratedBox &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration as BoxDecoration).image == texture,
+      ),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+  });
+
   test(
     'blueprint follows entitlement unless the development flag is enabled',
     () async {

@@ -257,6 +257,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get downloadOnAppStore => 'baixar na App Store';
 
   @override
+  String get androidTesterBannerTitle => 'planarity está chegando ao android';
+
+  @override
+  String get androidTesterBannerBody =>
+      'ajude a testar o app antes do lançamento';
+
+  @override
+  String get androidTesterBannerJoin => 'participar';
+
+  @override
   String get email => 'email';
 
   @override
@@ -475,6 +485,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get signOut => 'sair';
 
   @override
+  String get guestRankTitle => 'veja sua posição';
+
+  @override
+  String get guestRankDescription =>
+      'crie uma conta grátis para competir com jogadores do mundo todo';
+
+  @override
   String get signUp => 'cadastrar';
 
   @override
@@ -570,6 +587,121 @@ class AppLocalizationsPt extends AppLocalizations {
   String get about => 'abaut';
 
   @override
+  String get aboutPlanarityTitle => 'o que é planaridade';
+
+  @override
+  String get aboutDefinitions => 'definições';
+
+  @override
+  String get aboutGraphTerm => 'grafo';
+
+  @override
+  String get aboutGraphDefinition =>
+      'um conjunto de vértices junto com um conjunto de arestas entre eles';
+
+  @override
+  String get aboutVertexTerm => 'vértice';
+
+  @override
+  String get aboutVertexDefinition =>
+      'um dos objetos que escolhemos representar por um ponto';
+
+  @override
+  String get aboutEdgeTerm => 'aresta';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'um par não ordenado de vértices distintos que escolhemos representar por um segmento de reta';
+
+  @override
+  String get aboutPlanarityTerm => 'planaridade';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'a possibilidade de desenhar um grafo no plano com cada vértice em um ponto distinto e com arestas que só se encontram nas extremidades em comum e não passam por nenhum outro vértice';
+
+  @override
+  String get aboutSharedVertex => 'extremidade em comum';
+
+  @override
+  String get aboutCrossing => 'cruzamento de arestas';
+
+  @override
+  String get aboutPlanarTitle => 'um ciclo é planar';
+
+  @override
+  String get aboutPlanarDescription =>
+      'um ciclo segue pelo menos três arestas e volta ao primeiro vértice sem repetir nenhum outro. coloque os vértices em ordem ao redor de um polígono e trace as arestas nos lados. elas não se cruzam. o quadrado mostra isso para quatro vértices.';
+
+  @override
+  String get aboutSquare => 'um desenho sem cruzamentos';
+
+  @override
+  String get aboutPractice =>
+      'arraste os vértices para desenrolar o mesmo grafo';
+
+  @override
+  String get aboutNoCrossings => 'sem cruzamentos';
+
+  @override
+  String get aboutCrossingsRemain => 'ainda há cruzamentos';
+
+  @override
+  String get aboutSeparateVertices =>
+      'separe os vértices e as arestas sobrepostos';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'vértice $numberString';
+  }
+
+  @override
+  String get aboutVertexHint => 'use as teclas de seta para mover este vértice';
+
+  @override
+  String get aboutStartPolygon =>
+      'ligue os vértices vizinhos ao redor de um polígono';
+
+  @override
+  String get aboutKeepEdge => 'mantenha uma aresta que não cruza outra';
+
+  @override
+  String get aboutRejectEdge => 'descarte uma aresta que cruza outra';
+
+  @override
+  String get aboutGenerationTitle => 'como o jogo constrói grafos planares';
+
+  @override
+  String get aboutGenerationStart =>
+      'colocamos os vértices nos cantos de um polígono convexo como um quadrado. ligamos os vizinhos pelos lados para obter um desenho sem cruzamentos.';
+
+  @override
+  String get aboutGenerationRule =>
+      'depois tentamos adicionar diagonais. duas diagonais sem extremidade em comum se cruzam exatamente quando suas extremidades se alternam ao redor do polígono. com essa regra o jogo descarta qualquer diagonal que cruzaria uma aresta já escolhida.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'cada aresta adicionada mantém o desenho sem cruzamentos. por isso o grafo final é planar. depois o jogo espalha os vértices sem mudar as arestas. a disposição original continua válida.\n\nos três primeiros níveis começam com um ponto, uma única aresta e um triângulo. todos já têm um desenho sem cruzamentos.';
+
+  @override
+  String get aboutImpossibleTitle => 'alguns grafos não são planares';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'divida seis vértices em dois grupos de três. ligue cada vértice de um grupo a todos os vértices do outro. são nove arestas. o grafo não é planar.';
+
+  @override
+  String get aboutWhy => 'demonstração';
+
+  @override
+  String get aboutImpossibleProof =>
+      'suponha que o grafo possa ser desenhado sem cruzamentos. pela fórmula de euler, esse grafo conexo com seis vértices e nove arestas teria cinco faces contando a externa.\n\ncada aresta pertence a um ciclo e os ciclos alternam entre os dois grupos. cada face precisa de pelo menos quatro lados de aresta e cinco faces precisam de pelo menos vinte. mas as nove arestas só fornecem dezoito lados. isso é uma contradição.';
+
+  @override
   String get goal => 'objetivo';
 
   @override
@@ -577,8 +709,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'resolva o maior número possível de gráficos todos os dias com o menor número possível de movimentos';
 
   @override
-  String get whyEveryPuzzleIsSolvable =>
-      'por que cada quebra-cabeça é solucionável';
+  String get aboutPuzzleTitle => 'por que todo grafo planar tem solução';
+
+  @override
+  String get aboutSolutionDescription =>
+      'um desenho planar pode ter arestas curvas. o jogo usa arestas retas. o teorema de fáry diz que todo grafo planar simples e finito também tem um desenho com arestas retas e sem cruzamentos.\n\najuste o tamanho do desenho ao tabuleiro e mova cada vértice para o seu lugar. as mesmas arestas ficam sem cruzamentos e o quebra-cabeça está resolvido.';
 
   @override
   String get planarGraphDescription =>

@@ -257,6 +257,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get downloadOnAppStore => 'скачать в App Store';
 
   @override
+  String get androidTesterBannerTitle => 'planarity скоро выйдет на android';
+
+  @override
+  String get androidTesterBannerBody =>
+      'помогите нам протестировать приложение до выпуска';
+
+  @override
+  String get androidTesterBannerJoin => 'присоединиться';
+
+  @override
   String get email => 'эл. почта';
 
   @override
@@ -476,6 +486,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get signOut => 'выйти';
 
   @override
+  String get guestRankTitle => 'узнай своё место';
+
+  @override
+  String get guestRankDescription =>
+      'создай бесплатный аккаунт, чтобы соревноваться с игроками со всего мира';
+
+  @override
   String get signUp => 'зарегистрироваться';
 
   @override
@@ -571,6 +588,119 @@ class AppLocalizationsRu extends AppLocalizations {
   String get about => 'о';
 
   @override
+  String get aboutPlanarityTitle => 'что такое планарность';
+
+  @override
+  String get aboutDefinitions => 'определения';
+
+  @override
+  String get aboutGraphTerm => 'граф';
+
+  @override
+  String get aboutGraphDefinition =>
+      'множество вершин вместе с множеством рёбер между ними';
+
+  @override
+  String get aboutVertexTerm => 'вершина';
+
+  @override
+  String get aboutVertexDefinition =>
+      'один из объектов которые мы изображаем точками';
+
+  @override
+  String get aboutEdgeTerm => 'ребро';
+
+  @override
+  String get aboutEdgeDefinition =>
+      'неупорядоченная пара различных вершин, которую мы решили изображать отрезком';
+
+  @override
+  String get aboutPlanarityTerm => 'планарность';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      'возможность нарисовать граф на плоскости так, чтобы вершины были в разных точках, а рёбра встречались только в общих концах и не проходили через другие вершины';
+
+  @override
+  String get aboutSharedVertex => 'общий конец';
+
+  @override
+  String get aboutCrossing => 'пересечение рёбер';
+
+  @override
+  String get aboutPlanarTitle => 'цикл планарен';
+
+  @override
+  String get aboutPlanarDescription =>
+      'цикл проходит не менее чем по трём рёбрам и возвращается в первую вершину, не повторяя другие вершины. расставь вершины по порядку вокруг многоугольника и проведи рёбра вдоль его сторон. пересечений не будет. квадрат это показывает для четырёх вершин.';
+
+  @override
+  String get aboutSquare => 'рисунок без пересечений';
+
+  @override
+  String get aboutPractice => 'перетащи вершины, чтобы распутать тот же граф';
+
+  @override
+  String get aboutNoCrossings => 'пересечений нет';
+
+  @override
+  String get aboutCrossingsRemain => 'остались пересечения';
+
+  @override
+  String get aboutSeparateVertices => 'разведи наложившиеся вершины и рёбра';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'вершина $numberString';
+  }
+
+  @override
+  String get aboutVertexHint => 'перемещай эту вершину клавишами со стрелками';
+
+  @override
+  String get aboutStartPolygon =>
+      'соедини соседние вершины по сторонам многоугольника';
+
+  @override
+  String get aboutKeepEdge => 'оставь ребро, если оно не пересекает другое';
+
+  @override
+  String get aboutRejectEdge => 'не добавляй ребро, если оно пересекает другое';
+
+  @override
+  String get aboutGenerationTitle => 'как игра строит планарные графы';
+
+  @override
+  String get aboutGenerationStart =>
+      'поместим вершины в углы выпуклого многоугольника, например квадрата. соединим соседние вершины вдоль сторон и получим рисунок без пересечений.';
+
+  @override
+  String get aboutGenerationRule =>
+      'затем попробуем провести диагонали. две диагонали без общего конца пересекаются тогда и только тогда, когда их концы чередуются при обходе многоугольника. по этому правилу игра пропускает любую диагональ, которая пересекла бы уже выбранное ребро.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      'после добавления каждого ребра рисунок остаётся без пересечений, поэтому готовый граф планарный. затем игра разбрасывает вершины, не меняя рёбер. исходная расстановка по-прежнему подходит.\n\nпервые три уровня начинаются с точки, одного ребра и треугольника. все три уже нарисованы без пересечений.';
+
+  @override
+  String get aboutImpossibleTitle => 'не все графы планарны';
+
+  @override
+  String get aboutImpossibleDescription =>
+      'раздели шесть вершин на две группы по три. соедини каждую вершину одной группы с каждой вершиной другой. получится девять рёбер. этот граф не планарен.';
+
+  @override
+  String get aboutWhy => 'доказательство';
+
+  @override
+  String get aboutImpossibleProof =>
+      'предположим, что граф можно нарисовать без пересечений. по формуле эйлера этот связный граф с шестью вершинами и девятью рёбрами имел бы пять областей, включая внешнюю.\n\nкаждое ребро входит в цикл, а группы в любом цикле чередуются. у каждой области на границе не менее четырёх сторон рёбер, а у пяти областей не менее двадцати. но девять рёбер дают только восемнадцать сторон. это противоречие.';
+
+  @override
   String get goal => 'цель';
 
   @override
@@ -578,7 +708,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'решайте как можно больше графиков каждый день, используя как можно меньше ходов';
 
   @override
-  String get whyEveryPuzzleIsSolvable => 'почему каждая головоломка разрешима';
+  String get aboutPuzzleTitle => 'почему любой планарный граф можно распутать';
+
+  @override
+  String get aboutSolutionDescription =>
+      'на планарном рисунке рёбра могут быть кривыми. в игре рёбра прямые. теорема фари утверждает, что любой конечный простой планарный граф можно нарисовать без пересечений и с прямыми рёбрами.\n\nподберём масштаб рисунка под игровое поле и передвинем каждую вершину на её место. рёбра остались те же, но больше не пересекаются. головоломка решена.';
 
   @override
   String get planarGraphDescription =>

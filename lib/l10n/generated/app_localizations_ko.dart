@@ -248,6 +248,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get downloadOnAppStore => 'App Store에서 다운로드';
 
   @override
+  String get androidTesterBannerTitle => 'planarity가 android에 출시될 예정이에요';
+
+  @override
+  String get androidTesterBannerBody => '출시 전에 앱을 테스트해 주세요';
+
+  @override
+  String get androidTesterBannerJoin => '참여하기';
+
+  @override
   String get email => '이메일';
 
   @override
@@ -453,6 +462,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get signOut => '로그아웃';
 
   @override
+  String get guestRankTitle => '내 순위 확인';
+
+  @override
+  String get guestRankDescription => '무료 계정을 만들고 전 세계 플레이어와 경쟁하세요';
+
+  @override
   String get signUp => '가입';
 
   @override
@@ -539,13 +554,127 @@ class AppLocalizationsKo extends AppLocalizations {
   String get about => '약';
 
   @override
+  String get aboutPlanarityTitle => '평면성이란';
+
+  @override
+  String get aboutDefinitions => '정의';
+
+  @override
+  String get aboutGraphTerm => '그래프';
+
+  @override
+  String get aboutGraphDefinition => '정점의 집합과 그 정점들 사이의 간선 집합';
+
+  @override
+  String get aboutVertexTerm => '정점';
+
+  @override
+  String get aboutVertexDefinition => '점으로 나타내기로 한 대상 하나';
+
+  @override
+  String get aboutEdgeTerm => '간선';
+
+  @override
+  String get aboutEdgeDefinition =>
+      '순서가 없는 서로 다른 두 정점의 쌍으로, 여기서는 선분으로 나타내기로 한 것';
+
+  @override
+  String get aboutPlanarityTerm => '평면성';
+
+  @override
+  String get aboutPlanarityDefinition =>
+      '정점을 서로 다른 점에 놓고 간선은 공통 끝점에서만 만나며 다른 정점을 지나지 않도록 그래프를 평면에 그릴 수 있는 성질';
+
+  @override
+  String get aboutSharedVertex => '공통 끝점';
+
+  @override
+  String get aboutCrossing => '간선 교차';
+
+  @override
+  String get aboutPlanarTitle => '사이클은 평면 그래프';
+
+  @override
+  String get aboutPlanarDescription =>
+      '사이클은 간선을 최소 세 개 따라가다가 다른 정점을 반복하지 않고 처음 정점으로 돌아오는 경로입니다. 정점을 다각형 둘레에 순서대로 놓고 변을 따라 간선을 그리면 교차하지 않습니다. 정사각형은 정점이 네 개인 경우입니다.';
+
+  @override
+  String get aboutSquare => '교차 없는 그림';
+
+  @override
+  String get aboutPractice => '정점을 끌어서 같은 그래프 풀기';
+
+  @override
+  String get aboutNoCrossings => '교차 없음';
+
+  @override
+  String get aboutCrossingsRemain => '교차가 남아 있음';
+
+  @override
+  String get aboutSeparateVertices => '겹치는 정점과 간선 떼기';
+
+  @override
+  String aboutVertex(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return '정점 $numberString';
+  }
+
+  @override
+  String get aboutVertexHint => '방향키로 이 정점을 움직이세요';
+
+  @override
+  String get aboutStartPolygon => '다각형 둘레의 이웃 정점 연결하기';
+
+  @override
+  String get aboutKeepEdge => '다른 간선과 교차하지 않는 간선 남기기';
+
+  @override
+  String get aboutRejectEdge => '다른 간선과 교차하는 간선 제외하기';
+
+  @override
+  String get aboutGenerationTitle => '게임이 평면 그래프를 만드는 방법';
+
+  @override
+  String get aboutGenerationStart =>
+      '정사각형처럼 볼록한 다각형의 꼭짓점에 정점을 놓습니다. 이웃한 정점을 다각형의 변을 따라 이으면 교차가 없는 그림이 됩니다.';
+
+  @override
+  String get aboutGenerationRule =>
+      '이제 대각선을 추가해 봅니다. 공통 끝점이 없는 두 대각선은 각각의 끝점이 다각형 둘레를 따라 번갈아 나올 때에만 교차하고 그때는 반드시 교차합니다. 게임은 이 규칙으로 이미 고른 간선과 교차할 대각선을 제외합니다.';
+
+  @override
+  String get aboutPuzzleDescription =>
+      '간선을 추가할 때마다 교차가 없는 그림이 유지되므로 완성된 그래프는 평면 그래프입니다. 게임은 간선을 그대로 두고 정점을 흩어 놓습니다. 원래 배치는 여전히 유효합니다.\n\n처음 세 레벨은 점 하나와 간선 하나와 삼각형으로 각각 시작합니다. 모두 이미 교차 없이 그려져 있습니다.';
+
+  @override
+  String get aboutImpossibleTitle => '평면 그래프가 아닌 경우';
+
+  @override
+  String get aboutImpossibleDescription =>
+      '정점 여섯 개를 세 개씩 두 그룹으로 나눕니다. 한 그룹의 각 정점을 다른 그룹의 모든 정점에 연결합니다. 간선은 아홉 개입니다. 이 그래프는 평면 그래프가 아닙니다.';
+
+  @override
+  String get aboutWhy => '증명';
+
+  @override
+  String get aboutImpossibleProof =>
+      '교차 없이 그릴 수 있다고 가정합니다. 오일러 공식에 따르면 정점 여섯 개와 간선 아홉 개를 가진 이 연결 그래프에는 바깥 영역을 포함해 면이 다섯 개 있습니다.\n\n각 간선은 사이클에 속하며 모든 사이클은 두 그룹을 번갈아 지납니다. 따라서 각 면의 경계에는 간선의 면 쪽이 최소 네 개 필요해 면 다섯 개에는 최소 스무 개가 필요합니다. 하지만 간선마다 양쪽을 세어도 간선 아홉 개로는 열여덟 개뿐입니다. 이는 모순입니다.';
+
+  @override
   String get goal => '목표';
 
   @override
   String get goalDescription => '가능한 한 적은 움직임으로 매일 가능한 한 많은 그래프를 풀 수 있습니다.';
 
   @override
-  String get whyEveryPuzzleIsSolvable => '모든 퍼즐을 풀 수 있는 이유';
+  String get aboutPuzzleTitle => '모든 평면 그래프를 풀 수 있는 이유';
+
+  @override
+  String get aboutSolutionDescription =>
+      '평면에 그릴 때는 곡선 간선도 쓸 수 있지만 게임은 직선 간선을 씁니다. 파리의 정리에 따르면 모든 유한 단순 평면 그래프는 간선을 직선으로 하여 교차 없이 그릴 수도 있습니다.\n\n그 그림을 보드에 맞게 줄이거나 늘린 뒤 각 정점을 제자리로 옮깁니다. 같은 간선들이 더 이상 교차하지 않으므로 퍼즐이 풀립니다.';
 
   @override
   String get planarGraphDescription =>
