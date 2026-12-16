@@ -52,9 +52,10 @@ android/*.jks
 android/*.keystore
 ios/Runner/GoogleService-Info.plist
 macos/Runner/GoogleService-Info.plist
-.firebaserc
 firebase.json
 firebase-debug.log
+.firebase/
+gha-creds-*.json
 .env.firebase
 .vercel
 .env*.local
