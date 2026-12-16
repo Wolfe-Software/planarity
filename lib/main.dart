@@ -189,6 +189,33 @@ bool shouldShowRankingSummary({
       lastRankingSummaryShownFor != previousLastPlayed;
 }
 
+@visibleForTesting
+String? friendInviteUidFromUri(Uri? uri) {
+  if (uri == null) {
+    return null;
+  }
+  final normalizedPath = uri.path.startsWith('/') ? uri.path : '/${uri.path}';
+  final isRootInviteRoute = normalizedPath == '/' || normalizedPath.isEmpty;
+  if (!isRootInviteRoute) {
+    return null;
+  }
+  final uid = uri.queryParameters['invite']?.trim();
+  if (uid == null || uid.isEmpty) {
+    return null;
+  }
+  return uid;
+}
+
+@visibleForTesting
+String friendInviteUrl(String uid) {
+  return Uri(
+    scheme: 'https',
+    host: 'planarity.wolfesoftware.org',
+    path: '/',
+    queryParameters: <String, String>{'invite': uid},
+  ).toString();
+}
+
 Future<void> _initializeMobileAds() async {
   if (!_supportsMobileAds || _mobileAdsInitialized) {
     return;
@@ -606,7 +633,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
   }
 
   void _handleIncomingFriendInviteUri(Uri? uri) {
-    final friendUid = _friendInviteUidFromUri(uri);
+    final friendUid = friendInviteUidFromUri(uri);
     if (friendUid == null) {
       return;
     }
@@ -2149,7 +2176,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
         hasReportedUser: _reportedUserIdsThisSession.contains,
         hiddenDisplayNameUserIds: _hiddenDisplayNameUserIds,
         toggleHiddenDisplayName: _toggleHiddenDisplayName,
-        buildInviteLink: () => _friendInvitePath(user.uid),
+        buildInviteLink: () => friendInviteUrl(user.uid),
         shareInvite: (inviteLink, isDark, sharePositionOrigin) =>
             _shareFriendInviteCard(
               inviteLink: inviteLink,
@@ -2495,32 +2522,7 @@ class _PlanarityHomePageState extends State<PlanarityHomePage>
   }
 
   String? _incomingFriendInviteUid() {
-    return kIsWeb ? _friendInviteUidFromUri(Uri.base) : null;
-  }
-
-  String? _friendInviteUidFromUri(Uri? uri) {
-    if (uri == null) {
-      return null;
-    }
-    final normalizedPath = uri.path.startsWith('/') ? uri.path : '/${uri.path}';
-    final isRootInviteRoute = normalizedPath == '/' || normalizedPath.isEmpty;
-    if (!isRootInviteRoute) {
-      return null;
-    }
-    final uid = uri.queryParameters['invite']?.trim();
-    if (uid == null || uid.isEmpty) {
-      return null;
-    }
-    return uid;
-  }
-
-  String _friendInvitePath(String uid) {
-    return Uri(
-      scheme: 'https',
-      host: 'planarity.xyz',
-      path: '/',
-      queryParameters: <String, String>{'invite': uid},
-    ).toString();
+    return kIsWeb ? friendInviteUidFromUri(Uri.base) : null;
   }
 
   Future<void> _submitUserReport({

@@ -135,6 +135,23 @@ Future<void> _pumpProfileRoutes(
 }
 
 void main() {
+  test('friend invites are shared on the production hostname', () {
+    const uid = 'friend+id/123';
+    final link = Uri.parse(friendInviteUrl(uid));
+
+    expect(
+      link.toString(),
+      'https://planarity.wolfesoftware.org/?invite=friend%2Bid%2F123',
+    );
+    expect(friendInviteUidFromUri(link), uid);
+  });
+
+  test('friend invites shared before the hostname change still parse', () {
+    final legacyLink = Uri.parse('https://planarity.xyz/?invite=friend-id');
+
+    expect(friendInviteUidFromUri(legacyLink), 'friend-id');
+  });
+
   test('score updates when a graph is solved', () {
     expect(scoreForSolvedLevel(level: 1, movesUsed: 1), 0);
     expect(scoreForSolvedLevel(level: 2, movesUsed: 1), 0);
