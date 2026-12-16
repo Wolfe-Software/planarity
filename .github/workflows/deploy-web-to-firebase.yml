@@ -1,0 +1,94 @@
+name: Deploy Flutter Web to Firebase Hosting
+
+on:
+  push:
+    branches:
+      - main
+      - preview
+
+concurrency:
+  group: firebase-hosting-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      FIREBASE_PROJECT: planarity-xyz
+      HOSTING_TARGET: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      # The bridge is currently on preview and will be built on main once it lands there.
+      - name: Build and test RevenueCat web bridge
+        if: hashFiles('web_paywalls/package-lock.json') != ''
+        working-directory: web_paywalls
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Build Flutter web
+        env:
+          HAS_REVENUECAT_BRIDGE: ${{ hashFiles('web_paywalls/package-lock.json') != '' }}
+          REVENUECAT_WEB_SDK_KEY: ${{ github.ref_name == 'main' && vars.REVENUECAT_WEB_SDK_KEY || github.ref_name == 'preview' && vars.REVENUECAT_WEB_SANDBOX_SDK_KEY || '' }}
+          REVENUECAT_WEB_HOSTED_PLUS: ${{ vars.REVENUECAT_WEB_HOSTED_PLUS || (github.ref_name == 'preview' && 'true' || 'false') }}
+          REVENUECAT_WEB_HOSTED_THEMES: ${{ vars.REVENUECAT_WEB_HOSTED_THEMES || 'false' }}
+        run: |
+          if [[ "$HAS_REVENUECAT_BRIDGE" != "true" ]]; then
+            flutter build web
+            exit
+          fi
+
+          if [[ "$HOSTING_TARGET" == "preview" && "$REVENUECAT_WEB_SDK_KEY" != rcb_sb_* ]]; then
+            echo "::error::Set REVENUECAT_WEB_SANDBOX_SDK_KEY to a RevenueCat Billing sandbox public SDK key."
+            exit 1
+          fi
+          if [[ "$HOSTING_TARGET" == "production" && ( "$REVENUECAT_WEB_SDK_KEY" != rcb_* || "$REVENUECAT_WEB_SDK_KEY" == rcb_sb_* ) ]]; then
+            echo "::error::Set REVENUECAT_WEB_SDK_KEY to a RevenueCat Billing production public SDK key."
+            exit 1
+          fi
+
+          flutter build web \
+            --dart-define="REVENUECAT_WEB_SDK_KEY=$REVENUECAT_WEB_SDK_KEY" \
+            --dart-define="REVENUECAT_WEB_HOSTED_PLUS=$REVENUECAT_WEB_HOSTED_PLUS" \
+            --dart-define="REVENUECAT_WEB_HOSTED_THEMES=$REVENUECAT_WEB_HOSTED_THEMES"
+
+      - name: Prepare app association files
+        run: |
+          mkdir -p build/web/.well-known
+          cp web/.well-known/apple-app-site-association web/.well-known/assetlinks.json build/web/.well-known/
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: ${{ env.FIREBASE_PROJECT }}
+          workload_identity_provider: ${{ vars.FIREBASE_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.FIREBASE_HOSTING_SERVICE_ACCOUNT }}
+
+      - name: Deploy to Firebase Hosting
+        run: |
+          npx -y firebase-tools@latest deploy \
+            --config firebase.hosting.json \
+            --project "$FIREBASE_PROJECT" \
+            --only "hosting:$HOSTING_TARGET" \
+            --message "$GITHUB_SHA" \
+            --non-interactive

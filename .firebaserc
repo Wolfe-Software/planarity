@@ -1,0 +1,10 @@
+{
+  "targets": {
+    "planarity-xyz": {
+      "hosting": {
+        "production": ["planarity-xyz"],
+        "preview": ["planarity-xyz-preview"]
+      }
+    }
+  }
+}

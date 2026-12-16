@@ -1,0 +1,42 @@
+{
+  "hosting": [
+    {
+      "target": "production",
+      "public": "build/web",
+      "cleanUrls": true,
+      "trailingSlash": false,
+      "headers": [
+        {
+          "source": "/{,index,index.html,flutter_bootstrap.js,main.dart.js,revenuecat_bridge.js,manifest.json,privacy,privacy.html,support,support.html,sw.js,service-worker.js}",
+          "headers": [{ "key": "Cache-Control", "value": "no-store, max-age=0" }]
+        },
+        {
+          "source": "/.well-known/{apple-app-site-association,assetlinks.json}",
+          "headers": [
+            { "key": "Content-Type", "value": "application/json" },
+            { "key": "Cache-Control", "value": "no-store, max-age=0" }
+          ]
+        }
+      ]
+    },
+    {
+      "target": "preview",
+      "public": "build/web",
+      "cleanUrls": true,
+      "trailingSlash": false,
+      "headers": [
+        {
+          "source": "/{,index,index.html,flutter_bootstrap.js,main.dart.js,revenuecat_bridge.js,manifest.json,privacy,privacy.html,support,support.html,sw.js,service-worker.js}",
+          "headers": [{ "key": "Cache-Control", "value": "no-store, max-age=0" }]
+        },
+        {
+          "source": "/.well-known/{apple-app-site-association,assetlinks.json}",
+          "headers": [
+            { "key": "Content-Type", "value": "application/json" },
+            { "key": "Cache-Control", "value": "no-store, max-age=0" }
+          ]
+        }
+      ]
+    }
+  ]
+}
